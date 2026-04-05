@@ -1,0 +1,35 @@
+package com.eternia.iwmsBackend.report.dto;
+
+import com.eternia.iwmsBackend.report.InternshipReport;
+
+public class ReportMapper {
+
+    private ReportMapper() {
+    }
+
+    public static InternshipReport toEntity(ReportRequest request) {
+        InternshipReport report = new InternshipReport();
+        report.setStudentId(request.getStudentId());
+        report.setCompanyName(request.getCompanyName());
+        report.setStartDate(request.getStartDate());
+        report.setEndDate(request.getEndDate());
+        report.setAttendanceRate(request.getAttendanceRate());
+        report.setReportFileName(request.getReportFileName());
+        return report;
+    }
+
+    public static ReportResponse toResponse(InternshipReport report) {
+        return new ReportResponse(
+                report.getId(),
+                report.getStudentId(),
+                report.getCompanyName(),
+                report.getStartDate(),
+                report.getEndDate(),
+                report.getAttendanceRate(),
+                report.getReportFileName(),
+                report.getStatus() != null ? report.getStatus().name() : null,
+                report.isSubmitted(),
+                report.getCreatedAt()
+        );
+    }
+}
