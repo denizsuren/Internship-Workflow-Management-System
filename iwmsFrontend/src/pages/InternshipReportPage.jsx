@@ -23,7 +23,6 @@ export default function InternshipReportPage() {
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadReports();
   }, []);
 
@@ -47,10 +46,10 @@ export default function InternshipReportPage() {
     try {
       if (editingId) {
         await axios.put(`http://localhost:8080/api/reports/${editingId}`, form);
-        setMessage("Report updated");
+        setMessage("Report updated successfully.");
       } else {
         await axios.post("http://localhost:8080/api/reports", form);
-        setMessage("Draft created");
+        setMessage("Draft created successfully.");
       }
 
       setForm(emptyForm);
@@ -62,6 +61,8 @@ export default function InternshipReportPage() {
   };
 
   const handleEdit = (report) => {
+    if (report.submitted || report.status === "PENDING") return;
+
     setForm({
       studentId: report.studentId,
       companyName: report.companyName || "",
@@ -81,11 +82,13 @@ export default function InternshipReportPage() {
 
     try {
       await axios.delete(`http://localhost:8080/api/reports/${id}`);
-      setMessage("Report deleted");
+      setMessage("Report deleted successfully.");
+
       if (editingId === id) {
         setForm(emptyForm);
         setEditingId(null);
       }
+
       loadReports();
     } catch (err) {
       setError(err.response?.data?.error || "Delete failed");
@@ -98,104 +101,166 @@ export default function InternshipReportPage() {
 
     try {
       await axios.post(`http://localhost:8080/api/reports/${id}/submit`);
-      setMessage("Report submitted");
+      setMessage("Report submitted successfully.");
       loadReports();
     } catch (err) {
       setError(err.response?.data?.error || "Submit failed");
     }
   };
 
+  const getStatusBadgeClass = (status) => {
+    switch (status) {
+      case "PENDING":
+        return "badge badge-pending";
+      case "APPROVED":
+        return "badge badge-approved";
+      case "REJECTED":
+        return "badge badge-rejected";
+      case "DRAFT":
+      default:
+        return "badge badge-draft";
+    }
+  };
+
   return (
-    <div style={{ padding: "2rem", fontFamily: "Arial" }}>
-      <h1>Internship Report Page</h1>
+    <div className="page-container">
+      <div className="page-header">
+        <h1 className="page-title">Internship Reports</h1>
+        <p className="page-subtitle">
+          Create, update, submit, and track internship report drafts.
+        </p>
+      </div>
 
-      <form
-        onSubmit={handleSave}
-        style={{
-          display: "grid",
-          gap: "10px",
-          maxWidth: "400px",
-          marginBottom: "30px",
-        }}
-      >
-        <input
-          name="companyName"
-          placeholder="Company Name"
-          value={form.companyName}
-          onChange={handleChange}
-        />
+      <div className="card form-card">
+        <h2 className="section-title">
+          {editingId ? "Edit Draft" : "Create New Draft"}
+        </h2>
 
-        <input
-          name="startDate"
-          type="date"
-          value={form.startDate}
-          onChange={handleChange}
-        />
+        <form onSubmit={handleSave} className="form-grid">
+          <input
+            className="form-input"
+            name="companyName"
+            placeholder="Company Name"
+            value={form.companyName}
+            onChange={handleChange}
+          />
 
-        <input
-          name="endDate"
-          type="date"
-          value={form.endDate}
-          onChange={handleChange}
-        />
+          <input
+            className="form-input"
+            name="startDate"
+            type="date"
+            value={form.startDate}
+            onChange={handleChange}
+          />
 
-        <input
-          name="attendanceRate"
-          type="number"
-          placeholder="Attendance Rate"
-          value={form.attendanceRate}
-          onChange={handleChange}
-        />
+          <input
+            className="form-input"
+            name="endDate"
+            type="date"
+            value={form.endDate}
+            onChange={handleChange}
+          />
 
-        <input
-          name="reportFileName"
-          placeholder="Report File Name"
-          value={form.reportFileName}
-          onChange={handleChange}
-        />
+          <input
+            className="form-input"
+            name="attendanceRate"
+            type="number"
+            placeholder="Attendance Rate"
+            value={form.attendanceRate}
+            onChange={handleChange}
+          />
 
-        <button type="submit">
-          {editingId ? "Update Draft" : "Create Draft"}
-        </button>
-      </form>
+          <input
+            className="form-input"
+            name="reportFileName"
+            placeholder="Report File Name"
+            value={form.reportFileName}
+            onChange={handleChange}
+          />
 
-      {message && <p style={{ color: "green" }}>{message}</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
+          <button className="btn btn-primary" type="submit">
+            {editingId ? "Update Draft" : "Create Draft"}
+          </button>
+        </form>
 
-      <h2>Existing Reports</h2>
+        {message && <div className="message message-success">{message}</div>}
+        {error && <div className="message message-error">{error}</div>}
+      </div>
 
-      <table border="1" cellPadding="10" style={{ borderCollapse: "collapse", width: "100%" }}>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Company</th>
-            <th>Dates</th>
-            <th>Attendance</th>
-            <th>File</th>
-            <th>Status</th>
-            <th>Submitted</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {reports.map((report) => (
-            <tr key={report.id}>
-              <td>{report.id}</td>
-              <td>{report.companyName}</td>
-              <td>{report.startDate} - {report.endDate}</td>
-              <td>{report.attendanceRate}</td>
-              <td>{report.reportFileName}</td>
-              <td>{report.status}</td>
-              <td>{String(report.submitted)}</td>
-              <td>
-                <button onClick={() => handleEdit(report)}>Edit</button>{" "}
-                <button onClick={() => handleDelete(report.id)}>Delete</button>{" "}
-                <button onClick={() => handleSubmitReport(report.id)}>Submit</button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="card">
+        <h2 className="section-title">Existing Reports</h2>
+
+        <div className="data-table-wrapper">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Company</th>
+                <th>Dates</th>
+                <th>Attendance</th>
+                <th>File</th>
+                <th>Status</th>
+                <th>Submitted</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reports.map((report) => {
+                const locked = report.submitted || report.status === "PENDING";
+
+                return (
+                  <tr key={report.id}>
+                    <td>{report.id}</td>
+                    <td>{report.companyName}</td>
+                    <td>
+                      {report.startDate} - {report.endDate}
+                    </td>
+                    <td>{report.attendanceRate}%</td>
+                    <td>{report.reportFileName}</td>
+                    <td>
+                      <span className={getStatusBadgeClass(report.status)}>
+                        {report.status}
+                      </span>
+                    </td>
+                    <td>{String(report.submitted)}</td>
+                    <td>
+                      <div className="actions">
+                        <button
+                          className="btn btn-secondary"
+                          disabled={locked}
+                          onClick={() => handleEdit(report)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          className="btn btn-danger"
+                          disabled={locked}
+                          onClick={() => handleDelete(report.id)}
+                        >
+                          Delete
+                        </button>
+                        <button
+                          className="btn btn-success"
+                          disabled={locked}
+                          onClick={() => handleSubmitReport(report.id)}
+                        >
+                          Submit
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+              {reports.length === 0 && (
+                <tr>
+                  <td colSpan="8">No reports found.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }
+

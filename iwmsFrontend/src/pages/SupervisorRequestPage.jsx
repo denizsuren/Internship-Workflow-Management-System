@@ -16,7 +16,6 @@ export default function SupervisorRequestPage() {
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadRequests();
   }, []);
 
@@ -30,7 +29,7 @@ export default function SupervisorRequestPage() {
         studentId,
         supervisorEmail,
       });
-      setMessage("Supervisor request created");
+      setMessage("Supervisor request created successfully.");
       setSupervisorEmail("");
       loadRequests();
     } catch (err) {
@@ -43,8 +42,12 @@ export default function SupervisorRequestPage() {
     setError("");
 
     try {
-      await axios.post(`http://localhost:8080/api/supervisor-requests/${id}/approve`);
-      setMessage("Request approved and token/OTP generated");
+      const res = await axios.post(
+        `http://localhost:8080/api/supervisor-requests/${id}/approve`
+      );
+      setMessage(
+        `Request approved. Token: ${res.data.accessToken} | OTP: ${res.data.otpCode}`
+      );
       loadRequests();
     } catch (err) {
       setError(err.response?.data?.error || "Approve failed");
@@ -57,7 +60,7 @@ export default function SupervisorRequestPage() {
 
     try {
       await axios.post(`http://localhost:8080/api/supervisor-requests/${id}/reject`);
-      setMessage("Request rejected");
+      setMessage("Request rejected successfully.");
       loadRequests();
     } catch (err) {
       setError(err.response?.data?.error || "Reject failed");
@@ -70,7 +73,7 @@ export default function SupervisorRequestPage() {
 
     try {
       await axios.delete(`http://localhost:8080/api/supervisor-requests/${id}`);
-      setMessage("Request deleted");
+      setMessage("Request deleted successfully.");
       loadRequests();
     } catch (err) {
       setError(err.response?.data?.error || "Delete failed");
@@ -87,7 +90,7 @@ export default function SupervisorRequestPage() {
         accessToken: verifyToken,
         otpCode: verifyOtp,
       });
-      setMessage("Supervisor access verified");
+      setMessage("Supervisor access verified successfully.");
       setVerifyToken("");
       setVerifyOtp("");
       loadRequests();
@@ -96,97 +99,166 @@ export default function SupervisorRequestPage() {
     }
   };
 
+  const getStatusBadgeClass = (status) => {
+    switch (status) {
+      case "APPROVED":
+        return "badge badge-approved";
+      case "REJECTED":
+        return "badge badge-rejected";
+      case "VERIFIED":
+        return "badge badge-verified";
+      case "PENDING":
+      default:
+        return "badge badge-pending";
+    }
+  };
+
   return (
-    <div style={{ padding: "2rem", fontFamily: "Arial" }}>
-      <h1>Supervisor Request Page</h1>
+    <div className="page-container">
+      <div className="page-header">
+        <h1 className="page-title">Supervisor Requests</h1>
+        <p className="page-subtitle">
+          Request supervisor access, approve requests, and verify token + OTP.
+        </p>
+      </div>
 
-      <form
-        onSubmit={handleCreateRequest}
-        style={{
-          display: "grid",
-          gap: "10px",
-          maxWidth: "420px",
-          marginBottom: "30px",
-        }}
-      >
-        <input
-          type="number"
-          value={studentId}
-          onChange={(e) => setStudentId(Number(e.target.value))}
-          placeholder="Student ID"
-        />
+      <div className="card form-card">
+        <h2 className="section-title">Create Supervisor Request</h2>
 
-        <input
-          type="email"
-          value={supervisorEmail}
-          onChange={(e) => setSupervisorEmail(e.target.value)}
-          placeholder="Supervisor Corporate Email"
-        />
+        <form onSubmit={handleCreateRequest} className="form-grid">
+          <input
+            className="form-input"
+            type="number"
+            value={studentId}
+            onChange={(e) => setStudentId(Number(e.target.value))}
+            placeholder="Student ID"
+          />
 
-        <button type="submit">Create Supervisor Request</button>
-      </form>
+          <input
+            className="form-input"
+            type="email"
+            value={supervisorEmail}
+            onChange={(e) => setSupervisorEmail(e.target.value)}
+            placeholder="Supervisor Corporate Email"
+          />
 
-      <form
-        onSubmit={handleVerify}
-        style={{
-          display: "grid",
-          gap: "10px",
-          maxWidth: "420px",
-          marginBottom: "30px",
-        }}
-      >
-        <input
-          value={verifyToken}
-          onChange={(e) => setVerifyToken(e.target.value)}
-          placeholder="Access Token"
-        />
+          <button className="btn btn-primary" type="submit">
+            Create Supervisor Request
+          </button>
+        </form>
+      </div>
 
-        <input
-          value={verifyOtp}
-          onChange={(e) => setVerifyOtp(e.target.value)}
-          placeholder="OTP Code"
-        />
+      <div className="card form-card">
+        <h2 className="section-title">Verify Supervisor Access</h2>
 
-        <button type="submit">Verify Access</button>
-      </form>
+        <form onSubmit={handleVerify} className="form-grid">
+          <input
+            className="form-input"
+            value={verifyToken}
+            onChange={(e) => setVerifyToken(e.target.value)}
+            placeholder="Access Token"
+          />
 
-      {message && <p style={{ color: "green" }}>{message}</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
+          <input
+            className="form-input"
+            value={verifyOtp}
+            onChange={(e) => setVerifyOtp(e.target.value)}
+            placeholder="OTP Code"
+          />
 
-      <h2>Existing Supervisor Requests</h2>
+          <button className="btn btn-success" type="submit">
+            Verify Access
+          </button>
+        </form>
 
-      <table border="1" cellPadding="10" style={{ borderCollapse: "collapse", width: "100%" }}>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Student ID</th>
-            <th>Email</th>
-            <th>Status</th>
-            <th>Token</th>
-            <th>OTP</th>
-            <th>Verified</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {requests.map((request) => (
-            <tr key={request.id}>
-              <td>{request.id}</td>
-              <td>{request.studentId}</td>
-              <td>{request.supervisorEmail}</td>
-              <td>{request.status}</td>
-              <td>{request.accessToken || "-"}</td>
-              <td>{request.otpCode || "-"}</td>
-              <td>{String(request.verified)}</td>
-              <td>
-                <button onClick={() => handleApprove(request.id)}>Approve</button>{" "}
-                <button onClick={() => handleReject(request.id)}>Reject</button>{" "}
-                <button onClick={() => handleDelete(request.id)}>Delete</button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        {message && (
+          <div className="message message-success" style={{ whiteSpace: "pre-wrap" }}>
+            {message}
+          </div>
+        )}
+        {error && <div className="message message-error">{error}</div>}
+      </div>
+
+      <div className="card">
+        <h2 className="section-title">Existing Supervisor Requests</h2>
+
+        <div className="data-table-wrapper">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Student ID</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Token</th>
+                <th>OTP</th>
+                <th>Verified</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {requests.map((request) => {
+                const cannotApprove =
+                  request.status === "APPROVED" ||
+                  request.status === "VERIFIED" ||
+                  request.status === "REJECTED";
+
+                const cannotReject =
+                  request.status === "REJECTED" || request.status === "VERIFIED";
+
+                const cannotDelete = request.status === "VERIFIED";
+
+                return (
+                  <tr key={request.id}>
+                    <td>{request.id}</td>
+                    <td>{request.studentId}</td>
+                    <td>{request.supervisorEmail}</td>
+                    <td>
+                      <span className={getStatusBadgeClass(request.status)}>
+                        {request.status}
+                      </span>
+                    </td>
+                    <td>{request.accessToken || "-"}</td>
+                    <td>{request.otpCode || "-"}</td>
+                    <td>{String(request.verified)}</td>
+                    <td>
+                      <div className="actions">
+                        <button
+                          className="btn btn-success"
+                          disabled={cannotApprove}
+                          onClick={() => handleApprove(request.id)}
+                        >
+                          Approve
+                        </button>
+                        <button
+                          className="btn btn-secondary"
+                          disabled={cannotReject}
+                          onClick={() => handleReject(request.id)}
+                        >
+                          Reject
+                        </button>
+                        <button
+                          className="btn btn-danger"
+                          disabled={cannotDelete}
+                          onClick={() => handleDelete(request.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+              {requests.length === 0 && (
+                <tr>
+                  <td colSpan="8">No supervisor requests found.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }
+

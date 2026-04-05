@@ -1,45 +1,47 @@
-import { Link } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 export default function NavigationBar() {
-  const user = JSON.parse(localStorage.getItem("iwmsUser") || "null");
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   const handleLogout = () => {
-    localStorage.removeItem("iwmsUser");
-    window.location.href = "/login";
+    logout();
+    navigate("/login");
   };
 
-  return (
-    <nav
-      style={{
-        display: "flex",
-        gap: "12px",
-        padding: "16px",
-        borderBottom: "1px solid #ddd",
-        marginBottom: "24px",
-        alignItems: "center",
-        flexWrap: "wrap",
-      }}
-    >
-      <Link to="/">Home</Link>
-      <Link to="/login">Login</Link>
-      <Link to="/reports">Internship Reports</Link>
-      <Link to="/semesters">Semesters</Link>
-      <Link to="/supervisor-requests">Supervisor Requests</Link>
+  const getLinkClass = ({ isActive }) =>
+    isActive ? "topbar-link active" : "topbar-link";
 
-      <div
-        style={{
-          marginLeft: "auto",
-          display: "flex",
-          gap: "12px",
-          alignItems: "center",
-        }}
-      >
+  return (
+    <nav className="topbar">
+      <div className="topbar-links">
+        <NavLink to="/" className={getLinkClass}>
+          Home
+        </NavLink>
+        <NavLink to="/login" className={getLinkClass}>
+          Login
+        </NavLink>
+        <NavLink to="/reports" className={getLinkClass}>
+          Internship Reports
+        </NavLink>
+        <NavLink to="/semesters" className={getLinkClass}>
+          Semesters
+        </NavLink>
+        <NavLink to="/supervisor-requests" className={getLinkClass}>
+          Supervisor Requests
+        </NavLink>
+      </div>
+
+      <div className="topbar-user">
         {user ? (
           <>
             <span>
               {user.fullName} ({user.role})
             </span>
-            <button onClick={handleLogout}>Logout</button>
+            <button className="btn btn-secondary" onClick={handleLogout}>
+              Logout
+            </button>
           </>
         ) : (
           <span>Not logged in</span>
