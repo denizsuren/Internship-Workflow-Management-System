@@ -1,5 +1,8 @@
 package com.eternia.iwmsBackend.report;
 
+import com.eternia.iwmsBackend.report.dto.ReportMapper;
+import com.eternia.iwmsBackend.report.dto.ReportRequest;
+import com.eternia.iwmsBackend.report.dto.ReportResponse;
 import org.springframework.stereotype.Service;
 
 import java.time.temporal.ChronoUnit;
@@ -14,41 +17,48 @@ public class InternshipReportService {
         this.reportRepository = reportRepository;
     }
 
-    public InternshipReport createDraft(InternshipReport report) {
+    public ReportResponse createDraft(ReportRequest request) {
+        InternshipReport report = ReportMapper.toEntity(request);
         report.setId(null);
         report.setSubmitted(false);
         report.setStatus(ReportStatus.DRAFT);
-        return reportRepository.save(report);
+
+        InternshipReport saved = reportRepository.save(report);
+        return ReportMapper.toResponse(saved);
     }
 
-    public List<InternshipReport> getAllReports() {
-        return reportRepository.findAll();
+    public List<ReportResponse> getAllReports() {
+        return reportRepository.findAll()
+                .stream()
+                .map(ReportMapper::toResponse)
+                .toList();
     }
 
-    public InternshipReport getReportById(Long id) {
-        return reportRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Report not found"));
+    public ReportResponse getReportById(Long id) {
+        InternshipReport report = findReportEntity(id);
+        return ReportMapper.toResponse(report);
     }
 
-    public InternshipReport updateDraft(Long id, InternshipReport updatedReport) {
-        InternshipReport existing = getReportById(id);
+    public ReportResponse updateDraft(Long id, ReportRequest request) {
+        InternshipReport existing = findReportEntity(id);
 
         if (Boolean.TRUE.equals(existing.isSubmitted())) {
             throw new RuntimeException("Submitted reports cannot be edited");
         }
 
-        existing.setStudentId(updatedReport.getStudentId());
-        existing.setCompanyName(updatedReport.getCompanyName());
-        existing.setStartDate(updatedReport.getStartDate());
-        existing.setEndDate(updatedReport.getEndDate());
-        existing.setAttendanceRate(updatedReport.getAttendanceRate());
-        existing.setReportFileName(updatedReport.getReportFileName());
+        existing.setStudentId(request.getStudentId());
+        existing.setCompanyName(request.getCompanyName());
+        existing.setStartDate(request.getStartDate());
+        existing.setEndDate(request.getEndDate());
+        existing.setAttendanceRate(request.getAttendanceRate());
+        existing.setReportFileName(request.getReportFileName());
 
-        return reportRepository.save(existing);
+        InternshipReport saved = reportRepository.save(existing);
+        return ReportMapper.toResponse(saved);
     }
 
     public void deleteReport(Long id) {
-        InternshipReport existing = getReportById(id);
+        InternshipReport existing = findReportEntity(id);
 
         if (Boolean.TRUE.equals(existing.isSubmitted())) {
             throw new RuntimeException("Submitted reports cannot be deleted");
@@ -57,8 +67,8 @@ public class InternshipReportService {
         reportRepository.delete(existing);
     }
 
-    public InternshipReport submitReport(Long id) {
-        InternshipReport report = getReportById(id);
+    public ReportResponse submitReport(Long id) {
+        InternshipReport report = findReportEntity(id);
 
         if (report.getCompanyName() == null || report.getCompanyName().isBlank()) {
             throw new RuntimeException("Company name is required");
@@ -88,6 +98,12 @@ public class InternshipReportService {
         report.setSubmitted(true);
         report.setStatus(ReportStatus.PENDING);
 
-        return reportRepository.save(report);
+        InternshipReport saved = reportRepository.save(report);
+        return ReportMapper.toResponse(saved);
+    }
+
+    private InternshipReport findReportEntity(Long id) {
+        return reportRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Report not found"));
     }
 }

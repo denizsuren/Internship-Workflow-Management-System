@@ -1,5 +1,7 @@
 package com.eternia.iwmsBackend.report;
 
+import com.eternia.iwmsBackend.report.dto.ReportRequest;
+import com.eternia.iwmsBackend.report.dto.ReportResponse;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,23 +18,23 @@ public class InternshipReportController {
     }
 
     @PostMapping
-    public InternshipReport createDraft(@RequestBody InternshipReport report) {
-        return reportService.createDraft(report);
+    public ReportResponse createDraft(@RequestBody ReportRequest request) {
+        return reportService.createDraft(request);
     }
 
     @GetMapping
-    public List<InternshipReport> getAllReports() {
+    public List<ReportResponse> getAllReports() {
         return reportService.getAllReports();
     }
 
     @GetMapping("/{id}")
-    public InternshipReport getReportById(@PathVariable Long id) {
+    public ReportResponse getReportById(@PathVariable Long id) {
         return reportService.getReportById(id);
     }
 
     @PutMapping("/{id}")
-    public InternshipReport updateDraft(@PathVariable Long id, @RequestBody InternshipReport report) {
-        return reportService.updateDraft(id, report);
+    public ReportResponse updateDraft(@PathVariable Long id, @RequestBody ReportRequest request) {
+        return reportService.updateDraft(id, request);
     }
 
     @DeleteMapping("/{id}")
@@ -41,7 +43,7 @@ public class InternshipReportController {
     }
 
     @PostMapping("/{id}/submit")
-    public InternshipReport submitReport(@PathVariable Long id) {
+    public ReportResponse submitReport(@PathVariable Long id) {
         return reportService.submitReport(id);
     }
 }
