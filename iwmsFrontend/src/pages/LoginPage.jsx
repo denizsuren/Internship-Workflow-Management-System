@@ -24,21 +24,43 @@ export default function LoginPage() {
   };
 
   return (
-    <div style={{ padding: 32 }}>
+    <div style={{ padding: "2rem", fontFamily: "Arial" }}>
       <h1>IWMS Login</h1>
-      <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", width: 300, gap: 12 }}>
-        <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" />
-        <input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" type="password" />
+
+      <form
+        onSubmit={handleLogin}
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          width: "320px",
+          gap: "12px",
+          marginTop: "20px",
+        }}
+      >
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+
         <button type="submit">Login</button>
       </form>
 
       {result && (
-        <pre style={{ marginTop: 20 }}>
+        <pre style={{ marginTop: "20px" }}>
           {JSON.stringify(result, null, 2)}
         </pre>
       )}
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {error && <p style={{ color: "red", marginTop: "20px" }}>{error}</p>}
     </div>
   );
 }
