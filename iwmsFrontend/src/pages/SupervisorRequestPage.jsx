@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import apiClient from "../api/apiClient";
 
 export default function SupervisorRequestPage() {
   const [studentId, setStudentId] = useState(2);
@@ -11,7 +11,7 @@ export default function SupervisorRequestPage() {
   const [error, setError] = useState("");
 
   const loadRequests = async () => {
-    const res = await axios.get("http://localhost:8080/api/supervisor-requests");
+    const res = await apiClient.get("/supervisor-requests");
     setRequests(res.data);
   };
 
@@ -25,7 +25,7 @@ export default function SupervisorRequestPage() {
     setError("");
 
     try {
-      await axios.post("http://localhost:8080/api/supervisor-requests", {
+      await apiClient.post("/supervisor-requests", {
         studentId,
         supervisorEmail,
       });
@@ -42,11 +42,9 @@ export default function SupervisorRequestPage() {
     setError("");
 
     try {
-      const res = await axios.post(
-        `http://localhost:8080/api/supervisor-requests/${id}/approve`
-      );
+      const res = await apiClient.post(`/supervisor-requests/${id}/approve`);
       setMessage(
-        `Request approved. Token: ${res.data.accessToken} | OTP: ${res.data.otpCode}`
+        `Request approved. Token: ${res.data.accessToken} | OTP: ${res.data.otpCode}`,
       );
       loadRequests();
     } catch (err) {
@@ -59,7 +57,7 @@ export default function SupervisorRequestPage() {
     setError("");
 
     try {
-      await axios.post(`http://localhost:8080/api/supervisor-requests/${id}/reject`);
+      await apiClient.post(`/supervisor-requests/${id}/reject`);
       setMessage("Request rejected successfully.");
       loadRequests();
     } catch (err) {
@@ -72,7 +70,7 @@ export default function SupervisorRequestPage() {
     setError("");
 
     try {
-      await axios.delete(`http://localhost:8080/api/supervisor-requests/${id}`);
+      await apiClient.delete(`/supervisor-requests/${id}`);
       setMessage("Request deleted successfully.");
       loadRequests();
     } catch (err) {
@@ -86,7 +84,7 @@ export default function SupervisorRequestPage() {
     setError("");
 
     try {
-      await axios.post("http://localhost:8080/api/supervisor-requests/verify", {
+      await apiClient.post("/supervisor-requests/verify", {
         accessToken: verifyToken,
         otpCode: verifyOtp,
       });
@@ -172,7 +170,10 @@ export default function SupervisorRequestPage() {
         </form>
 
         {message && (
-          <div className="message message-success" style={{ whiteSpace: "pre-wrap" }}>
+          <div
+            className="message message-success"
+            style={{ whiteSpace: "pre-wrap" }}
+          >
             {message}
           </div>
         )}
@@ -204,7 +205,8 @@ export default function SupervisorRequestPage() {
                   request.status === "REJECTED";
 
                 const cannotReject =
-                  request.status === "REJECTED" || request.status === "VERIFIED";
+                  request.status === "REJECTED" ||
+                  request.status === "VERIFIED";
 
                 const cannotDelete = request.status === "VERIFIED";
 
@@ -261,4 +263,3 @@ export default function SupervisorRequestPage() {
     </div>
   );
 }
-
