@@ -1,26 +1,42 @@
+import { useAuth } from "../context/AuthContext";
+
 export default function HomePage() {
-  const user = JSON.parse(localStorage.getItem("iwmsUser") || "null");
+  const { user } = useAuth();
 
   return (
-    <div style={{ padding: "2rem", fontFamily: "Arial" }}>
-      <h1>IWMS Demo Home</h1>
-      <p>Welcome to the Internship Workflow Management System demo.</p>
+    <div className="page-container">
+      <div className="page-header">
+        <h1 className="page-title">IWMS Demo Home</h1>
+        <p className="page-subtitle">
+          Internship Workflow Management System prototype overview.
+        </p>
+      </div>
 
-      {user ? (
-        <div>
-          <p><strong>Logged in user:</strong> {user.fullName}</p>
-          <p><strong>Role:</strong> {user.role}</p>
-        </div>
-      ) : (
-        <p>No active user session.</p>
-      )}
+      <div className="card">
+        <p>Welcome to the Internship Workflow Management System demo.</p>
 
-      <ul>
-        <li>Login / Authentication</li>
-        <li>Internship Report CRUD</li>
-        <li>Semester CRUD</li>
-        <li>Supervisor Request / Token / OTP</li>
-      </ul>
+        {user ? (
+          <div>
+            <div className="info-row">
+              <span className="info-label">Logged in user:</span>
+              <span>{user.fullName}</span>
+            </div>
+            <div className="info-row">
+              <span className="info-label">Role:</span>
+              <span>{user.role}</span>
+            </div>
+          </div>
+        ) : (
+          <p>No active user session.</p>
+        )}
+
+        <ul className="hero-list">
+          <li>Login / Authentication</li>
+          <li>Internship Report CRUD</li>
+          <li>Semester CRUD</li>
+          <li>Supervisor Request / Token / OTP</li>
+        </ul>
+      </div>
     </div>
   );
 }

@@ -23,7 +23,6 @@ export default function SemesterManagementPage() {
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadSemesters();
   }, []);
 
@@ -42,10 +41,10 @@ export default function SemesterManagementPage() {
     try {
       if (editingId) {
         await axios.put(`http://localhost:8080/api/semesters/${editingId}`, form);
-        setMessage("Semester updated");
+        setMessage("Semester updated successfully.");
       } else {
         await axios.post("http://localhost:8080/api/semesters", form);
-        setMessage("Semester created");
+        setMessage("Semester created successfully.");
       }
 
       setForm(emptyForm);
@@ -76,7 +75,7 @@ export default function SemesterManagementPage() {
 
     try {
       await axios.post(`http://localhost:8080/api/semesters/${id}/deactivate`);
-      setMessage("Semester deactivated");
+      setMessage("Semester deactivated successfully.");
       loadSemesters();
     } catch (err) {
       setError(err.response?.data?.error || "Deactivate failed");
@@ -89,111 +88,178 @@ export default function SemesterManagementPage() {
 
     try {
       await axios.delete(`http://localhost:8080/api/semesters/${id}`);
-      setMessage("Semester deleted");
+      setMessage("Semester deleted successfully.");
+
       if (editingId === id) {
         setEditingId(null);
         setForm(emptyForm);
       }
+
       loadSemesters();
     } catch (err) {
       setError(err.response?.data?.error || "Delete failed");
     }
   };
 
+  const getStatusBadgeClass = (status) => {
+    switch (status) {
+      case "ACTIVE":
+        return "badge badge-active";
+      case "INACTIVE":
+        return "badge badge-inactive";
+      case "COMPLETED":
+        return "badge badge-completed";
+      default:
+        return "badge badge-draft";
+    }
+  };
+
   return (
-    <div style={{ padding: "2rem", fontFamily: "Arial" }}>
-      <h1>Semester Management Page</h1>
+    <div className="page-container">
+      <div className="page-header">
+        <h1 className="page-title">Semester Management</h1>
+        <p className="page-subtitle">
+          Create, edit, deactivate, and manage internship semesters.
+        </p>
+      </div>
 
-      <form
-        onSubmit={handleSave}
-        style={{
-          display: "grid",
-          gap: "10px",
-          maxWidth: "420px",
-          marginBottom: "30px",
-        }}
-      >
-        <input
-          name="semesterName"
-          placeholder="Semester Name"
-          value={form.semesterName}
-          onChange={handleChange}
-        />
+      <div className="card form-card">
+        <h2 className="section-title">
+          {editingId ? "Edit Semester" : "Create New Semester"}
+        </h2>
 
-        <input
-          name="academicYear"
-          placeholder="Academic Year"
-          value={form.academicYear}
-          onChange={handleChange}
-        />
+        <form onSubmit={handleSave} className="form-grid">
+          <input
+            className="form-input"
+            name="semesterName"
+            placeholder="Semester Name"
+            value={form.semesterName}
+            onChange={handleChange}
+          />
 
-        <input
-          name="startDate"
-          type="date"
-          value={form.startDate}
-          onChange={handleChange}
-        />
+          <input
+            className="form-input"
+            name="academicYear"
+            placeholder="Academic Year"
+            value={form.academicYear}
+            onChange={handleChange}
+          />
 
-        <input
-          name="endDate"
-          type="date"
-          value={form.endDate}
-          onChange={handleChange}
-        />
+          <input
+            className="form-input"
+            name="startDate"
+            type="date"
+            value={form.startDate}
+            onChange={handleChange}
+          />
 
-        <input
-          name="submissionDeadline"
-          type="date"
-          value={form.submissionDeadline}
-          onChange={handleChange}
-        />
+          <input
+            className="form-input"
+            name="endDate"
+            type="date"
+            value={form.endDate}
+            onChange={handleChange}
+          />
 
-        <select name="status" value={form.status} onChange={handleChange}>
-          <option value="ACTIVE">ACTIVE</option>
-          <option value="INACTIVE">INACTIVE</option>
-          <option value="COMPLETED">COMPLETED</option>
-        </select>
+          <input
+            className="form-input"
+            name="submissionDeadline"
+            type="date"
+            value={form.submissionDeadline}
+            onChange={handleChange}
+          />
 
-        <button type="submit">
-          {editingId ? "Update Semester" : "Create Semester"}
-        </button>
-      </form>
+          <select
+            className="form-select"
+            name="status"
+            value={form.status}
+            onChange={handleChange}
+          >
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="INACTIVE">INACTIVE</option>
+            <option value="COMPLETED">COMPLETED</option>
+          </select>
 
-      {message && <p style={{ color: "green" }}>{message}</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
+          <button className="btn btn-primary" type="submit">
+            {editingId ? "Update Semester" : "Create Semester"}
+          </button>
+        </form>
 
-      <h2>Existing Semesters</h2>
+        {message && <div className="message message-success">{message}</div>}
+        {error && <div className="message message-error">{error}</div>}
+      </div>
 
-      <table border="1" cellPadding="10" style={{ borderCollapse: "collapse", width: "100%" }}>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Academic Year</th>
-            <th>Dates</th>
-            <th>Deadline</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {semesters.map((semester) => (
-            <tr key={semester.id}>
-              <td>{semester.id}</td>
-              <td>{semester.semesterName}</td>
-              <td>{semester.academicYear}</td>
-              <td>{semester.startDate} - {semester.endDate}</td>
-              <td>{semester.submissionDeadline}</td>
-              <td>{semester.status}</td>
-              <td>
-                <button onClick={() => handleEdit(semester)}>Edit</button>{" "}
-                <button onClick={() => handleDeactivate(semester.id)}>Deactivate</button>{" "}
-                <button onClick={() => handleDelete(semester.id)}>Delete</button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="card">
+        <h2 className="section-title">Existing Semesters</h2>
+
+        <div className="data-table-wrapper">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Academic Year</th>
+                <th>Dates</th>
+                <th>Deadline</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {semesters.map((semester) => {
+                const cannotDeactivate =
+                  semester.status === "INACTIVE" || semester.status === "COMPLETED";
+
+                return (
+                  <tr key={semester.id}>
+                    <td>{semester.id}</td>
+                    <td>{semester.semesterName}</td>
+                    <td>{semester.academicYear}</td>
+                    <td>
+                      {semester.startDate} - {semester.endDate}
+                    </td>
+                    <td>{semester.submissionDeadline}</td>
+                    <td>
+                      <span className={getStatusBadgeClass(semester.status)}>
+                        {semester.status}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="actions">
+                        <button
+                          className="btn btn-secondary"
+                          onClick={() => handleEdit(semester)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          className="btn btn-success"
+                          disabled={cannotDeactivate}
+                          onClick={() => handleDeactivate(semester.id)}
+                        >
+                          Deactivate
+                        </button>
+                        <button
+                          className="btn btn-danger"
+                          onClick={() => handleDelete(semester.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+              {semesters.length === 0 && (
+                <tr>
+                  <td colSpan="7">No semesters found.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }
+

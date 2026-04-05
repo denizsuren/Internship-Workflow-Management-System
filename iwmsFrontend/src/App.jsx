@@ -9,14 +9,16 @@ import SupervisorRequestPage from "./pages/SupervisorRequestPage";
 function App() {
   return (
     <BrowserRouter>
-      <NavigationBar />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/reports" element={<InternshipReportPage />} />
-        <Route path="/semesters" element={<SemesterManagementPage />} />
-        <Route path="/supervisor-requests" element={<SupervisorRequestPage />} />
-      </Routes>
+      <div className="app-shell">
+        <NavigationBar />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/reports" element={<InternshipReportPage />} />
+          <Route path="/semesters" element={<SemesterManagementPage />} />
+          <Route path="/supervisor-requests" element={<SupervisorRequestPage />} />
+        </Routes>
+      </div>
     </BrowserRouter>
   );
 }
