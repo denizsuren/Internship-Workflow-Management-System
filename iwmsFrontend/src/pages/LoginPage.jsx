@@ -1,7 +1,10 @@
 import { useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 export default function LoginPage() {
+  const navigate = useNavigate();
+
   const [email, setEmail] = useState("student@iwms.local");
   const [password, setPassword] = useState("1234");
   const [result, setResult] = useState(null);
@@ -17,7 +20,17 @@ export default function LoginPage() {
         email,
         password,
       });
+
       setResult(res.data);
+      localStorage.setItem("iwmsUser", JSON.stringify(res.data));
+
+      if (res.data.role === "STUDENT") {
+        navigate("/reports");
+      } else if (res.data.role === "COORDINATOR" || res.data.role === "ADMIN") {
+        navigate("/semesters");
+      } else {
+        navigate("/");
+      }
     } catch (err) {
       setError(err.response?.data?.error || "Login failed");
     }
