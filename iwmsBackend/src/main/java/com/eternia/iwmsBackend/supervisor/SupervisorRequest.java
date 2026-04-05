@@ -1,0 +1,136 @@
+package com.eternia.iwmsBackend.supervisor;
+
+import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "supervisor_requests")
+public class SupervisorRequest {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private Long studentId;
+
+    @Column(nullable = false)
+    private String supervisorEmail;
+
+    @Enumerated(EnumType.STRING)
+    private SupervisorRequestStatus status;
+
+    @Column(unique = true)
+    private String accessToken;
+
+    private String otpCode;
+
+    private Boolean verified;
+
+    private LocalDateTime createdAt;
+
+    private LocalDateTime verifiedAt;
+
+    public SupervisorRequest() {
+    }
+
+    public SupervisorRequest(Long id, Long studentId, String supervisorEmail,
+                             SupervisorRequestStatus status, String accessToken,
+                             String otpCode, Boolean verified,
+                             LocalDateTime createdAt, LocalDateTime verifiedAt) {
+        this.id = id;
+        this.studentId = studentId;
+        this.supervisorEmail = supervisorEmail;
+        this.status = status;
+        this.accessToken = accessToken;
+        this.otpCode = otpCode;
+        this.verified = verified;
+        this.createdAt = createdAt;
+        this.verifiedAt = verifiedAt;
+    }
+
+    @PrePersist
+    public void prePersist() {
+        this.createdAt = LocalDateTime.now();
+
+        if (this.status == null) {
+            this.status = SupervisorRequestStatus.PENDING;
+        }
+
+        if (this.verified == null) {
+            this.verified = false;
+        }
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Long getStudentId() {
+        return studentId;
+    }
+
+    public String getSupervisorEmail() {
+        return supervisorEmail;
+    }
+
+    public SupervisorRequestStatus getStatus() {
+        return status;
+    }
+
+    public String getAccessToken() {
+        return accessToken;
+    }
+
+    public String getOtpCode() {
+        return otpCode;
+    }
+
+    public Boolean getVerified() {
+        return verified;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getVerifiedAt() {
+        return verifiedAt;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setStudentId(Long studentId) {
+        this.studentId = studentId;
+    }
+
+    public void setSupervisorEmail(String supervisorEmail) {
+        this.supervisorEmail = supervisorEmail;
+    }
+
+    public void setStatus(SupervisorRequestStatus status) {
+        this.status = status;
+    }
+
+    public void setAccessToken(String accessToken) {
+        this.accessToken = accessToken;
+    }
+
+    public void setOtpCode(String otpCode) {
+        this.otpCode = otpCode;
+    }
+
+    public void setVerified(Boolean verified) {
+        this.verified = verified;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public void setVerifiedAt(LocalDateTime verifiedAt) {
+        this.verifiedAt = verifiedAt;
+    }
+}
