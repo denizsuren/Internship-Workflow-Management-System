@@ -1,7 +1,7 @@
-import LoginPage from "./pages/LoginPage";
+import InternshipReportPage from "./pages/InternshipReportPage";
 
 function App() {
-  return <LoginPage />;
+  return <InternshipReportPage />;
 }
 
 export default App;
