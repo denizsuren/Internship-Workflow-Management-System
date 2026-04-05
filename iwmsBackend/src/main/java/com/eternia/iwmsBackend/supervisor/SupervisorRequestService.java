@@ -1,0 +1,136 @@
+package com.eternia.iwmsBackend.supervisor;
+
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+
+@Service
+public class SupervisorRequestService {
+
+    private final SupervisorRequestRepository requestRepository;
+
+    private static final Set<String> PUBLIC_DOMAINS = Set.of(
+            "gmail.com",
+            "hotmail.com",
+            "outlook.com",
+            "yahoo.com"
+    );
+
+    public SupervisorRequestService(SupervisorRequestRepository requestRepository) {
+        this.requestRepository = requestRepository;
+    }
+
+    public SupervisorRequest createRequest(SupervisorRequest request) {
+        validateSupervisorEmail(request.getSupervisorEmail());
+
+        request.setId(null);
+        request.setStatus(SupervisorRequestStatus.PENDING);
+        request.setAccessToken(null);
+        request.setOtpCode(null);
+        request.setVerified(false);
+
+        return requestRepository.save(request);
+    }
+
+    public List<SupervisorRequest> getAllRequests() {
+        return requestRepository.findAll();
+    }
+
+    public SupervisorRequest getRequestById(Long id) {
+        return requestRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Supervisor request not found"));
+    }
+
+    public SupervisorRequest approveRequest(Long id) {
+        SupervisorRequest request = getRequestById(id);
+
+        if (request.getStatus() == SupervisorRequestStatus.REJECTED) {
+            throw new RuntimeException("Rejected request cannot be approved");
+        }
+
+        if (request.getStatus() == SupervisorRequestStatus.VERIFIED) {
+            throw new RuntimeException("Already verified request cannot be approved again");
+        }
+
+        request.setStatus(SupervisorRequestStatus.APPROVED);
+        request.setAccessToken(UUID.randomUUID().toString());
+        request.setOtpCode(generateOtp());
+        request.setVerified(false);
+
+        return requestRepository.save(request);
+    }
+
+    public SupervisorRequest rejectRequest(Long id) {
+        SupervisorRequest request = getRequestById(id);
+
+        if (request.getStatus() == SupervisorRequestStatus.VERIFIED) {
+            throw new RuntimeException("Verified request cannot be rejected");
+        }
+
+        request.setStatus(SupervisorRequestStatus.REJECTED);
+
+        return requestRepository.save(request);
+    }
+
+    public void deleteRequest(Long id) {
+        SupervisorRequest request = getRequestById(id);
+
+        if (request.getStatus() == SupervisorRequestStatus.VERIFIED) {
+            throw new RuntimeException("Verified request cannot be deleted");
+        }
+
+        requestRepository.delete(request);
+    }
+
+    public SupervisorRequest verifyAccess(VerifyAccessRequest verifyRequest) {
+        if (verifyRequest.getAccessToken() == null || verifyRequest.getAccessToken().isBlank()) {
+            throw new RuntimeException("Access token is required");
+        }
+
+        if (verifyRequest.getOtpCode() == null || verifyRequest.getOtpCode().isBlank()) {
+            throw new RuntimeException("OTP code is required");
+        }
+
+        SupervisorRequest request = requestRepository.findByAccessToken(verifyRequest.getAccessToken())
+                .orElseThrow(() -> new RuntimeException("Invalid access token"));
+
+        if (request.getStatus() != SupervisorRequestStatus.APPROVED) {
+            throw new RuntimeException("Request is not in approved state");
+        }
+
+        if (!request.getOtpCode().equals(verifyRequest.getOtpCode())) {
+            throw new RuntimeException("Invalid OTP code");
+        }
+
+        request.setVerified(true);
+        request.setStatus(SupervisorRequestStatus.VERIFIED);
+        request.setVerifiedAt(LocalDateTime.now());
+
+        return requestRepository.save(request);
+    }
+
+    private void validateSupervisorEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new RuntimeException("Supervisor email is required");
+        }
+
+        if (!email.contains("@")) {
+            throw new RuntimeException("Supervisor email is invalid");
+        }
+
+        String domain = email.substring(email.indexOf("@") + 1).toLowerCase();
+
+        if (PUBLIC_DOMAINS.contains(domain)) {
+            throw new RuntimeException("Public email domains are not allowed");
+        }
+    }
+
+    private String generateOtp() {
+        int otp = 100000 + new Random().nextInt(900000);
+        return String.valueOf(otp);
+    }
+}
