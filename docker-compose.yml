@@ -1,0 +1,17 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: iwms-postgres
+    environment:
+      POSTGRES_DB: iwms
+      POSTGRES_USER: iwms_user
+      POSTGRES_PASSWORD: iwms_pass
+    ports:
+      - "5436:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
