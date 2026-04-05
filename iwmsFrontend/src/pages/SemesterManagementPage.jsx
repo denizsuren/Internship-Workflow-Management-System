@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import apiClient from "../api/apiClient";
 
 export default function SemesterManagementPage() {
   const emptyForm = {
@@ -18,7 +18,7 @@ export default function SemesterManagementPage() {
   const [error, setError] = useState("");
 
   const loadSemesters = async () => {
-    const res = await axios.get("http://localhost:8080/api/semesters");
+    const res = await apiClient.get("/semesters");
     setSemesters(res.data);
   };
 
@@ -40,10 +40,10 @@ export default function SemesterManagementPage() {
 
     try {
       if (editingId) {
-        await axios.put(`http://localhost:8080/api/semesters/${editingId}`, form);
+        await apiClient.put(`/semesters/${editingId}`, form);
         setMessage("Semester updated successfully.");
       } else {
-        await axios.post("http://localhost:8080/api/semesters", form);
+        await apiClient.post("/semesters", form);
         setMessage("Semester created successfully.");
       }
 
@@ -74,7 +74,7 @@ export default function SemesterManagementPage() {
     setError("");
 
     try {
-      await axios.post(`http://localhost:8080/api/semesters/${id}/deactivate`);
+      await apiClient.post(`/semesters/${id}/deactivate`);
       setMessage("Semester deactivated successfully.");
       loadSemesters();
     } catch (err) {
@@ -87,7 +87,7 @@ export default function SemesterManagementPage() {
     setError("");
 
     try {
-      await axios.delete(`http://localhost:8080/api/semesters/${id}`);
+      await apiClient.delete(`/semesters/${id}`);
       setMessage("Semester deleted successfully.");
 
       if (editingId === id) {
@@ -208,7 +208,8 @@ export default function SemesterManagementPage() {
             <tbody>
               {semesters.map((semester) => {
                 const cannotDeactivate =
-                  semester.status === "INACTIVE" || semester.status === "COMPLETED";
+                  semester.status === "INACTIVE" ||
+                  semester.status === "COMPLETED";
 
                 return (
                   <tr key={semester.id}>
@@ -262,4 +263,3 @@ export default function SemesterManagementPage() {
     </div>
   );
 }
-

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import apiClient from "../api/apiClient";
 
 export default function InternshipReportPage() {
   const emptyForm = {
@@ -18,7 +18,7 @@ export default function InternshipReportPage() {
   const [message, setMessage] = useState("");
 
   const loadReports = async () => {
-    const res = await axios.get("http://localhost:8080/api/reports");
+    const res = await apiClient.get("/reports");
     setReports(res.data);
   };
 
@@ -45,10 +45,10 @@ export default function InternshipReportPage() {
 
     try {
       if (editingId) {
-        await axios.put(`http://localhost:8080/api/reports/${editingId}`, form);
+        await apiClient.put(`/reports/${editingId}`, form);
         setMessage("Report updated successfully.");
       } else {
-        await axios.post("http://localhost:8080/api/reports", form);
+        await apiClient.post("/reports", form);
         setMessage("Draft created successfully.");
       }
 
@@ -81,7 +81,7 @@ export default function InternshipReportPage() {
     setMessage("");
 
     try {
-      await axios.delete(`http://localhost:8080/api/reports/${id}`);
+      await apiClient.delete(`/reports/${id}`);
       setMessage("Report deleted successfully.");
 
       if (editingId === id) {
@@ -100,7 +100,7 @@ export default function InternshipReportPage() {
     setMessage("");
 
     try {
-      await axios.post(`http://localhost:8080/api/reports/${id}/submit`);
+      await apiClient.post(`/reports/${id}/submit`);
       setMessage("Report submitted successfully.");
       loadReports();
     } catch (err) {
@@ -263,4 +263,3 @@ export default function InternshipReportPage() {
     </div>
   );
 }
-
