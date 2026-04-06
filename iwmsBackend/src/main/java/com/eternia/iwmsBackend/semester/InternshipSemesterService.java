@@ -1,5 +1,7 @@
 package com.eternia.iwmsBackend.semester;
 
+import com.eternia.iwmsBackend.common.exception.BadRequestException;
+import com.eternia.iwmsBackend.common.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -30,7 +32,7 @@ public class InternshipSemesterService {
 
     public InternshipSemester getSemesterById(Long id) {
         return semesterRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Semester not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Semester not found"));
     }
 
     public InternshipSemester updateSemester(Long id, InternshipSemester updatedSemester) {
@@ -65,23 +67,23 @@ public class InternshipSemesterService {
 
     private void validateSemesterFields(InternshipSemester semester) {
         if (semester.getSemesterName() == null || semester.getSemesterName().isBlank()) {
-            throw new RuntimeException("Semester name is required");
+            throw new BadRequestException("Semester name is required");
         }
 
         if (semester.getAcademicYear() == null || semester.getAcademicYear().isBlank()) {
-            throw new RuntimeException("Academic year is required");
+            throw new BadRequestException("Academic year is required");
         }
 
         if (semester.getStartDate() == null || semester.getEndDate() == null || semester.getSubmissionDeadline() == null) {
-            throw new RuntimeException("Start date, end date, and submission deadline are required");
+            throw new BadRequestException("Start date, end date, and submission deadline are required");
         }
 
         if (semester.getEndDate().isBefore(semester.getStartDate())) {
-            throw new RuntimeException("End date cannot be before start date");
+            throw new BadRequestException("End date cannot be before start date");
         }
 
         if (semester.getSubmissionDeadline().isBefore(semester.getStartDate())) {
-            throw new RuntimeException("Submission deadline cannot be before semester start date");
+            throw new BadRequestException("Submission deadline cannot be before semester start date");
         }
     }
 
@@ -98,7 +100,7 @@ public class InternshipSemesterService {
                     !newSemester.getStartDate().isAfter(existing.getEndDate());
 
             if (overlaps) {
-                throw new RuntimeException("Semester dates overlap with an existing active semester");
+                throw new BadRequestException("Semester dates overlap with an existing active semester");
             }
         }
     }
