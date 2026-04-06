@@ -27,6 +27,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers("/api/auth/me").authenticated()
 
+                        // external token + OTP verification should be callable
+                        // without a normal logged-in session
+                        .requestMatchers("/api/supervisor-requests/verify").permitAll()
+
                         .requestMatchers("/api/reports/**").hasRole("STUDENT")
                         .requestMatchers("/api/semesters/**").hasAnyRole("ADMIN", "COORDINATOR")
                         .requestMatchers("/api/supervisor-requests/**").hasAnyRole("STUDENT", "ADMIN", "COORDINATOR")
@@ -52,5 +56,3 @@ public class SecurityConfig {
         return authenticationConverter;
     }
 }
-
-

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../api/apiClient";
 import { useAuth } from "../context/AuthContext";
+import RolePageShell from "../components/RolePageShell";
 
 export default function SupervisorRequestPage() {
   const navigate = useNavigate();
@@ -203,294 +204,10 @@ export default function SupervisorRequestPage() {
 
   if (user?.role === "STUDENT") {
     return (
-      <div className="student-workspace">
-        <aside className="student-sidebar">
-          <div className="student-sidebar-top">
-            <div className="student-sidebar-brand">
-              <div className="student-sidebar-brand-icon">I</div>
-              <div className="student-sidebar-brand-text">
-                <p className="student-sidebar-brand-title">IWMS</p>
-                <p className="student-sidebar-brand-subtitle">Internship Management</p>
-              </div>
-            </div>
-
-            <div className="student-sidebar-nav">
-              <button className="student-sidebar-link" onClick={() => navigate("/")}>
-                Dashboard
-              </button>
-
-              <button className="student-sidebar-link" onClick={() => navigate("/reports")}>
-                Internship Report
-              </button>
-
-              <button className="student-sidebar-link" onClick={() => navigate("/")}>
-                Status Tracking
-              </button>
-
-              <button className="student-sidebar-link active">
-                Supervisor Request
-              </button>
-            </div>
-          </div>
-
-          <div className="student-sidebar-user">
-            <div className="student-sidebar-user-avatar">
-              {(user?.fullName || "U")
-                .split(" ")
-                .map((part) => part[0])
-                .join("")
-                .slice(0, 2)
-                .toUpperCase()}
-            </div>
-
-            <div className="student-sidebar-user-text">
-              <span className="student-sidebar-user-name">{user?.fullName || "User"}</span>
-              <span className="student-sidebar-user-role">{user?.role || "Student"}</span>
-            </div>
-          </div>
-        </aside>
-
-        <main className="student-main">
-          <div className="student-topbar">
-            <div className="student-breadcrumb">
-              IWMS &nbsp;&gt;&nbsp; <strong>Supervisor Request</strong>
-            </div>
-
-            <div className="student-topbar-actions">
-              <button className="btn btn-secondary" onClick={handleSignOut}>
-                Sign Out
-              </button>
-            </div>
-          </div>
-
-          <div className="report-header">
-            <h1>Supervisor Verification Request</h1>
-            <p>
-              Enter your company supervisor&apos;s corporate email to create and manage the verification request.
-            </p>
-          </div>
-
-          {message && <div className="message message-success">{message}</div>}
-          {error && <div className="message message-error">{error}</div>}
-
-          <div className="supervisor-page-stack">
-            <div className="supervisor-guide-box">
-              <h2 className="supervisor-guide-title">How the Process Works</h2>
-
-              <ul className="supervisor-guide-list">
-                <li className="supervisor-guide-item">
-                  <span className="supervisor-guide-step">1</span>
-                  <span>Enter the supervisor&apos;s corporate company email and create a request.</span>
-                </li>
-                <li className="supervisor-guide-item">
-                  <span className="supervisor-guide-step">2</span>
-                  <span>The internship coordinator reviews and approves the request.</span>
-                </li>
-                <li className="supervisor-guide-item">
-                  <span className="supervisor-guide-step">3</span>
-                  <span>The system issues a single-use token link and an OTP code.</span>
-                </li>
-                <li className="supervisor-guide-item">
-                  <span className="supervisor-guide-step">4</span>
-                  <span>The supervisor uses the token and OTP to continue the verification flow.</span>
-                </li>
-                <li className="supervisor-guide-item">
-                  <span className="supervisor-guide-step">5</span>
-                  <span>You are notified after the verification-related action is completed.</span>
-                </li>
-              </ul>
-            </div>
-
-            {studentRequests.map((request) => (
-              <div className="supervisor-request-card" key={request.id}>
-                <div className="supervisor-request-card-header">
-                  <div>
-                    <h2 className="supervisor-request-card-title">Existing Request</h2>
-                    <p className="supervisor-request-card-subtitle">
-                      Active request information and current verification status.
-                    </p>
-                  </div>
-
-                  <span className={getStatusBadgeClass(request.status)}>
-                    {request.status === "APPROVED" ? "Token Issued" : request.status}
-                  </span>
-                </div>
-
-                <div className="supervisor-request-grid">
-                  <div className="supervisor-request-meta">
-                    <span className="supervisor-request-meta-label">Supervisor Email</span>
-                    <span className="supervisor-request-meta-value">
-                      {request.supervisorEmail}
-                    </span>
-                  </div>
-
-                  <div className="supervisor-request-meta">
-                    <span className="supervisor-request-meta-label">Request Date</span>
-                    <span className="supervisor-request-meta-value">
-                      {formatDate(request.createdAt)}
-                    </span>
-                  </div>
-                </div>
-
-                <div className={getStatusBannerClass(request.status)}>
-                  {getStatusMessage(request.status)}
-                </div>
-
-                <div className="supervisor-request-actions">
-                  {request.status === "APPROVED" && (
-                    <button
-                      className="btn btn-secondary"
-                      onClick={() => handleResendToken(request.id)}
-                    >
-                      Resend Token
-                    </button>
-                  )}
-
-                  {request.status !== "VERIFIED" && request.status !== "REJECTED" && (
-                    <button
-                      className="btn btn-danger"
-                      onClick={() => handleCancelRequest(request.id)}
-                    >
-                      Cancel Request
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-
-            <div className="supervisor-request-card supervisor-create-card">
-              <div className="supervisor-request-card-header">
-                <div>
-                  <h2 className="supervisor-request-card-title">Create New Request</h2>
-                  <p className="supervisor-request-card-subtitle">
-                    Start a new supervisor verification request for your internship company.
-                  </p>
-                </div>
-              </div>
-
-              <form onSubmit={handleCreateRequest} className="form-grid">
-                <div>
-                  <label className="form-label">Supervisor Corporate Email Address *</label>
-                  <input
-                    className="form-input"
-                    type="email"
-                    value={supervisorEmail}
-                    onChange={(e) => setSupervisorEmail(e.target.value)}
-                    placeholder="supervisor@yourcompany.com"
-                  />
-                </div>
-
-                <div>
-                  <button className="btn btn-primary" type="submit">
-                    Send Request
-                  </button>
-                </div>
-              </form>
-
-              <div className="supervisor-helper-text">
-                Only corporate business emails are accepted. Personal domains such as Gmail,
-                Yahoo, or Outlook will be rejected by the backend validation rules.
-              </div>
-            </div>
-
-            <div className="supervisor-request-card supervisor-verify-card">
-              <div className="supervisor-request-card-header">
-                <div>
-                  <h2 className="supervisor-request-card-title">Prototype Verification Tool</h2>
-                  <p className="supervisor-request-card-subtitle">
-                    Used in the current prototype to test the token + OTP verification flow directly.
-                  </p>
-                </div>
-              </div>
-
-              <form onSubmit={handleVerify} className="form-grid">
-                <div>
-                  <label className="form-label">Access Token</label>
-                  <input
-                    className="form-input"
-                    value={verifyToken}
-                    onChange={(e) => setVerifyToken(e.target.value)}
-                    placeholder="Paste access token"
-                  />
-                </div>
-
-                <div>
-                  <label className="form-label">OTP Code</label>
-                  <input
-                    className="form-input"
-                    value={verifyOtp}
-                    onChange={(e) => setVerifyOtp(e.target.value)}
-                    placeholder="Enter OTP"
-                  />
-                </div>
-
-                <div>
-                  <button className="btn btn-success" type="submit">
-                    Verify Access
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </main>
-      </div>
-    );
-  }
-
-  return (
-    <div className="admin-workspace">
-      <aside className="admin-sidebar">
-        <div className="admin-sidebar-top">
-          <div className="admin-sidebar-brand">
-            <div className="admin-sidebar-brand-icon">I</div>
-            <div className="admin-sidebar-brand-text">
-              <p className="admin-sidebar-brand-title">IWMS</p>
-              <p className="admin-sidebar-brand-subtitle">Internship Management</p>
-            </div>
-          </div>
-
-          <div className="admin-sidebar-nav">
-            <button className="admin-sidebar-link" onClick={() => navigate("/")}>
-              Dashboard
-            </button>
-
-            <button className="admin-sidebar-link" onClick={() => navigate("/")}>
-              Assessments
-            </button>
-
-            <button className="admin-sidebar-link active">
-              Supervisor Requests
-            </button>
-          </div>
-        </div>
-
-        <div className="admin-sidebar-user">
-          <div className="admin-sidebar-user-avatar">
-            {(user?.fullName || "U")
-              .split(" ")
-              .map((part) => part[0])
-              .join("")
-              .slice(0, 2)
-              .toUpperCase()}
-          </div>
-
-          <div className="admin-sidebar-user-text">
-            <span className="admin-sidebar-user-name">{user?.fullName || "User"}</span>
-            <span className="admin-sidebar-user-role">{user?.role || "Coordinator"}</span>
-          </div>
-        </div>
-      </aside>
-
-      <main className="admin-main">
-        <div className="admin-topbar">
-          <div>
-            <div className="student-breadcrumb">
-              IWMS &nbsp;&gt;&nbsp; <strong>Supervisor Requests</strong>
-            </div>
-            <h1 className="admin-page-title">Supervisor Verification Requests</h1>
-            <p className="admin-page-subtitle">
-              Approve supervisor access requests. Approved requests receive a token + OTP flow.
-            </p>
+      <RolePageShell>
+        <div className="student-topbar">
+          <div className="student-breadcrumb">
+            IWMS &nbsp;&gt;&nbsp; <strong>Supervisor Request</strong>
           </div>
 
           <div className="student-topbar-actions">
@@ -500,116 +217,308 @@ export default function SupervisorRequestPage() {
           </div>
         </div>
 
+        <div className="report-header">
+          <h1>Supervisor Verification Request</h1>
+          <p>
+            Enter your company supervisor&apos;s corporate email to create and manage the verification request.
+          </p>
+        </div>
+
         {message && <div className="message message-success">{message}</div>}
         {error && <div className="message message-error">{error}</div>}
 
-        <div className="request-tabs">
-          {[
-            { key: "PENDING", label: "Pending" },
-            { key: "APPROVED", label: "Token Issued" },
-            { key: "VERIFIED", label: "Verified" },
-            { key: "REJECTED", label: "Rejected" },
-          ].map((tab) => (
-            <button
-              key={tab.key}
-              className={`request-tab ${activeCoordinatorTab === tab.key ? "active" : ""}`}
-              onClick={() => setActiveCoordinatorTab(tab.key)}
-            >
-              {tab.label} ({tabCounts[tab.key]})
-            </button>
-          ))}
-        </div>
+        <div className="supervisor-page-stack">
+          <div className="supervisor-guide-box">
+            <h2 className="supervisor-guide-title">How the Process Works</h2>
 
-        <div className="coordinator-request-table-card">
-          <div className="coordinator-request-table-header">
-            <h2>Supervisor Requests</h2>
-            <p>
-              Review student-initiated requests and decide whether the verification flow should proceed.
-            </p>
+            <ul className="supervisor-guide-list">
+              <li className="supervisor-guide-item">
+                <span className="supervisor-guide-step">1</span>
+                <span>Enter the supervisor&apos;s corporate company email and create a request.</span>
+              </li>
+              <li className="supervisor-guide-item">
+                <span className="supervisor-guide-step">2</span>
+                <span>The internship coordinator reviews and approves the request.</span>
+              </li>
+              <li className="supervisor-guide-item">
+                <span className="supervisor-guide-step">3</span>
+                <span>The system issues a single-use token link and an OTP code.</span>
+              </li>
+              <li className="supervisor-guide-item">
+                <span className="supervisor-guide-step">4</span>
+                <span>The supervisor uses the token and OTP to continue the verification flow.</span>
+              </li>
+              <li className="supervisor-guide-item">
+                <span className="supervisor-guide-step">5</span>
+                <span>You are notified after the verification-related action is completed.</span>
+              </li>
+            </ul>
           </div>
 
-          <div className="data-table-wrapper">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Student</th>
-                  <th>Company & Supervisor</th>
-                  <th>Status</th>
-                  <th>Date</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredCoordinatorRequests.map((request) => {
-                  const studentDisplay = getStudentDisplay(request);
-                  const canApprove = request.status === "PENDING";
-                  const canReject =
-                    request.status === "PENDING" || request.status === "APPROVED";
+          {studentRequests.map((request) => (
+            <div className="supervisor-request-card" key={request.id}>
+              <div className="supervisor-request-card-header">
+                <div>
+                  <h2 className="supervisor-request-card-title">Existing Request</h2>
+                  <p className="supervisor-request-card-subtitle">
+                    Active request information and current verification status.
+                  </p>
+                </div>
 
-                  return (
-                    <tr key={request.id}>
-                      <td>
-                        <div className="coordinator-student-name">
-                          {studentDisplay.name}
-                        </div>
-                        <div className="coordinator-student-sub">
-                          {studentDisplay.code}
-                        </div>
-                      </td>
+                <span className={getStatusBadgeClass(request.status)}>
+                  {request.status === "APPROVED" ? "Token Issued" : request.status}
+                </span>
+              </div>
 
-                      <td>
-                        <div className="coordinator-company-box">
-                          <span className="coordinator-company-title">
-                            Supervisor Verification Request
-                          </span>
-                          <span className="coordinator-company-email">
-                            {request.supervisorEmail}
-                          </span>
-                        </div>
-                      </td>
+              <div className="supervisor-request-grid">
+                <div className="supervisor-request-meta">
+                  <span className="supervisor-request-meta-label">Supervisor Email</span>
+                  <span className="supervisor-request-meta-value">
+                    {request.supervisorEmail}
+                  </span>
+                </div>
 
-                      <td>
-                        <span className={getStatusBadgeClass(request.status)}>
-                          {request.status === "APPROVED" ? "Pending" : request.status}
-                        </span>
-                      </td>
+                <div className="supervisor-request-meta">
+                  <span className="supervisor-request-meta-label">Request Date</span>
+                  <span className="supervisor-request-meta-value">
+                    {formatDate(request.createdAt)}
+                  </span>
+                </div>
+              </div>
 
-                      <td>{formatDate(request.createdAt)}</td>
+              <div className={getStatusBannerClass(request.status)}>
+                {getStatusMessage(request.status)}
+              </div>
 
-                      <td>
-                        <div className="actions">
-                          <button
-                            className="btn btn-success"
-                            disabled={!canApprove}
-                            onClick={() => handleApprove(request.id)}
-                          >
-                            Approve
-                          </button>
-
-                          <button
-                            className="btn btn-danger"
-                            disabled={!canReject}
-                            onClick={() => handleReject(request.id)}
-                          >
-                            Reject
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-
-                {filteredCoordinatorRequests.length === 0 && (
-                  <tr>
-                    <td colSpan="5">No requests found in this tab.</td>
-                  </tr>
+              <div className="supervisor-request-actions">
+                {request.status === "APPROVED" && (
+                  <button
+                    className="btn btn-secondary"
+                    onClick={() => handleResendToken(request.id)}
+                  >
+                    Resend Token
+                  </button>
                 )}
-              </tbody>
-            </table>
+
+                {request.status !== "VERIFIED" && request.status !== "REJECTED" && (
+                  <button
+                    className="btn btn-danger"
+                    onClick={() => handleCancelRequest(request.id)}
+                  >
+                    Cancel Request
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+
+          <div className="supervisor-request-card supervisor-create-card">
+            <div className="supervisor-request-card-header">
+              <div>
+                <h2 className="supervisor-request-card-title">Create New Request</h2>
+                <p className="supervisor-request-card-subtitle">
+                  Start a new supervisor verification request for your internship company.
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleCreateRequest} className="form-grid">
+              <div>
+                <label className="form-label">Supervisor Corporate Email Address *</label>
+                <input
+                  className="form-input"
+                  type="email"
+                  value={supervisorEmail}
+                  onChange={(e) => setSupervisorEmail(e.target.value)}
+                  placeholder="supervisor@yourcompany.com"
+                />
+              </div>
+
+              <div>
+                <button className="btn btn-primary" type="submit">
+                  Send Request
+                </button>
+              </div>
+            </form>
+
+            <div className="supervisor-helper-text">
+              Only corporate business emails are accepted. Personal domains such as Gmail,
+              Yahoo, or Outlook will be rejected by the backend validation rules.
+            </div>
+          </div>
+
+          <div className="supervisor-request-card supervisor-verify-card">
+            <div className="supervisor-request-card-header">
+              <div>
+                <h2 className="supervisor-request-card-title">Prototype Verification Tool</h2>
+                <p className="supervisor-request-card-subtitle">
+                  Used in the current prototype to test the token + OTP verification flow directly.
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleVerify} className="form-grid">
+              <div>
+                <label className="form-label">Access Token</label>
+                <input
+                  className="form-input"
+                  value={verifyToken}
+                  onChange={(e) => setVerifyToken(e.target.value)}
+                  placeholder="Paste access token"
+                />
+              </div>
+
+              <div>
+                <label className="form-label">OTP Code</label>
+                <input
+                  className="form-input"
+                  value={verifyOtp}
+                  onChange={(e) => setVerifyOtp(e.target.value)}
+                  placeholder="Enter OTP"
+                />
+              </div>
+
+              <div>
+                <button className="btn btn-success" type="submit">
+                  Verify Access
+                </button>
+              </div>
+            </form>
           </div>
         </div>
-      </main>
-    </div>
+      </RolePageShell>
+    );
+  }
+
+  return (
+    <RolePageShell>
+      <div className="admin-topbar">
+        <div>
+          <div className="student-breadcrumb">
+            IWMS &nbsp;&gt;&nbsp; <strong>Supervisor Requests</strong>
+          </div>
+          <h1 className="admin-page-title">Supervisor Verification Requests</h1>
+          <p className="admin-page-subtitle">
+            Approve supervisor access requests. Approved requests receive a token + OTP flow.
+          </p>
+        </div>
+
+        <div className="student-topbar-actions">
+          <button className="btn btn-secondary" onClick={handleSignOut}>
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      {message && <div className="message message-success">{message}</div>}
+      {error && <div className="message message-error">{error}</div>}
+
+      <div className="request-tabs">
+        {[
+          { key: "PENDING", label: "Pending" },
+          { key: "APPROVED", label: "Token Issued" },
+          { key: "VERIFIED", label: "Verified" },
+          { key: "REJECTED", label: "Rejected" },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            className={`request-tab ${activeCoordinatorTab === tab.key ? "active" : ""}`}
+            onClick={() => setActiveCoordinatorTab(tab.key)}
+          >
+            {tab.label} ({tabCounts[tab.key]})
+          </button>
+        ))}
+      </div>
+
+      <div className="coordinator-request-table-card">
+        <div className="coordinator-request-table-header">
+          <h2>Supervisor Requests</h2>
+          <p>
+            Review student-initiated requests and decide whether the verification flow should proceed.
+          </p>
+        </div>
+
+        <div className="data-table-wrapper">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Company & Supervisor</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredCoordinatorRequests.map((request) => {
+                const studentDisplay = getStudentDisplay(request);
+                const canApprove = request.status === "PENDING";
+                const canReject =
+                  request.status === "PENDING" || request.status === "APPROVED";
+
+                return (
+                  <tr key={request.id}>
+                    <td>
+                      <div className="coordinator-student-name">
+                        {studentDisplay.name}
+                      </div>
+                      <div className="coordinator-student-sub">
+                        {studentDisplay.code}
+                      </div>
+                    </td>
+
+                    <td>
+                      <div className="coordinator-company-box">
+                        <span className="coordinator-company-title">
+                          Supervisor Verification Request
+                        </span>
+                        <span className="coordinator-company-email">
+                          {request.supervisorEmail}
+                        </span>
+                      </div>
+                    </td>
+
+                    <td>
+                      <span className={getStatusBadgeClass(request.status)}>
+                        {request.status === "APPROVED" ? "Pending" : request.status}
+                      </span>
+                    </td>
+
+                    <td>{formatDate(request.createdAt)}</td>
+
+                    <td>
+                      <div className="actions">
+                        <button
+                          className="btn btn-success"
+                          disabled={!canApprove}
+                          onClick={() => handleApprove(request.id)}
+                        >
+                          Approve
+                        </button>
+
+                        <button
+                          className="btn btn-danger"
+                          disabled={!canReject}
+                          onClick={() => handleReject(request.id)}
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+
+              {filteredCoordinatorRequests.length === 0 && (
+                <tr>
+                  <td colSpan="5">No requests found in this tab.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </RolePageShell>
   );
 }
 
