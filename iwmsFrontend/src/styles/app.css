@@ -974,3 +974,518 @@
   }
 }
 
+/* SEMESTER WORKSPACE */
+
+.admin-workspace {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  background: #f8fafc;
+}
+
+.admin-sidebar {
+  background: #ffffff;
+  border-right: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px 18px;
+}
+
+.admin-sidebar-top {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.admin-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-sidebar-brand-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #5b6ee1;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+.admin-sidebar-brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-sidebar-brand-title {
+  font-weight: 800;
+  color: #111827;
+  margin: 0;
+}
+
+.admin-sidebar-brand-subtitle {
+  font-size: 12px;
+  color: #94a3b8;
+  margin: 2px 0 0;
+}
+
+.admin-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-sidebar-link {
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: #64748b;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-sidebar-link:hover {
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+.admin-sidebar-link.active {
+  background: #e9edff;
+  color: #4f46e5;
+}
+
+.admin-sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.admin-sidebar-user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: #5b6ee1;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.admin-sidebar-user-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-sidebar-user-name {
+  font-weight: 700;
+  color: #111827;
+}
+
+.admin-sidebar-user-role {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.admin-main {
+  padding: 28px 28px 36px;
+}
+
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.admin-page-title {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.admin-page-subtitle {
+  margin: 8px 0 0;
+  color: #64748b;
+}
+
+.admin-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 280px;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.admin-summary-card {
+  border-radius: 22px;
+  padding: 22px;
+  border: 1px solid #e5e7eb;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.admin-summary-card.blue {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.admin-summary-card.green {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.admin-summary-card.purple {
+  background: #f5f3ff;
+  border-color: #d8b4fe;
+}
+
+.admin-summary-label {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0;
+}
+
+.admin-summary-value {
+  font-size: 34px;
+  font-weight: 800;
+  color: #111827;
+  margin: 8px 0 0;
+}
+
+.admin-summary-subvalue {
+  font-size: 15px;
+  color: #374151;
+  margin-top: 8px;
+}
+
+.admin-preview-card {
+  border-radius: 22px;
+  border: 1px solid #e5e7eb;
+  background: linear-gradient(135deg, #fff7ed 0%, #fff 100%);
+  padding: 14px;
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-preview-box {
+  width: 100%;
+  height: 120px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f5f3ff 0%, #e0e7ff 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4f46e5;
+  font-weight: 700;
+  font-size: 16px;
+  text-align: center;
+  padding: 16px;
+}
+
+.admin-form-table-grid {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #374151;
+}
+
+@media (max-width: 1200px) {
+  .admin-summary-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-form-table-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1024px) {
+  .admin-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-main {
+    padding: 20px 16px 28px;
+  }
+
+  .admin-page-title {
+    font-size: 32px;
+  }
+
+  .admin-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* SEMESTER MANAGEMENT GUI UPGRADE */
+
+.semester-banner {
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.semester-record-list {
+  display: grid;
+  gap: 18px;
+}
+
+.semester-record-card {
+  background: #ffffff;
+  border: 1px solid #dbe5f0;
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+  padding: 22px 20px;
+}
+
+.semester-record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.semester-record-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.semester-record-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #60a5fa;
+  flex-shrink: 0;
+}
+
+.semester-record-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.semester-record-created {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.semester-record-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.icon-btn {
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #64748b;
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: 0.2s ease;
+  font: inherit;
+  font-weight: 700;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: #f8fafc;
+  color: #111827;
+}
+
+.icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.semester-record-meta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  padding-top: 18px;
+  border-top: 1px solid #eef2f7;
+}
+
+.semester-record-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.semester-record-meta-label {
+  font-size: 13px;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.semester-record-meta-value {
+  font-size: 18px;
+  color: #1f2937;
+  font-weight: 700;
+}
+
+.semester-record-footer {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.semester-upload-btn {
+  border: 1px solid #dbe5f0;
+  background: #ffffff;
+  color: #475569;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.semester-upload-btn:hover {
+  background: #f8fafc;
+}
+
+.semester-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 100;
+}
+
+.semester-modal {
+  width: 100%;
+  max-width: 560px;
+  background: #ffffff;
+  border-radius: 24px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 30px 70px rgba(15, 23, 42, 0.18);
+  padding: 26px;
+}
+
+.semester-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.semester-modal-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.semester-modal-close {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 24px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.semester-modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 14px;
+}
+
+.semester-modal-grid .full {
+  grid-column: 1 / -1;
+}
+
+.semester-warning-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #c2410c;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.semester-modal-actions {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@media (max-width: 1000px) {
+  .semester-record-meta {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .semester-record-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .semester-record-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .semester-modal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
