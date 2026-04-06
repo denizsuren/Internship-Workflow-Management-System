@@ -12,7 +12,9 @@ function AppContent() {
   const hideNavbar =
     location.pathname === "/login" ||
     location.pathname === "/reports" ||
-    location.pathname === "/semesters";
+    location.pathname === "/semesters" ||
+    location.pathname === "/supervisor-requests";
+
   return (
     <div className="app-shell">
       {!hideNavbar && <NavigationBar />}
