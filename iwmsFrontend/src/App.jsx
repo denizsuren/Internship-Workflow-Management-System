@@ -9,8 +9,8 @@ import SupervisorRequestPage from "./pages/SupervisorRequestPage";
 
 function AppContent() {
   const location = useLocation();
-  const hideNavbar = location.pathname === "/login";
-
+  const hideNavbar =
+    location.pathname === "/login" || location.pathname === "/reports";
   return (
     <div className="app-shell">
       {!hideNavbar && <NavigationBar />}
