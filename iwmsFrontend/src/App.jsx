@@ -5,6 +5,7 @@ import LoginPage from "./pages/LoginPage";
 import InternshipReportPage from "./pages/InternshipReportPage";
 import SemesterManagementPage from "./pages/SemesterManagementPage";
 import SupervisorRequestPage from "./pages/SupervisorRequestPage";
+import SupervisorAccessPage from "./pages/SupervisorAccessPage";
 
 function App() {
   return (
@@ -12,6 +13,8 @@ function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
 
+        <Route path="/supervisor-access" element={<SupervisorAccessPage />} />
+        
         <Route
           path="/"
           element={
@@ -53,4 +56,3 @@ function App() {
 }
 
 export default App;
-
