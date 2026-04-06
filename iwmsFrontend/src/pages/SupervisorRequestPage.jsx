@@ -332,6 +332,9 @@ export default function SupervisorRequestPage() {
                   onChange={(e) => setSupervisorEmail(e.target.value)}
                   placeholder="supervisor@yourcompany.com"
                 />
+                <div className="supervisor-helper-text">
+                  Example: <strong>name@company.com</strong>
+                </div>
               </div>
 
               <div>
@@ -366,6 +369,9 @@ export default function SupervisorRequestPage() {
                   onChange={(e) => setVerifyToken(e.target.value)}
                   placeholder="Paste access token"
                 />
+                <div className="supervisor-helper-text">
+                  Use the token issued after coordinator approval.
+                </div>
               </div>
 
               <div>
@@ -376,6 +382,9 @@ export default function SupervisorRequestPage() {
                   onChange={(e) => setVerifyOtp(e.target.value)}
                   placeholder="Enter OTP"
                 />
+                <div className="supervisor-helper-text">
+                  OTP must match the issued 6-digit code.
+                </div>
               </div>
 
               <div>
@@ -384,6 +393,8 @@ export default function SupervisorRequestPage() {
                 </button>
               </div>
             </form>
+
+            {error && <div className="message message-error">{error}</div>}
           </div>
         </div>
       </RolePageShell>
@@ -482,6 +493,11 @@ export default function SupervisorRequestPage() {
                       <span className={getStatusBadgeClass(request.status)}>
                         {request.status === "APPROVED" ? "Pending" : request.status}
                       </span>
+                      <div className="coordinator-student-sub">
+                        {request.status === "APPROVED"
+                          ? "Token issued; supervisor can verify."
+                          : "Awaiting coordinator decision."}
+                      </div>
                     </td>
 
                     <td>{formatDate(request.createdAt)}</td>
