@@ -4,15 +4,18 @@ import com.eternia.iwmsBackend.user.Role;
 import com.eternia.iwmsBackend.user.User;
 import com.eternia.iwmsBackend.user.UserRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
 public class DataSeeder implements CommandLineRunner {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public DataSeeder(UserRepository userRepository) {
+    public DataSeeder(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -22,7 +25,7 @@ public class DataSeeder implements CommandLineRunner {
                     null,
                     "Admin User",
                     "admin@iwms.local",
-                    "1234",
+                    passwordEncoder.encode("1234"),
                     Role.ADMIN,
                     true
             ));
@@ -31,7 +34,7 @@ public class DataSeeder implements CommandLineRunner {
                     null,
                     "Student User",
                     "student@iwms.local",
-                    "1234",
+                    passwordEncoder.encode("1234"),
                     Role.STUDENT,
                     true
             ));
@@ -40,7 +43,7 @@ public class DataSeeder implements CommandLineRunner {
                     null,
                     "Coordinator User",
                     "coordinator@iwms.local",
-                    "1234",
+                    passwordEncoder.encode("1234"),
                     Role.COORDINATOR,
                     true
             ));

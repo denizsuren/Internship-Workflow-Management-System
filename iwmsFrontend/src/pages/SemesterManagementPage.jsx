@@ -51,7 +51,7 @@ export default function SemesterManagementPage() {
       setEditingId(null);
       loadSemesters();
     } catch (err) {
-      setError(err.response?.data?.error || "Save failed");
+      setError(err.response?.data?.message || "Save failed");
     }
   };
 
@@ -78,7 +78,7 @@ export default function SemesterManagementPage() {
       setMessage("Semester deactivated successfully.");
       loadSemesters();
     } catch (err) {
-      setError(err.response?.data?.error || "Deactivate failed");
+      setError(err.response?.data?.message || "Deactivate failed");
     }
   };
 
@@ -97,7 +97,7 @@ export default function SemesterManagementPage() {
 
       loadSemesters();
     } catch (err) {
-      setError(err.response?.data?.error || "Delete failed");
+      setError(err.response?.data?.message || "Delete failed");
     }
   };
 
