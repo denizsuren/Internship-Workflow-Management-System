@@ -145,29 +145,47 @@ export default function SemesterManagementPage() {
             onChange={handleChange}
           />
 
-          <input
-            className="form-input"
-            name="startDate"
-            type="date"
-            value={form.startDate}
-            onChange={handleChange}
-          />
+          <div className="form-field">
+            <label className="form-label" htmlFor="semester-start-date">
+              Semester Start Date
+            </label>
+            <input
+              id="semester-start-date"
+              className="form-input"
+              name="startDate"
+              type="date"
+              value={form.startDate}
+              onChange={handleChange}
+            />
+          </div>
 
-          <input
-            className="form-input"
-            name="endDate"
-            type="date"
-            value={form.endDate}
-            onChange={handleChange}
-          />
+          <div className="form-field">
+            <label className="form-label" htmlFor="semester-end-date">
+              Semester End Date
+            </label>
+            <input
+              id="semester-end-date"
+              className="form-input"
+              name="endDate"
+              type="date"
+              value={form.endDate}
+              onChange={handleChange}
+            />
+          </div>
 
-          <input
-            className="form-input"
-            name="submissionDeadline"
-            type="date"
-            value={form.submissionDeadline}
-            onChange={handleChange}
-          />
+          <div className="form-field">
+            <label className="form-label" htmlFor="submission-deadline">
+              Report Submission Deadline
+            </label>
+            <input
+              id="submission-deadline"
+              className="form-input"
+              name="submissionDeadline"
+              type="date"
+              value={form.submissionDeadline}
+              onChange={handleChange}
+            />
+          </div>
 
           <select
             className="form-select"
