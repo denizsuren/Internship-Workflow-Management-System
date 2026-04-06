@@ -116,6 +116,17 @@
     gap: 12px;
   }
 
+  .form-field {
+    display: grid;
+    gap: 6px;
+  }
+
+  .form-label {
+    font-weight: 600;
+    color: #111827;
+    font-size: 14px;
+  }
+
   .form-input,
   .form-select {
     width: 100%;
