@@ -56,7 +56,7 @@ export default function InternshipReportPage() {
       setEditingId(null);
       loadReports();
     } catch (err) {
-      setError(err.response?.data?.error || "Save failed");
+      setError(err.response?.data?.message || "Save failed");
     }
   };
 
@@ -91,7 +91,7 @@ export default function InternshipReportPage() {
 
       loadReports();
     } catch (err) {
-      setError(err.response?.data?.error || "Delete failed");
+      setError(err.response?.data?.message || "Delete failed");
     }
   };
 
@@ -104,7 +104,7 @@ export default function InternshipReportPage() {
       setMessage("Report submitted successfully.");
       loadReports();
     } catch (err) {
-      setError(err.response?.data?.error || "Submit failed");
+      setError(err.response?.data?.message || "Submit failed");
     }
   };
 

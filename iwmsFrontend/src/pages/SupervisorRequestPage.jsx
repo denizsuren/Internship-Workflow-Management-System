@@ -33,7 +33,7 @@ export default function SupervisorRequestPage() {
       setSupervisorEmail("");
       loadRequests();
     } catch (err) {
-      setError(err.response?.data?.error || "Create request failed");
+      setError(err.response?.data?.message || "Create request failed");
     }
   };
 
@@ -48,7 +48,7 @@ export default function SupervisorRequestPage() {
       );
       loadRequests();
     } catch (err) {
-      setError(err.response?.data?.error || "Approve failed");
+      setError(err.response?.data?.message || "Approve failed");
     }
   };
 
@@ -61,7 +61,7 @@ export default function SupervisorRequestPage() {
       setMessage("Request rejected successfully.");
       loadRequests();
     } catch (err) {
-      setError(err.response?.data?.error || "Reject failed");
+      setError(err.response?.data?.message || "Reject failed");
     }
   };
 
@@ -74,7 +74,7 @@ export default function SupervisorRequestPage() {
       setMessage("Request deleted successfully.");
       loadRequests();
     } catch (err) {
-      setError(err.response?.data?.error || "Delete failed");
+      setError(err.response?.data?.message || "Delete failed");
     }
   };
 
@@ -93,7 +93,7 @@ export default function SupervisorRequestPage() {
       setVerifyOtp("");
       loadRequests();
     } catch (err) {
-      setError(err.response?.data?.error || "Verification failed");
+      setError(err.response?.data?.message || "Verification failed");
     }
   };
 

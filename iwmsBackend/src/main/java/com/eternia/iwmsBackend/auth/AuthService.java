@@ -1,5 +1,7 @@
 package com.eternia.iwmsBackend.auth;
 
+import com.eternia.iwmsBackend.common.exception.BadRequestException;
+import com.eternia.iwmsBackend.common.exception.ResourceNotFoundException;
 import com.eternia.iwmsBackend.user.User;
 import com.eternia.iwmsBackend.user.UserRepository;
 import org.springframework.stereotype.Service;
@@ -15,14 +17,14 @@ public class AuthService {
 
     public LoginResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         if (!user.isActive()) {
-            throw new RuntimeException("User account is inactive");
+            throw new BadRequestException("User account is inactive");
         }
 
         if (!user.getPassword().equals(request.getPassword())) {
-            throw new RuntimeException("Invalid credentials");
+            throw new BadRequestException("Invalid credentials");
         }
 
         return new LoginResponse(
@@ -33,3 +35,4 @@ public class AuthService {
         );
     }
 }
+

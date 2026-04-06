@@ -1,5 +1,7 @@
 package com.eternia.iwmsBackend.report;
 
+import com.eternia.iwmsBackend.common.exception.BadRequestException;
+import com.eternia.iwmsBackend.common.exception.ResourceNotFoundException;
 import com.eternia.iwmsBackend.report.dto.ReportMapper;
 import com.eternia.iwmsBackend.report.dto.ReportRequest;
 import com.eternia.iwmsBackend.report.dto.ReportResponse;
@@ -43,7 +45,7 @@ public class InternshipReportService {
         InternshipReport existing = findReportEntity(id);
 
         if (Boolean.TRUE.equals(existing.isSubmitted())) {
-            throw new RuntimeException("Submitted reports cannot be edited");
+            throw new BadRequestException("Submitted reports cannot be edited");
         }
 
         existing.setStudentId(request.getStudentId());
@@ -61,7 +63,7 @@ public class InternshipReportService {
         InternshipReport existing = findReportEntity(id);
 
         if (Boolean.TRUE.equals(existing.isSubmitted())) {
-            throw new RuntimeException("Submitted reports cannot be deleted");
+            throw new BadRequestException("Submitted reports cannot be deleted");
         }
 
         reportRepository.delete(existing);
@@ -71,28 +73,28 @@ public class InternshipReportService {
         InternshipReport report = findReportEntity(id);
 
         if (report.getCompanyName() == null || report.getCompanyName().isBlank()) {
-            throw new RuntimeException("Company name is required");
+            throw new BadRequestException("Company name is required");
         }
 
         if (report.getStartDate() == null || report.getEndDate() == null) {
-            throw new RuntimeException("Start date and end date are required");
+            throw new BadRequestException("Start date and end date are required");
         }
 
         if (report.getEndDate().isBefore(report.getStartDate())) {
-            throw new RuntimeException("End date cannot be before start date");
+            throw new BadRequestException("End date cannot be before start date");
         }
 
         long totalDays = ChronoUnit.DAYS.between(report.getStartDate(), report.getEndDate()) + 1;
         if (totalDays < 20) {
-            throw new RuntimeException("Internship duration must be at least 20 days");
+            throw new BadRequestException("Internship duration must be at least 20 days");
         }
 
         if (report.getAttendanceRate() == null) {
-            throw new RuntimeException("Attendance rate is required");
+            throw new BadRequestException("Attendance rate is required");
         }
 
         if (report.getAttendanceRate() < 80) {
-            throw new RuntimeException("Attendance rate must be at least 80%");
+            throw new BadRequestException("Attendance rate must be at least 80%");
         }
 
         report.setSubmitted(true);
@@ -104,6 +106,6 @@ public class InternshipReportService {
 
     private InternshipReport findReportEntity(Long id) {
         return reportRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Report not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Report not found"));
     }
 }

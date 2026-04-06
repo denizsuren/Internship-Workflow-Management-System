@@ -28,7 +28,7 @@ export default function LoginPage() {
         navigate("/");
       }
     } catch (err) {
-      setError(err.response?.data?.error || "Login failed");
+      setError(err.response?.data?.message || "Login failed");
     }
   };
 
