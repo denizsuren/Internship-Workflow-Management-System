@@ -19,18 +19,34 @@ export default function NavigationBar() {
         <NavLink to="/" className={getLinkClass}>
           Home
         </NavLink>
-        <NavLink to="/login" className={getLinkClass}>
-          Login
-        </NavLink>
-        <NavLink to="/reports" className={getLinkClass}>
-          Internship Reports
-        </NavLink>
-        <NavLink to="/semesters" className={getLinkClass}>
-          Semesters
-        </NavLink>
-        <NavLink to="/supervisor-requests" className={getLinkClass}>
-          Supervisor Requests
-        </NavLink>
+
+        {!user && (
+          <NavLink to="/login" className={getLinkClass}>
+            Login
+          </NavLink>
+        )}
+
+        {user?.role === "STUDENT" && (
+          <>
+            <NavLink to="/reports" className={getLinkClass}>
+              Internship Reports
+            </NavLink>
+            <NavLink to="/supervisor-requests" className={getLinkClass}>
+              Supervisor Requests
+            </NavLink>
+          </>
+        )}
+
+        {(user?.role === "ADMIN" || user?.role === "COORDINATOR") && (
+          <>
+            <NavLink to="/semesters" className={getLinkClass}>
+              Semesters
+            </NavLink>
+            <NavLink to="/supervisor-requests" className={getLinkClass}>
+              Supervisor Requests
+            </NavLink>
+          </>
+        )}
       </div>
 
       <div className="topbar-user">
