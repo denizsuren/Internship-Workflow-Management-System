@@ -1,5 +1,4 @@
 import { useState } from "react";
-import apiClient from "../api/apiClient";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -16,19 +15,17 @@ export default function LoginPage() {
     setError("");
 
     try {
-      const res = await apiClient.post("/auth/login", { email, password });
+      const user = await login(email, password);
 
-      login(res.data);
-
-      if (res.data.role === "STUDENT") {
+      if (user.role === "STUDENT") {
         navigate("/reports");
-      } else if (res.data.role === "COORDINATOR" || res.data.role === "ADMIN") {
+      } else if (user.role === "COORDINATOR" || user.role === "ADMIN") {
         navigate("/semesters");
       } else {
         navigate("/");
       }
     } catch (err) {
-      setError(err.response?.data?.message || "Login failed");
+      setError(err.response?.data?.message || "Invalid email or password");
     }
   };
 
