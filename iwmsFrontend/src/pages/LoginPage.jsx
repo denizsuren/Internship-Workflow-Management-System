@@ -141,6 +141,17 @@ export default function LoginPage() {
             <code>coordinator@iwms.local</code>, or{" "}
             <code>admin@iwms.local</code> with password <code>1234</code>.
           </div>
+
+          <div className="login-portal-link-wrap">
+            <button
+              type="button"
+              className="btn btn-secondary login-portal-link-btn"
+              onClick={() => navigate("/supervisor-access")}
+            >
+              Company Supervisor? Use Access Portal
+            </button>
+          </div>
+          
         </div>
       </div>
     </div>
