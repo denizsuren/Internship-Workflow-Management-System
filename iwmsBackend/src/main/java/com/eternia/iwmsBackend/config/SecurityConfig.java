@@ -2,6 +2,7 @@ package com.eternia.iwmsBackend.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -26,14 +27,21 @@ public class SecurityConfig {
                         .requestMatchers("/api/health").permitAll()
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers("/api/auth/me").authenticated()
-
-                        // external token + OTP verification should be callable
-                        // without a normal logged-in session
                         .requestMatchers("/api/supervisor-requests/verify").permitAll()
 
-                        .requestMatchers("/api/reports/**").hasRole("STUDENT")
+                        // reports: students can fully manage, coordinators/admins can read for dashboard purposes
+                        .requestMatchers(HttpMethod.GET, "/api/reports/**")
+                        .hasAnyRole("STUDENT", "COORDINATOR", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/reports/**").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.PUT, "/api/reports/**").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.DELETE, "/api/reports/**").hasRole("STUDENT")
+
+                        // semesters: coordinator/admin
                         .requestMatchers("/api/semesters/**").hasAnyRole("ADMIN", "COORDINATOR")
-                        .requestMatchers("/api/supervisor-requests/**").hasAnyRole("STUDENT", "ADMIN", "COORDINATOR")
+
+                        // supervisor requests: student/coordinator/admin
+                        .requestMatchers("/api/supervisor-requests/**")
+                        .hasAnyRole("STUDENT", "ADMIN", "COORDINATOR")
 
                         .anyRequest().authenticated()
                 )
@@ -56,3 +64,4 @@ public class SecurityConfig {
         return authenticationConverter;
     }
 }
+
