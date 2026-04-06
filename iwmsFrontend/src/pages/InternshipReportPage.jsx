@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import apiClient from "../api/apiClient";
 import { useAuth } from "../context/AuthContext";
 import RolePageShell from "../components/RolePageShell";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 export default function InternshipReportPage() {
   const navigate = useNavigate();
@@ -23,6 +24,8 @@ export default function InternshipReportPage() {
   const [activeTab, setActiveTab] = useState(1);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [confirmSubmitId, setConfirmSubmitId] = useState(null);
 
   const [extraFields, setExtraFields] = useState({
     department: "",
@@ -97,14 +100,7 @@ export default function InternshipReportPage() {
       setError("Please save the draft before submitting.");
       return;
     }
-
-    try {
-      await apiClient.post(`/reports/${editingId}/submit`);
-      setMessage("Report submitted successfully.");
-      loadReports();
-    } catch (err) {
-      setError(err.response?.data?.message || "Submit failed");
-    }
+    setConfirmSubmitId(editingId);
   };
 
   const handleEdit = (report) => {
@@ -201,7 +197,10 @@ export default function InternshipReportPage() {
 
       <div className="report-header">
         <h1>Internship Report</h1>
-        <p>Fill out your report; the current prototype saves your core draft fields.</p>
+        <p>
+          Fill out your report; the current prototype saves your core draft fields. Submitting
+          locks editing and deletion.
+        </p>
       </div>
 
       <div className="report-tabs">
@@ -415,7 +414,8 @@ export default function InternshipReportPage() {
           <div className="report-info-banner">
             <strong>After submission:</strong> your report status will become{" "}
             <strong>"PENDING"</strong>. The coordinator will review the submitted
-            internship report according to system rules.
+            internship report according to system rules. Submitted reports can no longer be
+            edited or deleted.
           </div>
 
           <div className="report-bottom-actions">
@@ -431,6 +431,35 @@ export default function InternshipReportPage() {
 
       {message && <div className="message message-success">{message}</div>}
       {error && <div className="message message-error">{error}</div>}
+
+      <ConfirmDialog
+        open={confirmDeleteId !== null}
+        title="Delete draft?"
+        message="This action cannot be undone."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        onCancel={() => setConfirmDeleteId(null)}
+        onConfirm={async () => {
+          const targetId = confirmDeleteId;
+          setConfirmDeleteId(null);
+          await handleDelete(targetId);
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmSubmitId !== null}
+        title="Submit report?"
+        message="Submitting locks editing and deleting this report."
+        confirmLabel="Submit"
+        confirmClassName="btn btn-success"
+        cancelLabel="Cancel"
+        onCancel={() => setConfirmSubmitId(null)}
+        onConfirm={async () => {
+          const targetId = confirmSubmitId;
+          setConfirmSubmitId(null);
+          await handleDraftSubmit(targetId);
+        }}
+      />
 
       <div className="report-card">
         <h2 className="report-drafts-title">Saved Drafts</h2>
@@ -477,7 +506,7 @@ export default function InternshipReportPage() {
                   <button
                     className="btn btn-danger"
                     disabled={locked}
-                    onClick={() => handleDelete(report.id)}
+                    onClick={() => setConfirmDeleteId(report.id)}
                   >
                     Delete
                   </button>
@@ -485,7 +514,7 @@ export default function InternshipReportPage() {
                   <button
                     className="btn btn-success"
                     disabled={locked}
-                    onClick={() => handleDraftSubmit(report.id)}
+                    onClick={() => setConfirmSubmitId(report.id)}
                   >
                     Submit
                   </button>

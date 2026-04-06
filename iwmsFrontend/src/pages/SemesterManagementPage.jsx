@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import apiClient from "../api/apiClient";
 import { useAuth } from "../context/AuthContext";
 import RolePageShell from "../components/RolePageShell";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 export default function SemesterManagementPage() {
   const navigate = useNavigate();
@@ -23,6 +24,8 @@ export default function SemesterManagementPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [confirmDeactivateId, setConfirmDeactivateId] = useState(null);
 
   const loadSemesters = async () => {
     const res = await apiClient.get("/semesters");
@@ -208,9 +211,39 @@ export default function SemesterManagementPage() {
       {message && <div className="message message-success">{message}</div>}
       {error && <div className="message message-error">{error}</div>}
 
+      <ConfirmDialog
+        open={confirmDeleteId !== null}
+        title="Delete semester?"
+        message="This action cannot be undone."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        onCancel={() => setConfirmDeleteId(null)}
+        onConfirm={async () => {
+          const targetId = confirmDeleteId;
+          setConfirmDeleteId(null);
+          await handleDelete(targetId);
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmDeactivateId !== null}
+        title="Deactivate semester?"
+        message="This action can be reversed by activating again."
+        confirmLabel="Deactivate"
+        cancelLabel="Cancel"
+        onCancel={() => setConfirmDeactivateId(null)}
+        onConfirm={async () => {
+          const targetId = confirmDeactivateId;
+          setConfirmDeactivateId(null);
+          await handleDeactivate(targetId);
+        }}
+      />
+
       <div className="semester-record-list">
         {semesters.length === 0 && (
-          <div className="card">No semesters found.</div>
+          <div className="card">
+            No semesters yet. Create a new semester to start managing internship dates.
+          </div>
         )}
 
         {semesters.map((semester) => {
@@ -247,7 +280,7 @@ export default function SemesterManagementPage() {
                   {canDeactivate && (
                     <button
                       className="btn btn-secondary"
-                      onClick={() => handleDeactivate(semester.id)}
+                      onClick={() => setConfirmDeactivateId(semester.id)}
                     >
                       Deactivate
                     </button>
@@ -264,7 +297,7 @@ export default function SemesterManagementPage() {
 
                   <button
                     className="btn btn-danger"
-                    onClick={() => handleDelete(semester.id)}
+                    onClick={() => setConfirmDeleteId(semester.id)}
                   >
                     Delete
                   </button>
