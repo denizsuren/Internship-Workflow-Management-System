@@ -1,5 +1,4 @@
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import NavigationBar from "./components/NavigationBar";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
@@ -7,19 +6,20 @@ import InternshipReportPage from "./pages/InternshipReportPage";
 import SemesterManagementPage from "./pages/SemesterManagementPage";
 import SupervisorRequestPage from "./pages/SupervisorRequestPage";
 
-function AppContent() {
-  const location = useLocation();
-  const hideNavbar =
-    location.pathname === "/login" ||
-    location.pathname === "/reports" ||
-    location.pathname === "/semesters";
+function App() {
   return (
-    <div className="app-shell">
-      {!hideNavbar && <NavigationBar />}
-
+    <BrowserRouter>
       <Routes>
-        <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
+
+        <Route
+          path="/"
+          element={
+            <ProtectedRoute>
+              <HomePage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/reports"
@@ -48,16 +48,9 @@ function AppContent() {
           }
         />
       </Routes>
-    </div>
-  );
-}
-
-function App() {
-  return (
-    <BrowserRouter>
-      <AppContent />
     </BrowserRouter>
   );
 }
 
 export default App;
+

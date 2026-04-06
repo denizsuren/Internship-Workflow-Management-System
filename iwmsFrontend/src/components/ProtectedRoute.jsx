@@ -13,16 +13,9 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
   }
 
   if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
-    return (
-      <div className="page-container">
-        <div className="card">
-          <h2 className="section-title">Access denied</h2>
-          <p>You do not have permission to view this page.</p>
-          <div className="message message-error">Forbidden (role mismatch).</div>
-        </div>
-      </div>
-    );
+    return <Navigate to="/" replace />;
   }
 
   return children;
 }
+
