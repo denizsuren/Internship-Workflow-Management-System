@@ -1,93 +1,250 @@
-# ETERNIA
+# Internship Workflow Management System (IWMS)
+
+A prototype of the Internship Workflow Management System (IWMS) developed for the Hacettepe University Computer Engineering Department.
+This system aims to digitalize and manage the internship workflow by supporting authentication, internship report management, semester management, and supervisor verification processes.
+
+# Current Scope
+The current prototype includes the following modules:
+- Authentication / Login
+- Internship Report Management
+- Internship Semester Management
+- Supervisor Request / Token / OTP Verification
+# Tech Stack
+Frontend
+- React
+- Vite
+- Axios
+- React Router
+Backend
+- Spring Boot
+- Spring Data JPA
+- Spring Security
+- JWT Authentication
+Database
+- PostgreSQL
+Containerization
+- Docker / Docker Compose
+# Project Structure
+
+eternia/
+
+├── docker-compose.yml
+
+├── docs/
+
+├── iwmsBackend/
+
+└── iwmsFrontend/
+- iwmsBackend → Spring Boot backend
+- iwmsFrontend → React frontend
+- docker-compose.yml → PostgreSQL database container
+- docs → project documents and deliverables
+# Prerequisites
+Before running the project, make sure the following are installed:
+- Git
+- Docker Desktop
+- Java 23
+- Node.js
+- npm
+
+You can check them with:
+```
+git --version
+docker --version
+java --version
+node --version
+npm --version
+```
 
 
+# How to Run the Project
+After cloning the repository or pulling the latest changes, follow these steps carefully.
 
-## Getting started
+### 1. Go to the project root
+cd eternia
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+### 2. Start the database
+Make sure Docker Desktop is open.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Then run:
 
-## Add your files
+`docker-compose up -d`
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+To verify that the database container is running:
+
+`docker ps`
+
+### 3. Start the backend
+
+Open a new terminal and run:
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/bbm384-26/eternia.git
-git branch -M main
-git push -uf origin main
+cd eternia/iwmsBackend
+./mvnw spring-boot:run
 ```
 
-## Integrate with your tools
 
-* [Set up project integrations](https://gitlab.com/bbm384-26/eternia/-/settings/integrations)
+The backend should run on:
+http://localhost:8080
+### 4. Start the frontend
+Open another new terminal and run:
+```
+cd eternia/iwmsFrontend
+npm install
+npm run dev
+```
 
-## Collaborate with your team
+The frontend should run on:
+http://localhost:5173
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Open that address in your browser.
 
-## Test and Deploy
+# Demo User Accounts
+Student
+- Email: student@iwms.local
+- Password: 1234
+Coordinator
+- Email: coordinator@iwms.local
+- Password: 1234
+Admin
+- Email: admin@iwms.local
+- Password: 1234
+# Authentication
+The project currently uses JWT-based authentication.
+Authentication flow:
+1. User logs in with email and password
+2. Backend validates credentials
+3. Backend returns a JWT token
+4. Frontend stores the token
+5. Token is sent with protected requests using the Authorization: Bearer ... header
+6. Backend enforces authentication and role-based authorization
+This means:
+    - unauthenticated users cannot access protected pages
+    - users can only access pages allowed for their role
+    - backend also enforces authorization rules
+# Available Pages by Role
+Public
+- Home
+- Login
 
-Use the built-in continuous integration in GitLab.
+Student
+- Internship Reports
+- Supervisor Requests
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+Coordinator / Admin
+- Semesters
+- Supervisor Requests
+# Main Features
+1. Authentication
+    - Login with seeded users
+    - JWT-based authentication
+    - Protected routes
+    - Role-based page access
+2. Internship Report Management
+    - Create report draft
+    - Update report draft
+    - Delete report draft
+    - Submit report
+    - Attendance and duration validation
+    - Status tracking
+3. Internship Semester Management
+    - Create semester
+    - Update semester
+    - Deactivate semester
+    - Delete semester
+    - Overlap validation
+4. Supervisor Request / Verification
+    - Create supervisor request
+    - Corporate email validation
+    - Approve / reject request
+    - Generate access token and OTP
+    - Verify access with token and OTP
+# Database Access
+The database runs inside Docker.
 
-***
+To connect to PostgreSQL manually:
+```
+docker exec -it iwms-postgres psql -U iwms_user -d iwms
+```
+Useful PostgreSQL commands:
+```
+List tables
+\dt
+Show users
+SELECT * FROM users;
+Show internship reports
+SELECT * FROM internship_reports;
+Show internship semesters
+SELECT * FROM internship_semesters;
+Show supervisor requests
+SELECT * FROM supervisor_requests;
+Exit PostgreSQL shell
+\q
+```
 
-# Editing this README
+# Resetting the Database
+If the database becomes messy or you want a clean start:
+```
+cd eternia
+docker-compose down -v
+docker-compose up -d
+Then restart the backend:
+cd iwmsBackend
+./mvnw spring-boot:run
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+This removes old database data and recreates it from scratch.
+# How to Stop the Project
+Stop frontend
+In the frontend terminal: press Ctrl + C
 
-## Suggestions for a good README
+Stop backend
+In the backend terminal: press Ctrl + C
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Stop database
+In the project root:
+`docker-compose down`
+# Development Notes
+Always pull the latest changes first: `git pull`
 
-## Name
-Choose a self-explaining name for your project.
+If frontend dependencies changed:
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+```
+cd iwmsFrontend
+npm install
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+If backend dependencies changed: Maven wrapper will resolve them automatically when the backend starts:
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+If authentication or DB structure changed, resetting the Docker database may help:
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```
+docker-compose down -v
+docker-compose up -d
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+# Branching and Collaboration
+Recommended workflow:
+1. Pull the latest changes
+2. Create or switch to your branch
+3. Make your changes
+4. Test locally
+5. Commit your changes
+6. Push your branch
+7. Open a merge request
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Example:
+```
+git pull
+git checkout your-branch-name
+git add .
+git commit -m "Your commit message"
+git push
+```
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+# Team
+Project team: eternia
+Project: Internship Workflow Management System (IWMS)
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
