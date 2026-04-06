@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../api/apiClient";
 import { useAuth } from "../context/AuthContext";
+import RolePageShell from "../components/RolePageShell";
 
 export default function InternshipReportPage() {
   const navigate = useNavigate();
@@ -179,376 +180,322 @@ export default function InternshipReportPage() {
   };
 
   return (
-    <div className="student-workspace">
-      <aside className="student-sidebar">
-        <div className="student-sidebar-top">
-          <div className="student-sidebar-brand">
-            <div className="student-sidebar-brand-icon">I</div>
-            <div className="student-sidebar-brand-text">
-              <p className="student-sidebar-brand-title">IWMS</p>
-              <p className="student-sidebar-brand-subtitle">Internship Management</p>
+    <RolePageShell>
+      <div className="student-topbar">
+        <div className="student-breadcrumb">
+          IWMS &nbsp;&gt;&nbsp; <strong>Internship Report</strong>
+        </div>
+
+        <div className="student-topbar-actions">
+          <button className="btn btn-secondary" onClick={handleSave}>
+            Save
+          </button>
+          <button className="btn btn-primary" onClick={handleSubmit}>
+            Submit
+          </button>
+          <button className="btn btn-secondary" onClick={handleSignOut}>
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      <div className="report-header">
+        <h1>Internship Report</h1>
+        <p>Fill out your report; the current prototype saves your core draft fields.</p>
+      </div>
+
+      <div className="report-tabs">
+        <button
+          className={`report-tab ${activeTab === 1 ? "active" : ""}`}
+          onClick={() => setActiveTab(1)}
+        >
+          1. Internship Info
+        </button>
+
+        <button
+          className={`report-tab ${activeTab === 2 ? "active" : ""}`}
+          onClick={() => setActiveTab(2)}
+        >
+          2. Report Content
+        </button>
+
+        <button
+          className={`report-tab ${activeTab === 3 ? "active" : ""}`}
+          onClick={() => setActiveTab(3)}
+        >
+          3. Documents & Attendance
+        </button>
+      </div>
+
+      {activeTab === 1 && (
+        <div className="report-card">
+          <h2 className="report-card-title">Internship & Company Details</h2>
+
+          <div className="report-form-grid">
+            <div>
+              <label className="report-field-label">Start Date *</label>
+              <input
+                className="form-input"
+                name="startDate"
+                type="date"
+                value={form.startDate}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div>
+              <label className="report-field-label">End Date *</label>
+              <input
+                className="form-input"
+                name="endDate"
+                type="date"
+                value={form.endDate}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div>
+              <label className="report-field-label">Company Name *</label>
+              <input
+                className="form-input"
+                name="companyName"
+                placeholder="Enter company name"
+                value={form.companyName}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div>
+              <label className="report-field-label">Department</label>
+              <input
+                className="form-input"
+                name="department"
+                placeholder="Software Development"
+                value={extraFields.department}
+                onChange={handleExtraChange}
+              />
+            </div>
+
+            <div>
+              <label className="report-field-label">Supervisor Name</label>
+              <input
+                className="form-input"
+                name="supervisorName"
+                placeholder="Enter supervisor name"
+                value={extraFields.supervisorName}
+                onChange={handleExtraChange}
+              />
+            </div>
+
+            <div>
+              <label className="report-field-label">Supervisor Corporate Email</label>
+              <input
+                className="form-input"
+                name="supervisorEmail"
+                placeholder="name@company.com"
+                value={extraFields.supervisorEmail}
+                onChange={handleExtraChange}
+              />
             </div>
           </div>
 
-          <div className="student-sidebar-nav">
-            <button className="student-sidebar-link" onClick={() => navigate("/")}>
-              Dashboard
+          <div className="report-bottom-actions">
+            <button className="btn btn-secondary" disabled>
+              ← Previous
             </button>
-
-            <button className="student-sidebar-link active">
-              Internship Report
-            </button>
-
-            <button className="student-sidebar-link" onClick={() => navigate("/")}>
-              Status Tracking
-            </button>
-
-            <button
-              className="student-sidebar-link"
-              onClick={() => navigate("/supervisor-requests")}
-            >
-              Supervisor Request
+            <button className="btn btn-primary" onClick={() => setActiveTab(2)}>
+              Next →
             </button>
           </div>
         </div>
+      )}
 
-        <div className="student-sidebar-user">
-          <div className="student-sidebar-user-avatar">
-            {(user?.fullName || "U")
-              .split(" ")
-              .map((part) => part[0])
-              .join("")
-              .slice(0, 2)
-              .toUpperCase()}
+      {activeTab === 2 && (
+        <div className="report-card">
+          <h2 className="report-card-title">Report Content</h2>
+
+          <div className="report-form-grid">
+            <div className="report-form-grid-full">
+              <label className="report-field-label">Tasks / Responsibilities *</label>
+              <textarea
+                className="report-textarea"
+                name="tasks"
+                value={extraFields.tasks}
+                onChange={handleExtraChange}
+                placeholder="Describe your main tasks and responsibilities during the internship."
+              />
+            </div>
+
+            <div className="report-form-grid-full">
+              <label className="report-field-label">Skills Learned</label>
+              <textarea
+                className="report-textarea"
+                name="skills"
+                value={extraFields.skills}
+                onChange={handleExtraChange}
+                placeholder="Describe the technical and professional skills you gained."
+              />
+            </div>
+
+            <div className="report-form-grid-full">
+              <label className="report-field-label">Challenges Encountered</label>
+              <textarea
+                className="report-textarea"
+                name="challenges"
+                value={extraFields.challenges}
+                onChange={handleExtraChange}
+                placeholder="Describe the main challenges or problems you encountered."
+              />
+            </div>
           </div>
 
-          <div className="student-sidebar-user-text">
-            <span className="student-sidebar-user-name">{user?.fullName || "User"}</span>
-            <span className="student-sidebar-user-role">
-              {user?.role || "Student"}
-            </span>
+          <div className="report-bottom-actions">
+            <button className="btn btn-secondary" onClick={() => setActiveTab(1)}>
+              ← Previous
+            </button>
+            <button className="btn btn-primary" onClick={() => setActiveTab(3)}>
+              Next →
+            </button>
           </div>
         </div>
-      </aside>
+      )}
 
-      <main className="student-main">
-        <div className="student-topbar">
-          <div className="student-breadcrumb">
-            IWMS &nbsp;&gt;&nbsp; <strong>Internship Report</strong>
+      {activeTab === 3 && (
+        <div className="report-card">
+          <h2 className="report-card-title">Documents & Attendance Information</h2>
+
+          <div className="report-form-grid">
+            <div>
+              <label className="report-field-label">Total Working Days *</label>
+              <input
+                className="form-input"
+                name="totalWorkingDays"
+                value={extraFields.totalWorkingDays}
+                onChange={handleExtraChange}
+                placeholder="40"
+              />
+            </div>
+
+            <div>
+              <label className="report-field-label">Attendance Rate (%) *</label>
+              <input
+                className="form-input"
+                name="attendanceRate"
+                type="number"
+                value={form.attendanceRate}
+                onChange={handleChange}
+                placeholder="95"
+              />
+            </div>
+
+            <div className="report-form-grid-full">
+              <label className="report-field-label">Signed PDF Report *</label>
+              <input
+                className="form-input"
+                name="reportFileName"
+                placeholder="report.pdf"
+                value={form.reportFileName}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className="report-form-grid-full">
+              <div className="report-upload-box">
+                <div>
+                  <strong>Drag and drop PDF file or click to upload</strong>
+                  <br />
+                  Max 10 MB · PDF only
+                  <br />
+                  <small>(UI placeholder for the current prototype)</small>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="student-topbar-actions">
-            <button className="btn btn-secondary" onClick={handleSave}>
-              Save
+          <div className="report-info-banner">
+            <strong>After submission:</strong> your report status will become{" "}
+            <strong>"PENDING"</strong>. The coordinator will review the submitted
+            internship report according to system rules.
+          </div>
+
+          <div className="report-bottom-actions">
+            <button className="btn btn-secondary" onClick={() => setActiveTab(2)}>
+              ← Previous
             </button>
             <button className="btn btn-primary" onClick={handleSubmit}>
-              Submit
-            </button>
-            <button className="btn btn-secondary" onClick={handleSignOut}>
-              Sign Out
+              Save & Submit
             </button>
           </div>
         </div>
+      )}
 
-        <div className="report-header">
-          <h1>Internship Report</h1>
-          <p>Fill out your report; the current prototype saves your core draft fields.</p>
-        </div>
+      {message && <div className="message message-success">{message}</div>}
+      {error && <div className="message message-error">{error}</div>}
 
-        <div className="report-tabs">
-          <button
-            className={`report-tab ${activeTab === 1 ? "active" : ""}`}
-            onClick={() => setActiveTab(1)}
-          >
-            1. Internship Info
-          </button>
+      <div className="report-card">
+        <h2 className="report-drafts-title">Saved Drafts</h2>
 
-          <button
-            className={`report-tab ${activeTab === 2 ? "active" : ""}`}
-            onClick={() => setActiveTab(2)}
-          >
-            2. Report Content
-          </button>
+        <div className="report-draft-list">
+          {reports.length === 0 && <div>No saved report drafts yet.</div>}
 
-          <button
-            className={`report-tab ${activeTab === 3 ? "active" : ""}`}
-            onClick={() => setActiveTab(3)}
-          >
-            3. Documents & Attendance
-          </button>
-        </div>
+          {reports.map((report) => {
+            const locked = report.submitted || report.status === "PENDING";
 
-        {activeTab === 1 && (
-          <div className="report-card">
-            <h2 className="report-card-title">Internship & Company Details</h2>
+            return (
+              <div className="report-draft-card" key={report.id}>
+                <div className="report-draft-main">
+                  <div className="report-draft-company">{report.companyName}</div>
 
-            <div className="report-form-grid">
-              <div>
-                <label className="report-field-label">Start Date *</label>
-                <input
-                  className="form-input"
-                  name="startDate"
-                  type="date"
-                  value={form.startDate}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div>
-                <label className="report-field-label">End Date *</label>
-                <input
-                  className="form-input"
-                  name="endDate"
-                  type="date"
-                  value={form.endDate}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div>
-                <label className="report-field-label">Company Name *</label>
-                <input
-                  className="form-input"
-                  name="companyName"
-                  placeholder="Enter company name"
-                  value={form.companyName}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div>
-                <label className="report-field-label">Department</label>
-                <input
-                  className="form-input"
-                  name="department"
-                  placeholder="Software Development"
-                  value={extraFields.department}
-                  onChange={handleExtraChange}
-                />
-              </div>
-
-              <div>
-                <label className="report-field-label">Supervisor Name</label>
-                <input
-                  className="form-input"
-                  name="supervisorName"
-                  placeholder="Enter supervisor name"
-                  value={extraFields.supervisorName}
-                  onChange={handleExtraChange}
-                />
-              </div>
-
-              <div>
-                <label className="report-field-label">Supervisor Corporate Email</label>
-                <input
-                  className="form-input"
-                  name="supervisorEmail"
-                  placeholder="name@company.com"
-                  value={extraFields.supervisorEmail}
-                  onChange={handleExtraChange}
-                />
-              </div>
-            </div>
-
-            <div className="report-bottom-actions">
-              <button className="btn btn-secondary" disabled>
-                ← Previous
-              </button>
-              <button className="btn btn-primary" onClick={() => setActiveTab(2)}>
-                Next →
-              </button>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 2 && (
-          <div className="report-card">
-            <h2 className="report-card-title">Report Content</h2>
-
-            <div className="report-form-grid">
-              <div className="report-form-grid-full">
-                <label className="report-field-label">Tasks / Responsibilities *</label>
-                <textarea
-                  className="report-textarea"
-                  name="tasks"
-                  value={extraFields.tasks}
-                  onChange={handleExtraChange}
-                  placeholder="Describe your main tasks and responsibilities during the internship."
-                />
-              </div>
-
-              <div className="report-form-grid-full">
-                <label className="report-field-label">Skills Learned</label>
-                <textarea
-                  className="report-textarea"
-                  name="skills"
-                  value={extraFields.skills}
-                  onChange={handleExtraChange}
-                  placeholder="Describe the technical and professional skills you gained."
-                />
-              </div>
-
-              <div className="report-form-grid-full">
-                <label className="report-field-label">Challenges Encountered</label>
-                <textarea
-                  className="report-textarea"
-                  name="challenges"
-                  value={extraFields.challenges}
-                  onChange={handleExtraChange}
-                  placeholder="Describe the main challenges or problems you encountered."
-                />
-              </div>
-            </div>
-
-            <div className="report-bottom-actions">
-              <button className="btn btn-secondary" onClick={() => setActiveTab(1)}>
-                ← Previous
-              </button>
-              <button className="btn btn-primary" onClick={() => setActiveTab(3)}>
-                Next →
-              </button>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 3 && (
-          <div className="report-card">
-            <h2 className="report-card-title">Documents & Attendance Information</h2>
-
-            <div className="report-form-grid">
-              <div>
-                <label className="report-field-label">Total Working Days *</label>
-                <input
-                  className="form-input"
-                  name="totalWorkingDays"
-                  value={extraFields.totalWorkingDays}
-                  onChange={handleExtraChange}
-                  placeholder="40"
-                />
-              </div>
-
-              <div>
-                <label className="report-field-label">Attendance Rate (%) *</label>
-                <input
-                  className="form-input"
-                  name="attendanceRate"
-                  type="number"
-                  value={form.attendanceRate}
-                  onChange={handleChange}
-                  placeholder="95"
-                />
-              </div>
-
-              <div className="report-form-grid-full">
-                <label className="report-field-label">Signed PDF Report *</label>
-                <input
-                  className="form-input"
-                  name="reportFileName"
-                  placeholder="report.pdf"
-                  value={form.reportFileName}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div className="report-form-grid-full">
-                <div className="report-upload-box">
-                  <div>
-                    <strong>Drag and drop PDF file or click to upload</strong>
-                    <br />
-                    Max 10 MB · PDF only
-                    <br />
-                    <small>(UI placeholder for the current prototype)</small>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="report-info-banner">
-              <strong>After submission:</strong> your report status will become
-              {" "}
-              <strong>"PENDING"</strong>. The coordinator will review the submitted
-              internship report according to system rules.
-            </div>
-
-            <div className="report-bottom-actions">
-              <button className="btn btn-secondary" onClick={() => setActiveTab(2)}>
-                ← Previous
-              </button>
-              <button className="btn btn-primary" onClick={handleSubmit}>
-                Save & Submit
-              </button>
-            </div>
-          </div>
-        )}
-
-        {message && <div className="message message-success">{message}</div>}
-        {error && <div className="message message-error">{error}</div>}
-
-        <div className="report-card">
-          <h2 className="report-drafts-title">Saved Drafts</h2>
-
-          <div className="report-draft-list">
-            {reports.length === 0 && <div>No saved report drafts yet.</div>}
-
-            {reports.map((report) => {
-              const locked = report.submitted || report.status === "PENDING";
-
-              return (
-                <div className="report-draft-card" key={report.id}>
-                  <div className="report-draft-main">
-                    <div className="report-draft-company">{report.companyName}</div>
-
-                    <div className="report-draft-meta">
-                      <div>
-                        <strong>Dates:</strong> {report.startDate} - {report.endDate}
-                      </div>
-                      <div>
-                        <strong>Attendance:</strong> {report.attendanceRate}%
-                      </div>
-                      <div>
-                        <strong>File:</strong> {report.reportFileName || "-"}
-                      </div>
-                      <div>
-                        <strong>Status:</strong>{" "}
-                        <span className={getStatusBadgeClass(report.status)}>
-                          {report.status}
-                        </span>
-                      </div>
+                  <div className="report-draft-meta">
+                    <div>
+                      <strong>Dates:</strong> {report.startDate} - {report.endDate}
+                    </div>
+                    <div>
+                      <strong>Attendance:</strong> {report.attendanceRate}%
+                    </div>
+                    <div>
+                      <strong>File:</strong> {report.reportFileName || "-"}
+                    </div>
+                    <div>
+                      <strong>Status:</strong>{" "}
+                      <span className={getStatusBadgeClass(report.status)}>
+                        {report.status}
+                      </span>
                     </div>
                   </div>
-
-                  <div className="report-draft-actions">
-                    <button
-                      className="btn btn-secondary"
-                      disabled={locked}
-                      onClick={() => handleEdit(report)}
-                    >
-                      Edit
-                    </button>
-
-                    <button
-                      className="btn btn-danger"
-                      disabled={locked}
-                      onClick={() => handleDelete(report.id)}
-                    >
-                      Delete
-                    </button>
-
-                    <button
-                      className="btn btn-success"
-                      disabled={locked}
-                      onClick={() => handleDraftSubmit(report.id)}
-                    >
-                      Submit
-                    </button>
-                  </div>
                 </div>
-              );
-            })}
-          </div>
+
+                <div className="report-draft-actions">
+                  <button
+                    className="btn btn-secondary"
+                    disabled={locked}
+                    onClick={() => handleEdit(report)}
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    className="btn btn-danger"
+                    disabled={locked}
+                    onClick={() => handleDelete(report.id)}
+                  >
+                    Delete
+                  </button>
+
+                  <button
+                    className="btn btn-success"
+                    disabled={locked}
+                    onClick={() => handleDraftSubmit(report.id)}
+                  >
+                    Submit
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
-      </main>
-    </div>
+      </div>
+    </RolePageShell>
   );
 }
 

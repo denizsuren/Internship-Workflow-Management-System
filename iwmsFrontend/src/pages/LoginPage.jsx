@@ -16,15 +16,8 @@ export default function LoginPage() {
     setError("");
 
     try {
-      const user = await login(email, password);
-
-      if (user.role === "STUDENT") {
-        navigate("/reports");
-      } else if (user.role === "COORDINATOR" || user.role === "ADMIN") {
-        navigate("/semesters");
-      } else {
-        navigate("/");
-      }
+      await login(email, password);
+      navigate("/");
     } catch (err) {
       setError(err.response?.data?.message || "Invalid email or password");
     }
