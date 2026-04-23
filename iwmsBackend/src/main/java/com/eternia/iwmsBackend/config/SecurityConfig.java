@@ -39,8 +39,15 @@ public class SecurityConfig {
                         // semesters: coordinator/admin
                         .requestMatchers("/api/semesters/**").hasAnyRole("ADMIN", "COORDINATOR")
 
-                        // supervisor requests: student/coordinator/admin
-                        .requestMatchers("/api/supervisor-requests/**")
+                        // supervisor requests
+                        .requestMatchers(HttpMethod.GET, "/api/supervisor-requests/**")
+                        .hasAnyRole("STUDENT", "ADMIN", "COORDINATOR")
+                        .requestMatchers(HttpMethod.POST, "/api/supervisor-requests").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.POST, "/api/supervisor-requests/*/approve")
+                        .hasAnyRole("ADMIN", "COORDINATOR")
+                        .requestMatchers(HttpMethod.POST, "/api/supervisor-requests/*/reject")
+                        .hasAnyRole("ADMIN", "COORDINATOR")
+                        .requestMatchers(HttpMethod.DELETE, "/api/supervisor-requests/**")
                         .hasAnyRole("STUDENT", "ADMIN", "COORDINATOR")
 
                         .anyRequest().authenticated()
@@ -64,4 +71,3 @@ public class SecurityConfig {
         return authenticationConverter;
     }
 }
-

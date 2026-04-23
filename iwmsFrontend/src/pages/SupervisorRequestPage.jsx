@@ -8,7 +8,6 @@ export default function SupervisorRequestPage() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
 
-  const [studentId, setStudentId] = useState(user?.userId || 2);
   const [supervisorEmail, setSupervisorEmail] = useState("");
   const [requests, setRequests] = useState([]);
   const [verifyToken, setVerifyToken] = useState("");
@@ -16,10 +15,6 @@ export default function SupervisorRequestPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [activeCoordinatorTab, setActiveCoordinatorTab] = useState("PENDING");
-
-  useEffect(() => {
-    setStudentId(user?.userId || 2);
-  }, [user]);
 
   const loadRequests = async () => {
     const res = await apiClient.get("/supervisor-requests");
@@ -42,7 +37,6 @@ export default function SupervisorRequestPage() {
 
     try {
       await apiClient.post("/supervisor-requests", {
-        studentId,
         supervisorEmail,
       });
 
@@ -87,7 +81,7 @@ export default function SupervisorRequestPage() {
     setError("");
 
     try {
-      await apiClient.post(`/supervisor-requests/${id}/reject`);
+      await apiClient.delete(`/supervisor-requests/${id}`);
       setMessage("Request canceled successfully.");
       loadRequests();
     } catch (err) {
@@ -172,7 +166,7 @@ export default function SupervisorRequestPage() {
   };
 
   const studentRequests = useMemo(() => {
-    return requests.filter((request) => request.studentId === (user?.userId || 2));
+    return requests;
   }, [requests, user]);
 
   const filteredCoordinatorRequests = useMemo(() => {
@@ -537,4 +531,3 @@ export default function SupervisorRequestPage() {
     </RolePageShell>
   );
 }
-
