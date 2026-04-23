@@ -24,6 +24,7 @@ export function getRoleNavigation(role) {
     case "STUDENT":
       return [
         { label: "Dashboard", path: "/" },
+        { label: "Company Registration", path: "/companies" },
         { label: "Internship Report", path: "/reports" },
         { label: "Supervisor Request", path: "/supervisor-requests" },
       ];
@@ -31,15 +32,19 @@ export function getRoleNavigation(role) {
     case "COORDINATOR":
       return [
         { label: "Dashboard", path: "/" },
+        { label: "Company Review", path: "/companies" },
         { label: "Semester Management", path: "/semesters" },
         { label: "Supervisor Requests", path: "/supervisor-requests" },
+        { label: "Assess Internships", path: "/assessments" },
       ];
 
     case "ADMIN":
       return [
         { label: "Dashboard", path: "/" },
+        { label: "Company Review", path: "/companies" },
         { label: "Semester Management", path: "/semesters" },
         { label: "Supervisor Requests", path: "/supervisor-requests" },
+        { label: "Assess Internships", path: "/assessments" },
       ];
 
     case "ADVISOR":
