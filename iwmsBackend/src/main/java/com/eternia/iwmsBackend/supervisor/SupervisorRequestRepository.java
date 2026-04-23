@@ -11,4 +11,5 @@ public interface SupervisorRequestRepository extends JpaRepository<SupervisorReq
     Optional<SupervisorRequest> findByIdAndStudentId(Long id, Long studentId);
 
     Optional<SupervisorRequest> findByAccessToken(String accessToken);
+    List<SupervisorRequest> findByStudentId(Long studentId);
 }

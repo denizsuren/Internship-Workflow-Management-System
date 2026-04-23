@@ -1,4 +1,4 @@
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import RoleSidebar from "./RoleSidebar";
 import { getShellVariant } from "../utils/roleNavigation";
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../api/apiClient";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import RolePageShell from "../components/RolePageShell";
 import ConfirmDialog from "../components/ConfirmDialog";
 
@@ -33,7 +33,20 @@ export default function SemesterManagementPage() {
   };
 
   useEffect(() => {
-    loadSemesters();
+    let cancelled = false;
+
+    const fetchSemesters = async () => {
+      const res = await apiClient.get("/semesters");
+      if (!cancelled) {
+        setSemesters(res.data);
+      }
+    };
+
+    fetchSemesters();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleChange = (e) => {

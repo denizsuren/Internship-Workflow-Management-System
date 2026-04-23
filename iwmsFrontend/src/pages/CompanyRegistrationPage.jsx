@@ -42,7 +42,9 @@ export default function CompanyRegistrationPage() {
       );
       setForm(emptyForm);
     } catch (err) {
-      setError(err.response?.data?.message || "Company registration could not be submitted.");
+      setError(
+        err.response?.data?.message || "Company registration could not be submitted.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -60,10 +62,13 @@ export default function CompanyRegistrationPage() {
         </div>
 
         <div className="login-hero">
-          <h1 className="login-hero-title">Register Your Company for Internship Workflows</h1>
+          <h1 className="login-hero-title">
+            Register Your Company for Internship Workflows
+          </h1>
           <p className="login-hero-text">
-            Company supervisors can submit their organization details for administrator review.
-            Once approved, the company domain becomes usable in supervisor verification flows.
+            Company supervisors can submit their organization details for administrator
+            review. Once approved, the company domain becomes usable in supervisor
+            verification flows.
           </p>
 
           <div className="company-public-highlights">
@@ -79,7 +84,9 @@ export default function CompanyRegistrationPage() {
 
             <div className="login-stat-card">
               <p className="login-stat-value">Step 3</p>
-              <p className="login-stat-label">Use approved domain in supervisor verification</p>
+              <p className="login-stat-label">
+                Use approved domain in supervisor verification
+              </p>
             </div>
           </div>
         </div>
@@ -93,7 +100,8 @@ export default function CompanyRegistrationPage() {
         <div className="login-panel company-public-panel">
           <h1 className="login-panel-title">Company Registration</h1>
           <p className="login-panel-subtitle">
-            Submit the official company details that will be reviewed by the IWMS administrator.
+            Submit the official company details that will be reviewed by the IWMS
+            administrator.
           </p>
 
           <form onSubmit={handleSubmit} className="company-public-form">
@@ -196,11 +204,16 @@ export default function CompanyRegistrationPage() {
                 onChange={handleChange}
               />
               <span>
-                We declare that a qualified engineer is present in the company for internship supervision.
+                We declare that a qualified engineer is present in the company for
+                internship supervision.
               </span>
             </label>
 
-            <button className="btn btn-primary login-primary-btn" type="submit" disabled={isSubmitting}>
+            <button
+              className="btn btn-primary login-primary-btn"
+              type="submit"
+              disabled={isSubmitting}
+            >
               {isSubmitting ? "Submitting..." : "Submit Registration"}
             </button>
           </form>

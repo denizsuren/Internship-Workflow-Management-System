@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import RolePageShell from "../components/RolePageShell";
 import { getReadableRole, getShellVariant } from "../utils/roleNavigation";
 import apiClient from "../api/apiClient";
@@ -61,8 +61,10 @@ export default function HomePage() {
       case "PENDING":
         return "badge badge-pending";
       case "APPROVED":
+      case "COMPLETED":
         return "badge badge-approved";
       case "REJECTED":
+      case "EXPIRED":
         return "badge badge-rejected";
       case "VERIFIED":
         return "badge badge-verified";
@@ -77,7 +79,9 @@ export default function HomePage() {
   }, [semesters]);
 
   const pendingAssessments = useMemo(() => {
-    return reports.filter((report) => report.status === "PENDING").length;
+    return reports.filter(
+      (report) => report.status === "PENDING" && report.certificationStatus === "CERTIFIED",
+    ).length;
   }, [reports]);
 
   const pendingSupervisorRequests = useMemo(() => {
@@ -103,6 +107,12 @@ export default function HomePage() {
 
   const studentCards = [
     {
+      title: "Company Registration",
+      text: "Register a new internship company and track approval status.",
+      buttonLabel: "Open Companies",
+      onClick: () => navigate("/companies"),
+    },
+    {
       title: "Internship Report",
       text: "Create, edit, save, and submit your internship report.",
       buttonLabel: "Open Report",
@@ -113,10 +123,6 @@ export default function HomePage() {
       text: "Create and track supervisor verification requests.",
       buttonLabel: "Open Requests",
       onClick: () => navigate("/supervisor-requests"),
-    },
-    {
-      title: "Current State",
-      text: "JWT authentication, role guards, database-backed forms, and sidebar workspace are active.",
     },
   ];
 
@@ -132,8 +138,11 @@ export default function HomePage() {
               {user?.role === "ADMIN" ? "Admin Dashboard" : "Coordinator Dashboard"}
             </h1>
             <p className="coord-dashboard-subtitle">
-              Active {activeSemester ? `${activeSemester.semesterName} ${activeSemester.academicYear}` : "semester not set"}
-              {" "}· Overview and pending actions.
+              Active{" "}
+              {activeSemester
+                ? `${activeSemester.semesterName} ${activeSemester.academicYear}`
+                : "semester not set"}{" "}
+              - Overview and pending actions.
             </p>
           </div>
 
@@ -146,8 +155,8 @@ export default function HomePage() {
 
         <div className="coord-summary-grid">
           <div className="coord-summary-card">
-            <div className="coord-summary-icon orange">⏺</div>
-            <div className="coord-summary-arrow">→</div>
+            <div className="coord-summary-icon orange">Pending</div>
+            <div className="coord-summary-arrow">{"->"}</div>
             <div>
               <div className="coord-summary-value">{pendingAssessments}</div>
               <p className="coord-summary-label">Pending Assessments</p>
@@ -155,8 +164,8 @@ export default function HomePage() {
           </div>
 
           <div className="coord-summary-card">
-            <div className="coord-summary-icon blue">👥</div>
-            <div className="coord-summary-arrow">→</div>
+            <div className="coord-summary-icon blue">Queue</div>
+            <div className="coord-summary-arrow">{"->"}</div>
             <div>
               <div className="coord-summary-value">{pendingSupervisorRequests}</div>
               <p className="coord-summary-label">Pending Supervisor Requests</p>
@@ -164,8 +173,8 @@ export default function HomePage() {
           </div>
 
           <div className="coord-summary-card">
-            <div className="coord-summary-icon green">✓</div>
-            <div className="coord-summary-arrow">→</div>
+            <div className="coord-summary-icon green">Done</div>
+            <div className="coord-summary-arrow">{"->"}</div>
             <div>
               <div className="coord-summary-value">{completedThisSemester}</div>
               <p className="coord-summary-label">Completed This Semester</p>
@@ -177,6 +186,12 @@ export default function HomePage() {
           <div className="coord-panel">
             <div className="coord-panel-header">
               <h2 className="coord-panel-title">Recent Report Submissions</h2>
+              <button
+                className="coord-panel-link"
+                onClick={() => navigate("/assessments")}
+              >
+                {"Review all ->"}
+              </button>
             </div>
 
             <div className="coord-panel-body">
@@ -188,10 +203,8 @@ export default function HomePage() {
                     <div className="coord-list-main">
                       <div className="coord-list-title">Student #{report.studentId}</div>
                       <div className="coord-list-sub">
-                        {report.companyName || "Unknown company"} ·{" "}
-                        {report.createdAt
-                          ? new Date(report.createdAt).toLocaleDateString()
-                          : "Recently"}
+                        {report.companyName || "Unknown company"} -{" "}
+                        {report.certificationStatus || "NOT_REQUESTED"}
                       </div>
                     </div>
 
@@ -205,8 +218,8 @@ export default function HomePage() {
               </div>
 
               <div className="dashboard-placeholder-note">
-                Assessment-specific detail screen is not implemented yet; this panel currently
-                reads live report data from the backend.
+                Reports with completed supervisor certification can now be reviewed from the
+                assessment screen.
               </div>
             </div>
           </div>
@@ -218,7 +231,7 @@ export default function HomePage() {
                 className="coord-panel-link"
                 onClick={() => navigate("/supervisor-requests")}
               >
-                View all →
+                {"View all ->"}
               </button>
             </div>
 
@@ -249,7 +262,7 @@ export default function HomePage() {
                   className="btn btn-primary coord-review-btn"
                   onClick={() => navigate("/supervisor-requests")}
                 >
-                  Review Requests →
+                  {"Review Requests ->"}
                 </button>
               </div>
             </div>
@@ -269,7 +282,7 @@ export default function HomePage() {
             </div>
             <h1 className="admin-page-title">Student Dashboard</h1>
             <p className="admin-page-subtitle">
-              Logged in as {user?.fullName} · {getReadableRole(user?.role)}
+              Logged in as {user?.fullName} - {getReadableRole(user?.role)}
             </p>
           </div>
 
@@ -283,7 +296,8 @@ export default function HomePage() {
         <div className="dashboard-badge-row">
           <span className="dashboard-role-badge">{getReadableRole(user?.role)}</span>
           <span className="dashboard-role-note">
-            Your workspace is ready for report submission and supervisor verification requests.
+            Your workspace is ready for company registration, report submission, and
+            supervisor verification requests.
           </span>
         </div>
 
@@ -316,7 +330,7 @@ export default function HomePage() {
           </div>
           <h1 className="admin-page-title">Dashboard</h1>
           <p className="admin-page-subtitle">
-            Logged in as {user?.fullName} · {getReadableRole(user?.role)}
+            Logged in as {user?.fullName} - {getReadableRole(user?.role)}
           </p>
         </div>
 
@@ -352,4 +366,3 @@ export default function HomePage() {
     </RolePageShell>
   );
 }
-
