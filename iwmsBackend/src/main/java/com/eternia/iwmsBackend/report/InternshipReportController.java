@@ -1,7 +1,9 @@
 package com.eternia.iwmsBackend.report;
 
+import com.eternia.iwmsBackend.auth.AuthenticatedUserService;
 import com.eternia.iwmsBackend.report.dto.ReportRequest;
 import com.eternia.iwmsBackend.report.dto.ReportResponse;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -11,39 +13,62 @@ import java.util.List;
 @CrossOrigin(origins = "http://localhost:5173")
 public class InternshipReportController {
 
+    private final AuthenticatedUserService authenticatedUserService;
     private final InternshipReportService reportService;
 
-    public InternshipReportController(InternshipReportService reportService) {
+    public InternshipReportController(AuthenticatedUserService authenticatedUserService,
+                                      InternshipReportService reportService) {
+        this.authenticatedUserService = authenticatedUserService;
         this.reportService = reportService;
     }
 
     @PostMapping
-    public ReportResponse createDraft(@RequestBody ReportRequest request) {
-        return reportService.createDraft(request);
+    public ReportResponse createDraft(@RequestBody ReportRequest request, Authentication authentication) {
+        return reportService.createDraft(
+                request,
+                authenticatedUserService.getCurrentUser(authentication)
+        );
     }
 
     @GetMapping
-    public List<ReportResponse> getAllReports() {
-        return reportService.getAllReports();
+    public List<ReportResponse> getAllReports(Authentication authentication) {
+        return reportService.getAllReports(
+                authenticatedUserService.getCurrentUser(authentication)
+        );
     }
 
     @GetMapping("/{id}")
-    public ReportResponse getReportById(@PathVariable Long id) {
-        return reportService.getReportById(id);
+    public ReportResponse getReportById(@PathVariable Long id, Authentication authentication) {
+        return reportService.getReportById(
+                id,
+                authenticatedUserService.getCurrentUser(authentication)
+        );
     }
 
     @PutMapping("/{id}")
-    public ReportResponse updateDraft(@PathVariable Long id, @RequestBody ReportRequest request) {
-        return reportService.updateDraft(id, request);
+    public ReportResponse updateDraft(@PathVariable Long id,
+                                      @RequestBody ReportRequest request,
+                                      Authentication authentication) {
+        return reportService.updateDraft(
+                id,
+                request,
+                authenticatedUserService.getCurrentUser(authentication)
+        );
     }
 
     @DeleteMapping("/{id}")
-    public void deleteReport(@PathVariable Long id) {
-        reportService.deleteReport(id);
+    public void deleteReport(@PathVariable Long id, Authentication authentication) {
+        reportService.deleteReport(
+                id,
+                authenticatedUserService.getCurrentUser(authentication)
+        );
     }
 
     @PostMapping("/{id}/submit")
-    public ReportResponse submitReport(@PathVariable Long id) {
-        return reportService.submitReport(id);
+    public ReportResponse submitReport(@PathVariable Long id, Authentication authentication) {
+        return reportService.submitReport(
+                id,
+                authenticatedUserService.getCurrentUser(authentication)
+        );
     }
 }

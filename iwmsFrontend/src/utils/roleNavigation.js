@@ -40,6 +40,7 @@ export function getRoleNavigation(role) {
         { label: "Dashboard", path: "/" },
         { label: "Semester Management", path: "/semesters" },
         { label: "Supervisor Requests", path: "/supervisor-requests" },
+        { label: "Company Registrations", path: "/companies" },
       ];
 
     case "ADVISOR":
@@ -52,4 +53,3 @@ export function getRoleNavigation(role) {
       return [{ label: "Dashboard", path: "/" }];
   }
 }
-

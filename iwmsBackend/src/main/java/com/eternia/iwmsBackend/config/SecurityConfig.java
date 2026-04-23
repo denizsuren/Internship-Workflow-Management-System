@@ -28,6 +28,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers("/api/auth/me").authenticated()
                         .requestMatchers("/api/supervisor-requests/verify").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/company-registrations/public").permitAll()
 
                         // reports: students can fully manage, coordinators/admins can read for dashboard purposes
                         .requestMatchers(HttpMethod.GET, "/api/reports/**")
@@ -39,9 +40,19 @@ public class SecurityConfig {
                         // semesters: coordinator/admin
                         .requestMatchers("/api/semesters/**").hasAnyRole("ADMIN", "COORDINATOR")
 
-                        // supervisor requests: student/coordinator/admin
-                        .requestMatchers("/api/supervisor-requests/**")
+                        // supervisor requests
+                        .requestMatchers(HttpMethod.GET, "/api/supervisor-requests/**")
                         .hasAnyRole("STUDENT", "ADMIN", "COORDINATOR")
+                        .requestMatchers(HttpMethod.POST, "/api/supervisor-requests").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.POST, "/api/supervisor-requests/*/approve")
+                        .hasAnyRole("ADMIN", "COORDINATOR")
+                        .requestMatchers(HttpMethod.POST, "/api/supervisor-requests/*/reject")
+                        .hasAnyRole("ADMIN", "COORDINATOR")
+                        .requestMatchers(HttpMethod.DELETE, "/api/supervisor-requests/**")
+                        .hasAnyRole("STUDENT", "ADMIN", "COORDINATOR")
+
+                        // company registrations: public submit, admin review
+                        .requestMatchers("/api/company-registrations/**").hasRole("ADMIN")
 
                         .anyRequest().authenticated()
                 )
@@ -64,4 +75,3 @@ public class SecurityConfig {
         return authenticationConverter;
     }
 }
-
