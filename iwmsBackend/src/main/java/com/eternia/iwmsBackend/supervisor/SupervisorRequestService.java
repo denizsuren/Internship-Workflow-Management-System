@@ -187,7 +187,7 @@ public class SupervisorRequestService {
 
     public SupervisorAccessContextResponse getAccessContext(String accessToken) {
         SupervisorRequest request = findValidVerifiedRequest(accessToken);
-        InternshipReport report = findLatestSubmittedReport(request.getStudentId());
+        InternshipReport report = findReportForRequest(request);
 
         return new SupervisorAccessContextResponse(
                 request.getId(),
@@ -212,10 +212,20 @@ public class SupervisorRequestService {
         }
 
         SupervisorRequest request = findValidVerifiedRequest(accessToken);
-        InternshipReport report = findLatestSubmittedReport(request.getStudentId());
+        InternshipReport report = findReportForRequest(request);
+
+        if (report.getStatus() == ReportStatus.APPROVED || report.getStatus() == ReportStatus.REJECTED) {
+            throw new BadRequestException("Internship report is already finalized");
+        }
 
         report.setSupervisorEvaluation(submissionRequest.getEvaluation().trim());
+        report.setInternshipResultSummary(submissionRequest.getEvaluation().trim());
         report.setSupervisorComment(
+                submissionRequest.getComments() != null
+                        ? submissionRequest.getComments().trim()
+                        : null
+        );
+        report.setSupervisorComments(
                 submissionRequest.getComments() != null
                         ? submissionRequest.getComments().trim()
                         : null
@@ -223,6 +233,10 @@ public class SupervisorRequestService {
         report.setSupervisorSignature(submissionRequest.getSignature().trim());
         report.setCertificationStatus(CertificationStatus.CERTIFIED);
         report.setCertificationSubmittedAt(LocalDateTime.now());
+        report.setCertifiedByEmail(request.getSupervisorEmail());
+        report.setCertifiedAt(LocalDateTime.now());
+        report.setCertificationMethod("E_SIGNATURE");
+        report.setStatus(ReportStatus.CERTIFIED);
         report.setStatusHistory(appendHistory(report.getStatusHistory(), "Supervisor certification submitted"));
 
         reportRepository.save(report);
@@ -314,15 +328,13 @@ public class SupervisorRequestService {
         return request;
     }
 
-    private InternshipReport findLatestSubmittedReport(Long studentId) {
-        InternshipReport report = reportRepository.findTopByStudentIdAndSubmittedTrueOrderByCreatedAtDesc(studentId)
-                .orElseThrow(() -> new BadRequestException("No submitted internship report found for this student"));
-
-        if (report.getStatus() == ReportStatus.APPROVED || report.getStatus() == ReportStatus.REJECTED) {
-            throw new BadRequestException("Internship report is already finalized");
+    private InternshipReport findReportForRequest(SupervisorRequest request) {
+        if (request.getReportId() == null) {
+            throw new BadRequestException("Supervisor request is not linked to an internship report");
         }
 
-        return report;
+        return reportRepository.findById(request.getReportId())
+                .orElseThrow(() -> new BadRequestException("Linked internship report not found"));
     }
 
     private void expireRequestIfNeeded(SupervisorRequest request) {
