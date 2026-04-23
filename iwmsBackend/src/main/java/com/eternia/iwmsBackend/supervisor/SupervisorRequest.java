@@ -15,6 +15,8 @@ public class SupervisorRequest {
 
     private Long studentId;
 
+    private Long reportId;
+
     @Column(nullable = false)
     private String supervisorEmail;
 
@@ -37,12 +39,13 @@ public class SupervisorRequest {
     public SupervisorRequest() {
     }
 
-    public SupervisorRequest(Long id, Long studentId, String supervisorEmail,
+    public SupervisorRequest(Long id, Long studentId, Long reportId, String supervisorEmail,
                              SupervisorRequestStatus status, String accessToken,
                              String otpCode, Boolean verified,
                              LocalDateTime createdAt, LocalDateTime verifiedAt) {
         this.id = id;
         this.studentId = studentId;
+        this.reportId = reportId;
         this.supervisorEmail = supervisorEmail;
         this.status = status;
         this.accessToken = accessToken;
@@ -77,6 +80,10 @@ public class SupervisorRequest {
         return supervisorEmail;
     }
 
+    public Long getReportId() {
+        return reportId;
+    }
+
     public SupervisorRequestStatus getStatus() {
         return status;
     }
@@ -107,6 +114,10 @@ public class SupervisorRequest {
 
     public void setStudentId(Long studentId) {
         this.studentId = studentId;
+    }
+
+    public void setReportId(Long reportId) {
+        this.reportId = reportId;
     }
 
     public void setSupervisorEmail(String supervisorEmail) {

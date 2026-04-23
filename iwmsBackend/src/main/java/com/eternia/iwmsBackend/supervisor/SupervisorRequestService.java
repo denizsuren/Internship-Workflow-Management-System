@@ -3,6 +3,9 @@ package com.eternia.iwmsBackend.supervisor;
 import com.eternia.iwmsBackend.common.exception.BadRequestException;
 import com.eternia.iwmsBackend.common.exception.ResourceNotFoundException;
 import com.eternia.iwmsBackend.company.CompanyRegistrationService;
+import com.eternia.iwmsBackend.report.InternshipReport;
+import com.eternia.iwmsBackend.report.InternshipReportRepository;
+import com.eternia.iwmsBackend.report.ReportStatus;
 import com.eternia.iwmsBackend.supervisor.dto.SupervisorApprovalResponse;
 import com.eternia.iwmsBackend.supervisor.dto.SupervisorRequestMapper;
 import com.eternia.iwmsBackend.supervisor.dto.SupervisorRequestResponse;
@@ -22,6 +25,7 @@ public class SupervisorRequestService {
     private final SupervisorRequestRepository requestRepository;
     private final SupervisorRequestMapper requestMapper;
     private final CompanyRegistrationService companyRegistrationService;
+    private final InternshipReportRepository reportRepository;
 
     private static final Set<String> PUBLIC_DOMAINS = Set.of(
             "gmail.com",
@@ -32,17 +36,32 @@ public class SupervisorRequestService {
 
     public SupervisorRequestService(SupervisorRequestRepository requestRepository,
                                     SupervisorRequestMapper requestMapper,
-                                    CompanyRegistrationService companyRegistrationService) {
+                                    CompanyRegistrationService companyRegistrationService,
+                                    InternshipReportRepository reportRepository) {
         this.requestRepository = requestRepository;
         this.requestMapper = requestMapper;
         this.companyRegistrationService = companyRegistrationService;
+        this.reportRepository = reportRepository;
     }
 
     public SupervisorRequestResponse createRequest(SupervisorRequest request, User currentUser) {
         validateSupervisorEmail(request.getSupervisorEmail());
+        InternshipReport report = findLatestSubmittedReport(currentUser);
+
+        if (requestRepository.existsByReportIdAndStatusIn(
+                report.getId(),
+                List.of(
+                        SupervisorRequestStatus.PENDING,
+                        SupervisorRequestStatus.APPROVED,
+                        SupervisorRequestStatus.VERIFIED
+                )
+        )) {
+            throw new BadRequestException("An active supervisor request already exists for the latest submitted report");
+        }
 
         request.setId(null);
         request.setStudentId(currentUser.getId());
+        request.setReportId(report.getId());
         request.setStatus(SupervisorRequestStatus.PENDING);
         request.setAccessToken(null);
         request.setOtpCode(null);
@@ -156,6 +175,16 @@ public class SupervisorRequestService {
     private String generateOtp() {
         int otp = 100000 + new Random().nextInt(900000);
         return String.valueOf(otp);
+    }
+
+    private InternshipReport findLatestSubmittedReport(User currentUser) {
+        return reportRepository.findTopByStudentIdAndStatusOrderByCreatedAtDesc(
+                        currentUser.getId(),
+                        ReportStatus.PENDING
+                )
+                .orElseThrow(() -> new BadRequestException(
+                        "Submit your internship report before creating a supervisor request"
+                ));
     }
 
     private SupervisorRequest getRequestEntityForStaff(Long id) {

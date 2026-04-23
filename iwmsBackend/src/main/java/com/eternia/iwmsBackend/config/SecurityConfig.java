@@ -28,6 +28,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers("/api/auth/me").authenticated()
                         .requestMatchers("/api/supervisor-requests/verify").permitAll()
+                        .requestMatchers("/api/supervisor-certification/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/company-registrations/public").permitAll()
 
                         // reports: students can fully manage, coordinators/admins can read for dashboard purposes
