@@ -125,8 +125,8 @@ public class InternshipReportService {
     }
 
     public ReportResponse assessReport(Long id, AssessmentRequest request) {
-        InternshipReport report = findReportEntity(id);
-
+    InternshipReport report = reportRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Report not found"));
         if (report.getStatus() != ReportStatus.PENDING) {
             throw new BadRequestException("Only pending reports can be assessed");
         }

@@ -106,13 +106,24 @@ export default function InternshipReportPage() {
     setError("");
     setMessage("");
 
-    if (!editingId) {
-      setError("Please save the draft before submitting.");
-      return;
-    }
-    setConfirmSubmitId(editingId);
-  };
+    try {
+      let reportId = editingId;
 
+      if (reportId) {
+        await apiClient.put(`/reports/${reportId}`, form);
+      } else {
+        const createRes = await apiClient.post("/reports", form);
+        reportId = createRes.data.id;
+        setEditingId(reportId);
+      }
+
+      await apiClient.post(`/reports/${reportId}/submit`);
+      setMessage("Report submitted successfully.");
+      loadReports();
+    } catch (err) {
+      setError(err.response?.data?.message || "Submit failed");
+    }
+  };
   const handleSaveAndSubmit = async () => {
     setError("");
     setMessage("");
@@ -223,8 +234,8 @@ export default function InternshipReportPage() {
       <div className="report-header">
         <h1>Internship Report</h1>
         <p>
-          Fill out your report; the current prototype saves your core draft fields. Submitting
-          locks editing and deletion.
+          Fill out your report; the current prototype saves your core draft
+          fields. Submitting locks editing and deletion.
         </p>
       </div>
 
@@ -312,7 +323,9 @@ export default function InternshipReportPage() {
             </div>
 
             <div>
-              <label className="report-field-label">Supervisor Corporate Email</label>
+              <label className="report-field-label">
+                Supervisor Corporate Email
+              </label>
               <input
                 className="form-input"
                 name="supervisorEmail"
@@ -340,7 +353,9 @@ export default function InternshipReportPage() {
 
           <div className="report-form-grid">
             <div className="report-form-grid-full">
-              <label className="report-field-label">Tasks / Responsibilities *</label>
+              <label className="report-field-label">
+                Tasks / Responsibilities *
+              </label>
               <textarea
                 className="report-textarea"
                 name="tasks"
@@ -362,7 +377,9 @@ export default function InternshipReportPage() {
             </div>
 
             <div className="report-form-grid-full">
-              <label className="report-field-label">Challenges Encountered</label>
+              <label className="report-field-label">
+                Challenges Encountered
+              </label>
               <textarea
                 className="report-textarea"
                 name="challenges"
@@ -374,7 +391,10 @@ export default function InternshipReportPage() {
           </div>
 
           <div className="report-bottom-actions">
-            <button className="btn btn-secondary" onClick={() => setActiveTab(1)}>
+            <button
+              className="btn btn-secondary"
+              onClick={() => setActiveTab(1)}
+            >
               ← Previous
             </button>
             <button className="btn btn-primary" onClick={() => setActiveTab(3)}>
@@ -386,7 +406,9 @@ export default function InternshipReportPage() {
 
       {activeTab === 3 && (
         <div className="report-card">
-          <h2 className="report-card-title">Documents & Attendance Information</h2>
+          <h2 className="report-card-title">
+            Documents & Attendance Information
+          </h2>
 
           <div className="report-form-grid">
             <div>
@@ -401,7 +423,9 @@ export default function InternshipReportPage() {
             </div>
 
             <div>
-              <label className="report-field-label">Attendance Rate (%) *</label>
+              <label className="report-field-label">
+                Attendance Rate (%) *
+              </label>
               <input
                 className="form-input"
                 name="attendanceRate"
@@ -438,13 +462,16 @@ export default function InternshipReportPage() {
 
           <div className="report-info-banner">
             <strong>After submission:</strong> your report status will become{" "}
-            <strong>"PENDING"</strong>. The coordinator will review the submitted
-            internship report according to system rules. Submitted reports can no longer be
-            edited or deleted.
+            <strong>"PENDING"</strong>. The coordinator will review the
+            submitted internship report according to system rules. Submitted
+            reports can no longer be edited or deleted.
           </div>
 
           <div className="report-bottom-actions">
-            <button className="btn btn-secondary" onClick={() => setActiveTab(2)}>
+            <button
+              className="btn btn-secondary"
+              onClick={() => setActiveTab(2)}
+            >
               ← Previous
             </button>
             <button className="btn btn-primary" onClick={handleSaveAndSubmit}>
@@ -498,11 +525,14 @@ export default function InternshipReportPage() {
             return (
               <div className="report-draft-card" key={report.id}>
                 <div className="report-draft-main">
-                  <div className="report-draft-company">{report.companyName}</div>
+                  <div className="report-draft-company">
+                    {report.companyName}
+                  </div>
 
                   <div className="report-draft-meta">
                     <div>
-                      <strong>Dates:</strong> {report.startDate} - {report.endDate}
+                      <strong>Dates:</strong> {report.startDate} -{" "}
+                      {report.endDate}
                     </div>
                     <div>
                       <strong>Attendance:</strong> {report.attendanceRate}%
