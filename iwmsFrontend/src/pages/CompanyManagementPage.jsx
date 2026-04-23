@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import RolePageShell from "../components/RolePageShell";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import apiClient from "../api/apiClient";
 
 const tabs = ["PENDING", "APPROVED", "REJECTED", "ALL"];
