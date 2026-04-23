@@ -9,6 +9,8 @@ public interface InternshipReportRepository extends JpaRepository<InternshipRepo
     List<InternshipReport> findAllByStudentId(Long studentId);
 
     Optional<InternshipReport> findByIdAndStudentId(Long id, Long studentId);
+
+    Optional<InternshipReport> findTopByStudentIdAndStatusOrderByCreatedAtDesc(Long studentId, ReportStatus status);
     Optional<InternshipReport> findTopByStudentIdAndSubmittedTrueOrderByCreatedAtDesc(Long studentId);
     List<InternshipReport> findByStatus(ReportStatus status);
 }

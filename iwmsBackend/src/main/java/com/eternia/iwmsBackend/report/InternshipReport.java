@@ -25,6 +25,30 @@ public class InternshipReport {
 
     private String reportFileName;
 
+    @Column(length = 4000)
+    private String internshipResultSummary;
+
+    @Column(length = 4000)
+    private String reportEvaluationSummary;
+
+    @Column(length = 4000)
+    private String supervisorComments;
+
+    private String certificationMethod;
+
+    private String signedDocumentName;
+
+    private String certifiedByEmail;
+
+    private LocalDateTime certifiedAt;
+
+    @Column(length = 4000)
+    private String assessmentFeedback;
+
+    private String assessedByEmail;
+
+    private LocalDateTime assessedAt;
+
     @Enumerated(EnumType.STRING)
     private ReportStatus status;
 
@@ -65,6 +89,16 @@ public class InternshipReport {
         this.endDate = endDate;
         this.attendanceRate = attendanceRate;
         this.reportFileName = reportFileName;
+        this.internshipResultSummary = null;
+        this.reportEvaluationSummary = null;
+        this.supervisorComments = null;
+        this.certificationMethod = null;
+        this.signedDocumentName = null;
+        this.certifiedByEmail = null;
+        this.certifiedAt = null;
+        this.assessmentFeedback = null;
+        this.assessedByEmail = null;
+        this.assessedAt = null;
         this.status = status;
         this.submitted = submitted;
         this.createdAt = createdAt;
@@ -113,6 +147,46 @@ public class InternshipReport {
 
     public String getReportFileName() {
         return reportFileName;
+    }
+
+    public String getInternshipResultSummary() {
+        return internshipResultSummary;
+    }
+
+    public String getReportEvaluationSummary() {
+        return reportEvaluationSummary;
+    }
+
+    public String getSupervisorComments() {
+        return supervisorComments;
+    }
+
+    public String getCertificationMethod() {
+        return certificationMethod;
+    }
+
+    public String getSignedDocumentName() {
+        return signedDocumentName;
+    }
+
+    public String getCertifiedByEmail() {
+        return certifiedByEmail;
+    }
+
+    public LocalDateTime getCertifiedAt() {
+        return certifiedAt;
+    }
+
+    public String getAssessmentFeedback() {
+        return assessmentFeedback;
+    }
+
+    public String getAssessedByEmail() {
+        return assessedByEmail;
+    }
+
+    public LocalDateTime getAssessedAt() {
+        return assessedAt;
     }
 
     public ReportStatus getStatus() {
@@ -185,6 +259,46 @@ public class InternshipReport {
 
     public void setReportFileName(String reportFileName) {
         this.reportFileName = reportFileName;
+    }
+
+    public void setInternshipResultSummary(String internshipResultSummary) {
+        this.internshipResultSummary = internshipResultSummary;
+    }
+
+    public void setReportEvaluationSummary(String reportEvaluationSummary) {
+        this.reportEvaluationSummary = reportEvaluationSummary;
+    }
+
+    public void setSupervisorComments(String supervisorComments) {
+        this.supervisorComments = supervisorComments;
+    }
+
+    public void setCertificationMethod(String certificationMethod) {
+        this.certificationMethod = certificationMethod;
+    }
+
+    public void setSignedDocumentName(String signedDocumentName) {
+        this.signedDocumentName = signedDocumentName;
+    }
+
+    public void setCertifiedByEmail(String certifiedByEmail) {
+        this.certifiedByEmail = certifiedByEmail;
+    }
+
+    public void setCertifiedAt(LocalDateTime certifiedAt) {
+        this.certifiedAt = certifiedAt;
+    }
+
+    public void setAssessmentFeedback(String assessmentFeedback) {
+        this.assessmentFeedback = assessmentFeedback;
+    }
+
+    public void setAssessedByEmail(String assessedByEmail) {
+        this.assessedByEmail = assessedByEmail;
+    }
+
+    public void setAssessedAt(LocalDateTime assessedAt) {
+        this.assessedAt = assessedAt;
     }
 
     public void setStatus(ReportStatus status) {
