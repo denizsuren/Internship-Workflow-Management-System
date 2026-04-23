@@ -16,7 +16,8 @@ export default function HomePage() {
   const [supervisorRequests, setSupervisorRequests] = useState([]);
   const [semesters, setSemesters] = useState([]);
 
-  const isCoordinatorLike = user?.role === "COORDINATOR" || user?.role === "ADMIN";
+  const isCoordinatorLike =
+    user?.role === "COORDINATOR" || user?.role === "ADMIN";
   const isStudent = user?.role === "STUDENT";
 
   useEffect(() => {
@@ -80,12 +81,15 @@ export default function HomePage() {
 
   const pendingAssessments = useMemo(() => {
     return reports.filter(
-      (report) => report.status === "PENDING" && report.certificationStatus === "CERTIFIED",
+      (report) =>
+        report.status === "PENDING" &&
+        report.certificationStatus === "CERTIFIED",
     ).length;
   }, [reports]);
 
   const pendingSupervisorRequests = useMemo(() => {
-    return supervisorRequests.filter((request) => request.status === "PENDING").length;
+    return supervisorRequests.filter((request) => request.status === "PENDING")
+      .length;
   }, [supervisorRequests]);
 
   const completedThisSemester = useMemo(() => {
@@ -93,7 +97,12 @@ export default function HomePage() {
   }, [reports]);
 
   const recentReports = useMemo(() => {
-    return [...reports]
+    return reports
+      .filter(
+        (report) =>
+          report.status === "PENDING" &&
+          report.certificationStatus === "CERTIFIED",
+      )
       .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
       .slice(0, 3);
   }, [reports]);
@@ -135,7 +144,9 @@ export default function HomePage() {
               IWMS &nbsp;&gt;&nbsp; <strong>Dashboard</strong>
             </div>
             <h1 className="admin-page-title">
-              {user?.role === "ADMIN" ? "Admin Dashboard" : "Coordinator Dashboard"}
+              {user?.role === "ADMIN"
+                ? "Admin Dashboard"
+                : "Coordinator Dashboard"}
             </h1>
             <p className="coord-dashboard-subtitle">
               Active{" "}
@@ -167,7 +178,9 @@ export default function HomePage() {
             <div className="coord-summary-icon blue">Queue</div>
             <div className="coord-summary-arrow">{"->"}</div>
             <div>
-              <div className="coord-summary-value">{pendingSupervisorRequests}</div>
+              <div className="coord-summary-value">
+                {pendingSupervisorRequests}
+              </div>
               <p className="coord-summary-label">Pending Supervisor Requests</p>
             </div>
           </div>
@@ -185,7 +198,7 @@ export default function HomePage() {
         <div className="coord-panel-grid">
           <div className="coord-panel">
             <div className="coord-panel-header">
-              <h2 className="coord-panel-title">Recent Report Submissions</h2>
+              <h2 className="coord-panel-title">Assessment Queue</h2>{" "}
               <button
                 className="coord-panel-link"
                 onClick={() => navigate("/assessments")}
@@ -196,12 +209,16 @@ export default function HomePage() {
 
             <div className="coord-panel-body">
               <div className="coord-list">
-                {recentReports.length === 0 && <div>No recent reports found.</div>}
+                {recentReports.length === 0 && (
+                  <div>No recent reports found.</div>
+                )}
 
                 {recentReports.map((report) => (
                   <div className="coord-list-item" key={report.id}>
                     <div className="coord-list-main">
-                      <div className="coord-list-title">Student #{report.studentId}</div>
+                      <div className="coord-list-title">
+                        Student #{report.studentId}
+                      </div>
                       <div className="coord-list-sub">
                         {report.companyName || "Unknown company"} -{" "}
                         {report.certificationStatus || "NOT_REQUESTED"}
@@ -210,7 +227,9 @@ export default function HomePage() {
 
                     <div>
                       <span className={getStatusBadgeClass(report.status)}>
-                        {report.status === "REJECTED" ? "Revision Required" : report.status}
+                        {report.status === "REJECTED"
+                          ? "Revision Required"
+                          : report.status}
                       </span>
                     </div>
                   </div>
@@ -218,8 +237,8 @@ export default function HomePage() {
               </div>
 
               <div className="dashboard-placeholder-note">
-                Reports with completed supervisor certification can now be reviewed from the
-                assessment screen.
+                Reports with completed supervisor certification can now be
+                reviewed from the assessment screen.
               </div>
             </div>
           </div>
@@ -244,8 +263,12 @@ export default function HomePage() {
                 {recentPendingRequests.map((request) => (
                   <div className="coord-list-item" key={request.id}>
                     <div className="coord-list-main">
-                      <div className="coord-list-title">Student #{request.studentId}</div>
-                      <div className="coord-list-sub">{request.supervisorEmail}</div>
+                      <div className="coord-list-title">
+                        Student #{request.studentId}
+                      </div>
+                      <div className="coord-list-sub">
+                        {request.supervisorEmail}
+                      </div>
                     </div>
 
                     <div className="coord-list-meta">
@@ -294,10 +317,12 @@ export default function HomePage() {
         </div>
 
         <div className="dashboard-badge-row">
-          <span className="dashboard-role-badge">{getReadableRole(user?.role)}</span>
+          <span className="dashboard-role-badge">
+            {getReadableRole(user?.role)}
+          </span>
           <span className="dashboard-role-note">
-            Your workspace is ready for company registration, report submission, and
-            supervisor verification requests.
+            Your workspace is ready for company registration, report submission,
+            and supervisor verification requests.
           </span>
         </div>
 
@@ -345,21 +370,24 @@ export default function HomePage() {
         <div className="dashboard-card">
           <h3 className="dashboard-card-title">Workspace Ready</h3>
           <p className="dashboard-card-text">
-            This role is authenticated, but a dedicated dashboard screen has not been designed yet.
+            This role is authenticated, but a dedicated dashboard screen has not
+            been designed yet.
           </p>
         </div>
 
         <div className="dashboard-card">
           <h3 className="dashboard-card-title">Access Restriction</h3>
           <p className="dashboard-card-text">
-            Role-based routing is active. You cannot enter screens that are outside your role scope.
+            Role-based routing is active. You cannot enter screens that are
+            outside your role scope.
           </p>
         </div>
 
         <div className="dashboard-card">
           <h3 className="dashboard-card-title">Next Step</h3>
           <p className="dashboard-card-text">
-            The remaining dedicated GUI screens can be attached without changing the central shell.
+            The remaining dedicated GUI screens can be attached without changing
+            the central shell.
           </p>
         </div>
       </div>
