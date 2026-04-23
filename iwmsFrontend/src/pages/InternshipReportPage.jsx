@@ -10,7 +10,6 @@ export default function InternshipReportPage() {
   const { user, logout } = useAuth();
 
   const emptyForm = {
-    studentId: user?.userId || 2,
     companyName: "",
     startDate: "",
     endDate: "",
@@ -49,7 +48,6 @@ export default function InternshipReportPage() {
   useEffect(() => {
     setForm((prev) => ({
       ...prev,
-      studentId: user?.userId || 2,
     }));
   }, [user]);
 
@@ -107,7 +105,6 @@ export default function InternshipReportPage() {
     if (report.submitted || report.status === "PENDING") return;
 
     setForm({
-      studentId: report.studentId,
       companyName: report.companyName || "",
       startDate: report.startDate || "",
       endDate: report.endDate || "",
@@ -133,7 +130,6 @@ export default function InternshipReportPage() {
         setEditingId(null);
         setForm({
           ...emptyForm,
-          studentId: user?.userId || 2,
         });
       }
 
@@ -527,4 +523,3 @@ export default function InternshipReportPage() {
     </RolePageShell>
   );
 }
-

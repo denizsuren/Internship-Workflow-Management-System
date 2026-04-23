@@ -2,6 +2,12 @@ package com.eternia.iwmsBackend.supervisor;
 
 import com.eternia.iwmsBackend.common.exception.BadRequestException;
 import com.eternia.iwmsBackend.common.exception.ResourceNotFoundException;
+import com.eternia.iwmsBackend.company.CompanyRegistrationService;
+import com.eternia.iwmsBackend.supervisor.dto.SupervisorApprovalResponse;
+import com.eternia.iwmsBackend.supervisor.dto.SupervisorRequestMapper;
+import com.eternia.iwmsBackend.supervisor.dto.SupervisorRequestResponse;
+import com.eternia.iwmsBackend.user.Role;
+import com.eternia.iwmsBackend.user.User;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -14,6 +20,8 @@ import java.util.UUID;
 public class SupervisorRequestService {
 
     private final SupervisorRequestRepository requestRepository;
+    private final SupervisorRequestMapper requestMapper;
+    private final CompanyRegistrationService companyRegistrationService;
 
     private static final Set<String> PUBLIC_DOMAINS = Set.of(
             "gmail.com",
@@ -22,33 +30,43 @@ public class SupervisorRequestService {
             "yahoo.com"
     );
 
-    public SupervisorRequestService(SupervisorRequestRepository requestRepository) {
+    public SupervisorRequestService(SupervisorRequestRepository requestRepository,
+                                    SupervisorRequestMapper requestMapper,
+                                    CompanyRegistrationService companyRegistrationService) {
         this.requestRepository = requestRepository;
+        this.requestMapper = requestMapper;
+        this.companyRegistrationService = companyRegistrationService;
     }
 
-    public SupervisorRequest createRequest(SupervisorRequest request) {
+    public SupervisorRequestResponse createRequest(SupervisorRequest request, User currentUser) {
         validateSupervisorEmail(request.getSupervisorEmail());
 
         request.setId(null);
+        request.setStudentId(currentUser.getId());
         request.setStatus(SupervisorRequestStatus.PENDING);
         request.setAccessToken(null);
         request.setOtpCode(null);
         request.setVerified(false);
 
-        return requestRepository.save(request);
+        return requestMapper.toResponse(requestRepository.save(request));
     }
 
-    public List<SupervisorRequest> getAllRequests() {
-        return requestRepository.findAll();
+    public List<SupervisorRequestResponse> getAllRequests(User currentUser) {
+        List<SupervisorRequest> requests = canManageAllRequests(currentUser)
+                ? requestRepository.findAll()
+                : requestRepository.findAllByStudentId(currentUser.getId());
+
+        return requests.stream()
+                .map(requestMapper::toResponse)
+                .toList();
     }
 
-    public SupervisorRequest getRequestById(Long id) {
-        return requestRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Supervisor request not found"));
+    public SupervisorRequestResponse getRequestById(Long id, User currentUser) {
+        return requestMapper.toResponse(findRequestEntity(id, currentUser));
     }
 
-    public SupervisorRequest approveRequest(Long id) {
-        SupervisorRequest request = getRequestById(id);
+    public SupervisorApprovalResponse approveRequest(Long id) {
+        SupervisorRequest request = getRequestEntityForStaff(id);
 
         if (request.getStatus() == SupervisorRequestStatus.REJECTED) {
             throw new BadRequestException("Rejected request cannot be approved");
@@ -63,11 +81,11 @@ public class SupervisorRequestService {
         request.setOtpCode(generateOtp());
         request.setVerified(false);
 
-        return requestRepository.save(request);
+        return requestMapper.toApprovalResponse(requestRepository.save(request));
     }
 
-    public SupervisorRequest rejectRequest(Long id) {
-        SupervisorRequest request = getRequestById(id);
+    public SupervisorRequestResponse rejectRequest(Long id) {
+        SupervisorRequest request = getRequestEntityForStaff(id);
 
         if (request.getStatus() == SupervisorRequestStatus.VERIFIED) {
             throw new BadRequestException("Verified request cannot be rejected");
@@ -75,11 +93,11 @@ public class SupervisorRequestService {
 
         request.setStatus(SupervisorRequestStatus.REJECTED);
 
-        return requestRepository.save(request);
+        return requestMapper.toResponse(requestRepository.save(request));
     }
 
-    public void deleteRequest(Long id) {
-        SupervisorRequest request = getRequestById(id);
+    public void deleteRequest(Long id, User currentUser) {
+        SupervisorRequest request = findRequestEntity(id, currentUser);
 
         if (request.getStatus() == SupervisorRequestStatus.VERIFIED) {
             throw new BadRequestException("Verified request cannot be deleted");
@@ -88,7 +106,7 @@ public class SupervisorRequestService {
         requestRepository.delete(request);
     }
 
-    public SupervisorRequest verifyAccess(VerifyAccessRequest verifyRequest) {
+    public SupervisorRequestResponse verifyAccess(VerifyAccessRequest verifyRequest) {
         if (verifyRequest.getAccessToken() == null || verifyRequest.getAccessToken().isBlank()) {
             throw new BadRequestException("Access token is required");
         }
@@ -112,7 +130,7 @@ public class SupervisorRequestService {
         request.setStatus(SupervisorRequestStatus.VERIFIED);
         request.setVerifiedAt(LocalDateTime.now());
 
-        return requestRepository.save(request);
+        return requestMapper.toResponse(requestRepository.save(request));
     }
 
     private void validateSupervisorEmail(String email) {
@@ -129,10 +147,32 @@ public class SupervisorRequestService {
         if (PUBLIC_DOMAINS.contains(domain)) {
             throw new BadRequestException("Public email domains are not allowed");
         }
+
+        if (!companyRegistrationService.isApprovedDomain(domain)) {
+            throw new BadRequestException("Supervisor email domain must belong to an approved company");
+        }
     }
 
     private String generateOtp() {
         int otp = 100000 + new Random().nextInt(900000);
         return String.valueOf(otp);
+    }
+
+    private SupervisorRequest getRequestEntityForStaff(Long id) {
+        return requestRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Supervisor request not found"));
+    }
+
+    private SupervisorRequest findRequestEntity(Long id, User currentUser) {
+        if (canManageAllRequests(currentUser)) {
+            return getRequestEntityForStaff(id);
+        }
+
+        return requestRepository.findByIdAndStudentId(id, currentUser.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Supervisor request not found"));
+    }
+
+    private boolean canManageAllRequests(User currentUser) {
+        return currentUser.getRole() == Role.ADMIN || currentUser.getRole() == Role.COORDINATOR;
     }
 }
