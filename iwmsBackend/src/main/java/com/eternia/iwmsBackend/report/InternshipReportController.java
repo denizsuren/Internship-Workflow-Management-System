@@ -1,6 +1,7 @@
 package com.eternia.iwmsBackend.report;
 
 import com.eternia.iwmsBackend.auth.AuthenticatedUserService;
+import com.eternia.iwmsBackend.report.dto.ReportAssessmentRequest;
 import com.eternia.iwmsBackend.report.dto.ReportRequest;
 import com.eternia.iwmsBackend.report.dto.ReportResponse;
 import org.springframework.security.core.Authentication;
@@ -68,6 +69,17 @@ public class InternshipReportController {
     public ReportResponse submitReport(@PathVariable Long id, Authentication authentication) {
         return reportService.submitReport(
                 id,
+                authenticatedUserService.getCurrentUser(authentication)
+        );
+    }
+
+    @PostMapping("/{id}/assessment")
+    public ReportResponse assessReport(@PathVariable Long id,
+                                       @RequestBody ReportAssessmentRequest request,
+                                       Authentication authentication) {
+        return reportService.assessReport(
+                id,
+                request,
                 authenticatedUserService.getCurrentUser(authentication)
         );
     }

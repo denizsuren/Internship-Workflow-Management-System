@@ -503,6 +503,21 @@ export default function InternshipReportPage() {
                         <strong>Certified By:</strong> {report.certifiedByEmail}
                       </div>
                     )}
+                    {report.assessmentFeedback && (
+                      <div>
+                        <strong>Assessment Feedback:</strong> {report.assessmentFeedback}
+                      </div>
+                    )}
+                    {report.assessedByEmail && (
+                      <div>
+                        <strong>Assessed By:</strong> {report.assessedByEmail}
+                      </div>
+                    )}
+                    {report.assessedAt && (
+                      <div>
+                        <strong>Assessed At:</strong> {new Date(report.assessedAt).toLocaleString()}
+                      </div>
+                    )}
                   </div>
                 </div>
 

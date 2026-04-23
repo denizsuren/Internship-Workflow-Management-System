@@ -34,6 +34,9 @@ public class ReportMapper {
                 report.getSignedDocumentName(),
                 report.getCertifiedByEmail(),
                 report.getCertifiedAt(),
+                report.getAssessmentFeedback(),
+                report.getAssessedByEmail(),
+                report.getAssessedAt(),
                 report.getStatus() != null ? report.getStatus().name() : null,
                 report.isSubmitted(),
                 report.getCreatedAt()

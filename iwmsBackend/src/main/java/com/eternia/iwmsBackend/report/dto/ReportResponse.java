@@ -19,6 +19,9 @@ public class ReportResponse {
     private String signedDocumentName;
     private String certifiedByEmail;
     private LocalDateTime certifiedAt;
+    private String assessmentFeedback;
+    private String assessedByEmail;
+    private LocalDateTime assessedAt;
     private String status;
     private Boolean submitted;
     private LocalDateTime createdAt;
@@ -31,7 +34,8 @@ public class ReportResponse {
                           String internshipResultSummary, String reportEvaluationSummary,
                           String supervisorComments, String certificationMethod,
                           String signedDocumentName, String certifiedByEmail,
-                          LocalDateTime certifiedAt, String status, Boolean submitted,
+                          LocalDateTime certifiedAt, String assessmentFeedback,
+                          String assessedByEmail, LocalDateTime assessedAt, String status, Boolean submitted,
                           LocalDateTime createdAt) {
         this.id = id;
         this.studentId = studentId;
@@ -47,6 +51,9 @@ public class ReportResponse {
         this.signedDocumentName = signedDocumentName;
         this.certifiedByEmail = certifiedByEmail;
         this.certifiedAt = certifiedAt;
+        this.assessmentFeedback = assessmentFeedback;
+        this.assessedByEmail = assessedByEmail;
+        this.assessedAt = assessedAt;
         this.status = status;
         this.submitted = submitted;
         this.createdAt = createdAt;
@@ -106,6 +113,18 @@ public class ReportResponse {
 
     public LocalDateTime getCertifiedAt() {
         return certifiedAt;
+    }
+
+    public String getAssessmentFeedback() {
+        return assessmentFeedback;
+    }
+
+    public String getAssessedByEmail() {
+        return assessedByEmail;
+    }
+
+    public LocalDateTime getAssessedAt() {
+        return assessedAt;
     }
 
     public String getStatus() {
@@ -174,6 +193,18 @@ public class ReportResponse {
 
     public void setCertifiedAt(LocalDateTime certifiedAt) {
         this.certifiedAt = certifiedAt;
+    }
+
+    public void setAssessmentFeedback(String assessmentFeedback) {
+        this.assessmentFeedback = assessmentFeedback;
+    }
+
+    public void setAssessedByEmail(String assessedByEmail) {
+        this.assessedByEmail = assessedByEmail;
+    }
+
+    public void setAssessedAt(LocalDateTime assessedAt) {
+        this.assessedAt = assessedAt;
     }
 
     public void setStatus(String status) {

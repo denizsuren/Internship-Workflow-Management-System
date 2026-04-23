@@ -3,12 +3,14 @@ package com.eternia.iwmsBackend.report;
 import com.eternia.iwmsBackend.common.exception.BadRequestException;
 import com.eternia.iwmsBackend.common.exception.ResourceNotFoundException;
 import com.eternia.iwmsBackend.report.dto.ReportMapper;
+import com.eternia.iwmsBackend.report.dto.ReportAssessmentRequest;
 import com.eternia.iwmsBackend.report.dto.ReportRequest;
 import com.eternia.iwmsBackend.report.dto.ReportResponse;
 import com.eternia.iwmsBackend.user.Role;
 import com.eternia.iwmsBackend.user.User;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
@@ -110,6 +112,43 @@ public class InternshipReportService {
         return ReportMapper.toResponse(saved);
     }
 
+    public ReportResponse assessReport(Long id, ReportAssessmentRequest request, User currentUser) {
+        if (!canAssessReports(currentUser)) {
+            throw new BadRequestException("Only coordinator or admin can assess internship reports");
+        }
+
+        InternshipReport report = reportRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Report not found"));
+
+        if (report.getStatus() != ReportStatus.CERTIFIED) {
+            throw new BadRequestException("Only certified internship reports are ready for assessment");
+        }
+
+        if (request.getDecision() == null || request.getDecision().isBlank()) {
+            throw new BadRequestException("Assessment decision is required");
+        }
+
+        if (request.getFeedback() == null || request.getFeedback().isBlank()) {
+            throw new BadRequestException("Assessment feedback is required");
+        }
+
+        String normalizedDecision = request.getDecision().trim().toUpperCase();
+        ReportStatus nextStatus;
+        switch (normalizedDecision) {
+            case "APPROVED" -> nextStatus = ReportStatus.APPROVED;
+            case "REJECTED" -> nextStatus = ReportStatus.REJECTED;
+            default -> throw new BadRequestException("Assessment decision must be APPROVED or REJECTED");
+        }
+
+        report.setStatus(nextStatus);
+        report.setAssessmentFeedback(request.getFeedback().trim());
+        report.setAssessedByEmail(currentUser.getEmail());
+        report.setAssessedAt(LocalDateTime.now());
+
+        InternshipReport saved = reportRepository.save(report);
+        return ReportMapper.toResponse(saved);
+    }
+
     private InternshipReport findReportEntity(Long id, User currentUser) {
         if (canViewAllReports(currentUser)) {
             return reportRepository.findById(id)
@@ -122,5 +161,9 @@ public class InternshipReportService {
 
     private boolean canViewAllReports(User currentUser) {
         return currentUser.getRole() == Role.ADMIN || currentUser.getRole() == Role.COORDINATOR;
+    }
+
+    private boolean canAssessReports(User currentUser) {
+        return canViewAllReports(currentUser);
     }
 }

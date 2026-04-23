@@ -42,6 +42,13 @@ public class InternshipReport {
 
     private LocalDateTime certifiedAt;
 
+    @Column(length = 4000)
+    private String assessmentFeedback;
+
+    private String assessedByEmail;
+
+    private LocalDateTime assessedAt;
+
     @Enumerated(EnumType.STRING)
     private ReportStatus status;
 
@@ -68,6 +75,9 @@ public class InternshipReport {
         this.signedDocumentName = null;
         this.certifiedByEmail = null;
         this.certifiedAt = null;
+        this.assessmentFeedback = null;
+        this.assessedByEmail = null;
+        this.assessedAt = null;
         this.status = status;
         this.submitted = submitted;
         this.createdAt = createdAt;
@@ -142,6 +152,18 @@ public class InternshipReport {
         return certifiedAt;
     }
 
+    public String getAssessmentFeedback() {
+        return assessmentFeedback;
+    }
+
+    public String getAssessedByEmail() {
+        return assessedByEmail;
+    }
+
+    public LocalDateTime getAssessedAt() {
+        return assessedAt;
+    }
+
     public ReportStatus getStatus() {
         return status;
     }
@@ -208,6 +230,18 @@ public class InternshipReport {
 
     public void setCertifiedAt(LocalDateTime certifiedAt) {
         this.certifiedAt = certifiedAt;
+    }
+
+    public void setAssessmentFeedback(String assessmentFeedback) {
+        this.assessmentFeedback = assessmentFeedback;
+    }
+
+    public void setAssessedByEmail(String assessedByEmail) {
+        this.assessedByEmail = assessedByEmail;
+    }
+
+    public void setAssessedAt(LocalDateTime assessedAt) {
+        this.assessedAt = assessedAt;
     }
 
     public void setStatus(ReportStatus status) {

@@ -118,7 +118,7 @@ export default function HomePage() {
     },
     {
       title: "Current State",
-      text: "JWT authentication, role guards, database-backed forms, and sidebar workspace are active.",
+      text: "Track submitted, certified, and finalized internship outcomes from the current prototype workspace.",
     },
   ];
 
@@ -208,6 +208,15 @@ export default function HomePage() {
 
               <div className="dashboard-placeholder-note">
                 Certification-aware status tracking is active. Reports marked as CERTIFIED are ready for the upcoming coordinator assessment flow.
+              </div>
+
+              <div className="coord-panel-footer">
+                <button
+                  className="btn btn-primary coord-review-btn"
+                  onClick={() => navigate("/assessments")}
+                >
+                  Open Assessments →
+                </button>
               </div>
             </div>
           </div>
