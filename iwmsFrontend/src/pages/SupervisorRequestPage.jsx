@@ -14,6 +14,10 @@ export default function SupervisorRequestPage() {
   const [verifyOtp, setVerifyOtp] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [createMessage, setCreateMessage] = useState("");
+  const [createError, setCreateError] = useState("");
+  const [verifyMessage, setVerifyMessage] = useState("");
+  const [verifyError, setVerifyError] = useState("");
   const [activeCoordinatorTab, setActiveCoordinatorTab] = useState("PENDING");
 
   const loadRequests = async () => {
@@ -34,17 +38,19 @@ export default function SupervisorRequestPage() {
     e.preventDefault();
     setMessage("");
     setError("");
+    setCreateMessage("");
+    setCreateError("");
 
     try {
       await apiClient.post("/supervisor-requests", {
         supervisorEmail,
       });
 
-      setMessage("Supervisor request created successfully.");
+      setCreateMessage("Supervisor request created successfully.");
       setSupervisorEmail("");
       loadRequests();
     } catch (err) {
-      setError(err.response?.data?.message || "Create request failed");
+      setCreateError(err.response?.data?.message || "Create request failed");
     }
   };
 
@@ -108,18 +114,20 @@ export default function SupervisorRequestPage() {
     e.preventDefault();
     setMessage("");
     setError("");
+    setVerifyMessage("");
+    setVerifyError("");
 
     try {
       await apiClient.post("/supervisor-requests/verify", {
         accessToken: verifyToken,
         otpCode: verifyOtp,
       });
-      setMessage("Supervisor access verified successfully.");
+      setVerifyMessage("Supervisor access verified successfully.");
       setVerifyToken("");
       setVerifyOtp("");
       loadRequests();
     } catch (err) {
-      setError(err.response?.data?.message || "Verification failed");
+      setVerifyError(err.response?.data?.message || "Verification failed");
     }
   };
 
@@ -329,6 +337,16 @@ export default function SupervisorRequestPage() {
                 <div className="supervisor-helper-text">
                   Example: <strong>name@company.com</strong>
                 </div>
+                {createError && (
+                  <div className="supervisor-helper-text supervisor-helper-text-error">
+                    {createError}
+                  </div>
+                )}
+                {createMessage && (
+                  <div className="supervisor-helper-text supervisor-helper-text-success">
+                    {createMessage}
+                  </div>
+                )}
               </div>
 
               <div>
@@ -388,7 +406,8 @@ export default function SupervisorRequestPage() {
               </div>
             </form>
 
-            {error && <div className="message message-error">{error}</div>}
+            {verifyError && <div className="message message-error">{verifyError}</div>}
+            {verifyMessage && <div className="message message-success">{verifyMessage}</div>}
           </div>
         </div>
       </RolePageShell>

@@ -150,6 +150,14 @@ export default function LoginPage() {
             >
               Company Supervisor? Use Access Portal
             </button>
+
+            <button
+              type="button"
+              className="btn btn-secondary login-portal-link-btn"
+              onClick={() => navigate("/company-registration")}
+            >
+              New Company? Register Here
+            </button>
           </div>
           
         </div>

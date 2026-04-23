@@ -2,6 +2,7 @@ package com.eternia.iwmsBackend.supervisor;
 
 import com.eternia.iwmsBackend.common.exception.BadRequestException;
 import com.eternia.iwmsBackend.common.exception.ResourceNotFoundException;
+import com.eternia.iwmsBackend.company.CompanyRegistrationService;
 import com.eternia.iwmsBackend.supervisor.dto.SupervisorApprovalResponse;
 import com.eternia.iwmsBackend.supervisor.dto.SupervisorRequestMapper;
 import com.eternia.iwmsBackend.supervisor.dto.SupervisorRequestResponse;
@@ -20,6 +21,7 @@ public class SupervisorRequestService {
 
     private final SupervisorRequestRepository requestRepository;
     private final SupervisorRequestMapper requestMapper;
+    private final CompanyRegistrationService companyRegistrationService;
 
     private static final Set<String> PUBLIC_DOMAINS = Set.of(
             "gmail.com",
@@ -29,9 +31,11 @@ public class SupervisorRequestService {
     );
 
     public SupervisorRequestService(SupervisorRequestRepository requestRepository,
-                                    SupervisorRequestMapper requestMapper) {
+                                    SupervisorRequestMapper requestMapper,
+                                    CompanyRegistrationService companyRegistrationService) {
         this.requestRepository = requestRepository;
         this.requestMapper = requestMapper;
+        this.companyRegistrationService = companyRegistrationService;
     }
 
     public SupervisorRequestResponse createRequest(SupervisorRequest request, User currentUser) {
@@ -142,6 +146,10 @@ public class SupervisorRequestService {
 
         if (PUBLIC_DOMAINS.contains(domain)) {
             throw new BadRequestException("Public email domains are not allowed");
+        }
+
+        if (!companyRegistrationService.isApprovedDomain(domain)) {
+            throw new BadRequestException("Supervisor email domain must belong to an approved company");
         }
     }
 
