@@ -12,6 +12,16 @@ public class ReportResponse {
     private LocalDate endDate;
     private Integer attendanceRate;
     private String reportFileName;
+    private String internshipResultSummary;
+    private String reportEvaluationSummary;
+    private String supervisorComments;
+    private String certificationMethod;
+    private String signedDocumentName;
+    private String certifiedByEmail;
+    private LocalDateTime certifiedAt;
+    private String assessmentFeedback;
+    private String assessedByEmail;
+    private LocalDateTime assessedAt;
     private String status;
     private String certificationStatus;
     private String supervisorEvaluation;
@@ -22,37 +32,51 @@ public class ReportResponse {
     private Boolean submitted;
     private LocalDateTime createdAt;
     private LocalDateTime certificationSubmittedAt;
-    private LocalDateTime assessedAt;
 
     public ReportResponse() {
     }
+public ReportResponse(Long id, Long studentId, String companyName, LocalDate startDate,
+                      LocalDate endDate, Integer attendanceRate, String reportFileName,
+                      String internshipResultSummary, String reportEvaluationSummary,
+                      String supervisorComments, String certificationMethod,
+                      String signedDocumentName, String certifiedByEmail,
+                      LocalDateTime certifiedAt, String assessmentFeedback,
+                      String assessedByEmail, String status, String certificationStatus,
+                      String supervisorEvaluation, String supervisorComment,
+                      String supervisorSignature, String coordinatorFeedback,
+                      String statusHistory, Boolean submitted, LocalDateTime createdAt,
+                      LocalDateTime certificationSubmittedAt, LocalDateTime assessedAt) {
+    this.id = id;
+    this.studentId = studentId;
+    this.companyName = companyName;
+    this.startDate = startDate;
+    this.endDate = endDate;
+    this.attendanceRate = attendanceRate;
+    this.reportFileName = reportFileName;
 
-    public ReportResponse(Long id, Long studentId, String companyName, LocalDate startDate,
-                          LocalDate endDate, Integer attendanceRate, String reportFileName,
-                          String status, String certificationStatus, String supervisorEvaluation,
-                          String supervisorComment, String supervisorSignature,
-                          String coordinatorFeedback, String statusHistory, Boolean submitted,
-                          LocalDateTime createdAt, LocalDateTime certificationSubmittedAt,
-                          LocalDateTime assessedAt) {
-        this.id = id;
-        this.studentId = studentId;
-        this.companyName = companyName;
-        this.startDate = startDate;
-        this.endDate = endDate;
-        this.attendanceRate = attendanceRate;
-        this.reportFileName = reportFileName;
-        this.status = status;
-        this.certificationStatus = certificationStatus;
-        this.supervisorEvaluation = supervisorEvaluation;
-        this.supervisorComment = supervisorComment;
-        this.supervisorSignature = supervisorSignature;
-        this.coordinatorFeedback = coordinatorFeedback;
-        this.statusHistory = statusHistory;
-        this.submitted = submitted;
-        this.createdAt = createdAt;
-        this.certificationSubmittedAt = certificationSubmittedAt;
-        this.assessedAt = assessedAt;
-    }
+    this.internshipResultSummary = internshipResultSummary;
+    this.reportEvaluationSummary = reportEvaluationSummary;
+    this.supervisorComments = supervisorComments;
+    this.certificationMethod = certificationMethod;
+    this.signedDocumentName = signedDocumentName;
+    this.certifiedByEmail = certifiedByEmail;
+    this.certifiedAt = certifiedAt;
+    this.assessmentFeedback = assessmentFeedback;
+    this.assessedByEmail = assessedByEmail;
+
+    this.status = status;
+    this.certificationStatus = certificationStatus;
+    this.supervisorEvaluation = supervisorEvaluation;
+    this.supervisorComment = supervisorComment;
+    this.supervisorSignature = supervisorSignature;
+    this.coordinatorFeedback = coordinatorFeedback;
+    this.statusHistory = statusHistory;
+
+    this.submitted = submitted;
+    this.createdAt = createdAt;
+    this.certificationSubmittedAt = certificationSubmittedAt;
+    this.assessedAt = assessedAt;
+}
 
     public Long getId() {
         return id;
@@ -80,6 +104,42 @@ public class ReportResponse {
 
     public String getReportFileName() {
         return reportFileName;
+    }
+
+    public String getInternshipResultSummary() {
+        return internshipResultSummary;
+    }
+
+    public String getReportEvaluationSummary() {
+        return reportEvaluationSummary;
+    }
+
+    public String getSupervisorComments() {
+        return supervisorComments;
+    }
+
+    public String getCertificationMethod() {
+        return certificationMethod;
+    }
+
+    public String getSignedDocumentName() {
+        return signedDocumentName;
+    }
+
+    public String getCertifiedByEmail() {
+        return certifiedByEmail;
+    }
+
+    public LocalDateTime getCertifiedAt() {
+        return certifiedAt;
+    }
+
+    public String getAssessmentFeedback() {
+        return assessmentFeedback;
+    }
+
+    public String getAssessedByEmail() {
+        return assessedByEmail;
     }
 
     public String getStatus() {
@@ -152,6 +212,42 @@ public class ReportResponse {
 
     public void setReportFileName(String reportFileName) {
         this.reportFileName = reportFileName;
+    }
+
+    public void setInternshipResultSummary(String internshipResultSummary) {
+        this.internshipResultSummary = internshipResultSummary;
+    }
+
+    public void setReportEvaluationSummary(String reportEvaluationSummary) {
+        this.reportEvaluationSummary = reportEvaluationSummary;
+    }
+
+    public void setSupervisorComments(String supervisorComments) {
+        this.supervisorComments = supervisorComments;
+    }
+
+    public void setCertificationMethod(String certificationMethod) {
+        this.certificationMethod = certificationMethod;
+    }
+
+    public void setSignedDocumentName(String signedDocumentName) {
+        this.signedDocumentName = signedDocumentName;
+    }
+
+    public void setCertifiedByEmail(String certifiedByEmail) {
+        this.certifiedByEmail = certifiedByEmail;
+    }
+
+    public void setCertifiedAt(LocalDateTime certifiedAt) {
+        this.certifiedAt = certifiedAt;
+    }
+
+    public void setAssessmentFeedback(String assessmentFeedback) {
+        this.assessmentFeedback = assessmentFeedback;
+    }
+
+    public void setAssessedByEmail(String assessedByEmail) {
+        this.assessedByEmail = assessedByEmail;
     }
 
     public void setStatus(String status) {

@@ -61,6 +61,8 @@ export default function HomePage() {
     switch (status) {
       case "PENDING":
         return "badge badge-pending";
+      case "CERTIFIED":
+        return "badge badge-verified";
       case "APPROVED":
       case "COMPLETED":
         return "badge badge-approved";
@@ -132,6 +134,10 @@ export default function HomePage() {
       text: "Create and track supervisor verification requests.",
       buttonLabel: "Open Requests",
       onClick: () => navigate("/supervisor-requests"),
+    },
+    {
+      title: "Current State",
+      text: "Track submitted, certified, and finalized internship outcomes from the current prototype workspace.",
     },
   ];
 
@@ -237,8 +243,16 @@ export default function HomePage() {
               </div>
 
               <div className="dashboard-placeholder-note">
-                Reports with completed supervisor certification can now be
-                reviewed from the assessment screen.
+                Certification-aware status tracking is active. Reports marked as CERTIFIED are ready for the upcoming coordinator assessment flow.
+              </div>
+
+              <div className="coord-panel-footer">
+                <button
+                  className="btn btn-primary coord-review-btn"
+                  onClick={() => navigate("/assessments")}
+                >
+                  Open Assessments →
+                </button>
               </div>
             </div>
           </div>

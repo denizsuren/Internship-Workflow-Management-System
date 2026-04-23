@@ -8,6 +8,7 @@ public class SupervisorRequestResponse {
 
     private Long id;
     private Long studentId;
+    private Long reportId;
     private String supervisorEmail;
     private SupervisorRequestStatus status;
     private Boolean verified;
@@ -19,6 +20,7 @@ public class SupervisorRequestResponse {
 
     public SupervisorRequestResponse(Long id,
                                      Long studentId,
+                                     Long reportId,
                                      String supervisorEmail,
                                      SupervisorRequestStatus status,
                                      Boolean verified,
@@ -26,6 +28,7 @@ public class SupervisorRequestResponse {
                                      LocalDateTime verifiedAt) {
         this.id = id;
         this.studentId = studentId;
+        this.reportId = reportId;
         this.supervisorEmail = supervisorEmail;
         this.status = status;
         this.verified = verified;
@@ -45,8 +48,16 @@ public class SupervisorRequestResponse {
         return studentId;
     }
 
+    public Long getReportId() {
+        return reportId;
+    }
+
     public void setStudentId(Long studentId) {
         this.studentId = studentId;
+    }
+
+    public void setReportId(Long reportId) {
+        this.reportId = reportId;
     }
 
     public String getSupervisorEmail() {
