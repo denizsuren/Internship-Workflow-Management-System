@@ -1,25 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../api/apiClient";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import RolePageShell from "../components/RolePageShell";
 
 export default function SupervisorRequestPage() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const studentId = user?.userId || 2;
 
-  const [studentId, setStudentId] = useState(user?.userId || 2);
+  const [companyName, setCompanyName] = useState("");
   const [supervisorEmail, setSupervisorEmail] = useState("");
   const [requests, setRequests] = useState([]);
   const [verifyToken, setVerifyToken] = useState("");
   const [verifyOtp, setVerifyOtp] = useState("");
+  const [debugCredentials, setDebugCredentials] = useState(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [activeCoordinatorTab, setActiveCoordinatorTab] = useState("PENDING");
-
-  useEffect(() => {
-    setStudentId(user?.userId || 2);
-  }, [user]);
 
   const loadRequests = async () => {
     const res = await apiClient.get("/supervisor-requests");
@@ -27,7 +25,20 @@ export default function SupervisorRequestPage() {
   };
 
   useEffect(() => {
-    loadRequests();
+    let cancelled = false;
+
+    const fetchRequests = async () => {
+      const res = await apiClient.get("/supervisor-requests");
+      if (!cancelled) {
+        setRequests(res.data);
+      }
+    };
+
+    fetchRequests();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleSignOut = () => {
@@ -43,10 +54,12 @@ export default function SupervisorRequestPage() {
     try {
       await apiClient.post("/supervisor-requests", {
         studentId,
+        companyName,
         supervisorEmail,
       });
 
       setMessage("Supervisor request created successfully.");
+      setCompanyName("");
       setSupervisorEmail("");
       loadRequests();
     } catch (err) {
@@ -60,9 +73,8 @@ export default function SupervisorRequestPage() {
 
     try {
       const res = await apiClient.post(`/supervisor-requests/${id}/approve`);
-      setMessage(
-        `Request approved. Token: ${res.data.accessToken} | OTP: ${res.data.otpCode}`
-      );
+      setDebugCredentials(res.data);
+      setMessage("Request approved and demo credentials generated.");
       loadRequests();
     } catch (err) {
       setError(err.response?.data?.message || "Approve failed");
@@ -95,21 +107,6 @@ export default function SupervisorRequestPage() {
     }
   };
 
-  const handleResendToken = async (id) => {
-    setMessage("");
-    setError("");
-
-    try {
-      const res = await apiClient.post(`/supervisor-requests/${id}/approve`);
-      setMessage(
-        `Token re-issued. Token: ${res.data.accessToken} | OTP: ${res.data.otpCode}`
-      );
-      loadRequests();
-    } catch (err) {
-      setError(err.response?.data?.message || "Resend token failed");
-    }
-  };
-
   const handleVerify = async (e) => {
     e.preventDefault();
     setMessage("");
@@ -134,9 +131,12 @@ export default function SupervisorRequestPage() {
       case "APPROVED":
         return "badge badge-approved";
       case "REJECTED":
+      case "EXPIRED":
         return "badge badge-rejected";
       case "VERIFIED":
         return "badge badge-verified";
+      case "COMPLETED":
+        return "badge badge-approved";
       case "PENDING":
       default:
         return "badge badge-pending";
@@ -146,10 +146,12 @@ export default function SupervisorRequestPage() {
   const getStatusBannerClass = (status) => {
     switch (status) {
       case "APPROVED":
+      case "COMPLETED":
         return "supervisor-status-banner approved";
       case "VERIFIED":
         return "supervisor-status-banner verified";
       case "REJECTED":
+      case "EXPIRED":
         return "supervisor-status-banner rejected";
       case "PENDING":
       default:
@@ -162,7 +164,11 @@ export default function SupervisorRequestPage() {
       case "APPROVED":
         return "Token sent. The supervisor can now use the issued token and OTP to continue.";
       case "VERIFIED":
-        return "Supervisor verification completed. The related access flow has been finished.";
+        return "Supervisor verification completed. Certification form is now accessible.";
+      case "COMPLETED":
+        return "Supervisor certification was submitted. The internship is now ready for coordinator assessment.";
+      case "EXPIRED":
+        return "The issued token expired before completion. Create a new request for another demo run.";
       case "REJECTED":
         return "This request was rejected or canceled. You can create a new request if needed.";
       case "PENDING":
@@ -172,8 +178,8 @@ export default function SupervisorRequestPage() {
   };
 
   const studentRequests = useMemo(() => {
-    return requests.filter((request) => request.studentId === (user?.userId || 2));
-  }, [requests, user]);
+    return requests.filter((request) => request.studentId === studentId);
+  }, [requests, studentId]);
 
   const filteredCoordinatorRequests = useMemo(() => {
     return requests.filter((request) => request.status === activeCoordinatorTab);
@@ -184,7 +190,9 @@ export default function SupervisorRequestPage() {
       PENDING: requests.filter((r) => r.status === "PENDING").length,
       APPROVED: requests.filter((r) => r.status === "APPROVED").length,
       VERIFIED: requests.filter((r) => r.status === "VERIFIED").length,
+      COMPLETED: requests.filter((r) => r.status === "COMPLETED").length,
       REJECTED: requests.filter((r) => r.status === "REJECTED").length,
+      EXPIRED: requests.filter((r) => r.status === "EXPIRED").length,
     };
   }, [requests]);
 
@@ -193,6 +201,31 @@ export default function SupervisorRequestPage() {
       name: `Student #${request.studentId}`,
       code: `IWMS-${String(request.studentId).padStart(4, "0")}`,
     };
+  };
+
+  const buildDebugCredentials = (request) => {
+    if (!request?.accessToken) return null;
+
+    return {
+      requestId: request.id,
+      studentId: request.studentId,
+      companyName: request.companyName,
+      supervisorEmail: request.supervisorEmail,
+      accessToken: request.accessToken,
+      otpCode: request.otpCode,
+      tokenExpiresAt: request.tokenExpiresAt,
+      status: request.status,
+    };
+  };
+
+  const handleShowCredentials = (request) => {
+    const credentials = buildDebugCredentials(request);
+    setDebugCredentials(credentials);
+
+    if (credentials) {
+      setMessage("Demo credentials loaded for the selected supervisor request.");
+      setError("");
+    }
   };
 
   const formatDate = (value) => {
@@ -220,7 +253,8 @@ export default function SupervisorRequestPage() {
         <div className="report-header">
           <h1>Supervisor Verification Request</h1>
           <p>
-            Enter your company supervisor&apos;s corporate email to create and manage the verification request.
+            Enter your company supervisor&apos;s corporate email to create and manage the
+            verification request.
           </p>
         </div>
 
@@ -234,7 +268,7 @@ export default function SupervisorRequestPage() {
             <ul className="supervisor-guide-list">
               <li className="supervisor-guide-item">
                 <span className="supervisor-guide-step">1</span>
-                <span>Enter the supervisor&apos;s corporate company email and create a request.</span>
+                <span>Register the company and then enter the supervisor&apos;s corporate email.</span>
               </li>
               <li className="supervisor-guide-item">
                 <span className="supervisor-guide-step">2</span>
@@ -246,11 +280,11 @@ export default function SupervisorRequestPage() {
               </li>
               <li className="supervisor-guide-item">
                 <span className="supervisor-guide-step">4</span>
-                <span>The supervisor uses the token and OTP to continue the verification flow.</span>
+                <span>The supervisor verifies access and submits the certification form.</span>
               </li>
               <li className="supervisor-guide-item">
                 <span className="supervisor-guide-step">5</span>
-                <span>You are notified after the verification-related action is completed.</span>
+                <span>The report becomes ready for coordinator assessment.</span>
               </li>
             </ul>
           </div>
@@ -272,6 +306,13 @@ export default function SupervisorRequestPage() {
 
               <div className="supervisor-request-grid">
                 <div className="supervisor-request-meta">
+                  <span className="supervisor-request-meta-label">Company</span>
+                  <span className="supervisor-request-meta-value">
+                    {request.companyName || "-"}
+                  </span>
+                </div>
+
+                <div className="supervisor-request-meta">
                   <span className="supervisor-request-meta-label">Supervisor Email</span>
                   <span className="supervisor-request-meta-value">
                     {request.supervisorEmail}
@@ -291,23 +332,17 @@ export default function SupervisorRequestPage() {
               </div>
 
               <div className="supervisor-request-actions">
-                {request.status === "APPROVED" && (
-                  <button
-                    className="btn btn-secondary"
-                    onClick={() => handleResendToken(request.id)}
-                  >
-                    Resend Token
-                  </button>
-                )}
-
-                {request.status !== "VERIFIED" && request.status !== "REJECTED" && (
-                  <button
-                    className="btn btn-danger"
-                    onClick={() => handleCancelRequest(request.id)}
-                  >
-                    Cancel Request
-                  </button>
-                )}
+                {request.status !== "VERIFIED"
+                  && request.status !== "REJECTED"
+                  && request.status !== "COMPLETED"
+                  && request.status !== "EXPIRED" && (
+                    <button
+                      className="btn btn-danger"
+                      onClick={() => handleCancelRequest(request.id)}
+                    >
+                      Cancel Request
+                    </button>
+                  )}
               </div>
             </div>
           ))}
@@ -323,6 +358,16 @@ export default function SupervisorRequestPage() {
             </div>
 
             <form onSubmit={handleCreateRequest} className="form-grid">
+              <div>
+                <label className="form-label">Company Name *</label>
+                <input
+                  className="form-input"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  placeholder="Your internship company"
+                />
+              </div>
+
               <div>
                 <label className="form-label">Supervisor Corporate Email Address *</label>
                 <input
@@ -369,9 +414,6 @@ export default function SupervisorRequestPage() {
                   onChange={(e) => setVerifyToken(e.target.value)}
                   placeholder="Paste access token"
                 />
-                <div className="supervisor-helper-text">
-                  Use the token issued after coordinator approval.
-                </div>
               </div>
 
               <div>
@@ -382,9 +424,6 @@ export default function SupervisorRequestPage() {
                   onChange={(e) => setVerifyOtp(e.target.value)}
                   placeholder="Enter OTP"
                 />
-                <div className="supervisor-helper-text">
-                  OTP must match the issued 6-digit code.
-                </div>
               </div>
 
               <div>
@@ -393,9 +432,64 @@ export default function SupervisorRequestPage() {
                 </button>
               </div>
             </form>
-
-            {error && <div className="message message-error">{error}</div>}
           </div>
+
+          {debugCredentials && (
+            <div className="supervisor-request-card">
+              <div className="supervisor-request-card-header">
+                <div>
+                  <h2 className="supervisor-request-card-title">Demo Debug Credentials</h2>
+                  <p className="supervisor-request-card-subtitle">
+                    Temporary output for the demo until email delivery is implemented.
+                  </p>
+                </div>
+              </div>
+
+              <div className="report-form-grid">
+                <div>
+                  <label className="report-field-label">Request</label>
+                  <input
+                    className="form-input"
+                    readOnly
+                    value={`#${debugCredentials.requestId || "-"} - Student #${debugCredentials.studentId || "-"}`}
+                  />
+                </div>
+
+                <div>
+                  <label className="report-field-label">Current Status</label>
+                  <input className="form-input" readOnly value={debugCredentials.status || ""} />
+                </div>
+
+                <div>
+                  <label className="report-field-label">Access Token</label>
+                  <input className="form-input" readOnly value={debugCredentials.accessToken || ""} />
+                </div>
+
+                <div>
+                  <label className="report-field-label">OTP Code</label>
+                  <input className="form-input" readOnly value={debugCredentials.otpCode || ""} />
+                </div>
+
+                <div className="report-form-grid-full">
+                  <label className="report-field-label">Supervisor Portal Link</label>
+                  <input
+                    className="form-input"
+                    readOnly
+                    value={`http://localhost:5173/supervisor-access?token=${debugCredentials.accessToken || ""}`}
+                  />
+                </div>
+
+                <div>
+                  <label className="report-field-label">Expires At</label>
+                  <input
+                    className="form-input"
+                    readOnly
+                    value={debugCredentials.tokenExpiresAt || ""}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </RolePageShell>
     );
@@ -424,12 +518,72 @@ export default function SupervisorRequestPage() {
       {message && <div className="message message-success">{message}</div>}
       {error && <div className="message message-error">{error}</div>}
 
+      {debugCredentials && (
+        <div className="report-card">
+          <h2 className="report-card-title">Demo Debug Credentials</h2>
+          <p className="admin-page-subtitle">
+            Use these temporary credentials to complete the supervisor portal flow for the
+            approved request.
+          </p>
+
+          <div className="report-form-grid">
+            <div>
+              <label className="report-field-label">Student</label>
+              <input
+                className="form-input"
+                readOnly
+                value={`Student #${debugCredentials.studentId || "-"}`}
+              />
+            </div>
+
+            <div>
+              <label className="report-field-label">Supervisor Email</label>
+              <input
+                className="form-input"
+                readOnly
+                value={debugCredentials.supervisorEmail || ""}
+              />
+            </div>
+
+            <div>
+              <label className="report-field-label">Access Token</label>
+              <input className="form-input" readOnly value={debugCredentials.accessToken || ""} />
+            </div>
+
+            <div>
+              <label className="report-field-label">OTP Code</label>
+              <input className="form-input" readOnly value={debugCredentials.otpCode || ""} />
+            </div>
+
+            <div className="report-form-grid-full">
+              <label className="report-field-label">Supervisor Portal Link</label>
+              <input
+                className="form-input"
+                readOnly
+                value={`http://localhost:5173/supervisor-access?token=${debugCredentials.accessToken || ""}`}
+              />
+            </div>
+
+            <div>
+              <label className="report-field-label">Expires At</label>
+              <input
+                className="form-input"
+                readOnly
+                value={debugCredentials.tokenExpiresAt || ""}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="request-tabs">
         {[
           { key: "PENDING", label: "Pending" },
           { key: "APPROVED", label: "Token Issued" },
           { key: "VERIFIED", label: "Verified" },
+          { key: "COMPLETED", label: "Completed" },
           { key: "REJECTED", label: "Rejected" },
+          { key: "EXPIRED", label: "Expired" },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -445,7 +599,8 @@ export default function SupervisorRequestPage() {
         <div className="coordinator-request-table-header">
           <h2>Supervisor Requests</h2>
           <p>
-            Review student-initiated requests and decide whether the verification flow should proceed.
+            Review student-initiated requests and decide whether the verification flow should
+            proceed.
           </p>
         </div>
 
@@ -466,6 +621,7 @@ export default function SupervisorRequestPage() {
                 const canApprove = request.status === "PENDING";
                 const canReject =
                   request.status === "PENDING" || request.status === "APPROVED";
+                const canRevealCredentials = Boolean(request.accessToken);
 
                 return (
                   <tr key={request.id}>
@@ -481,7 +637,7 @@ export default function SupervisorRequestPage() {
                     <td>
                       <div className="coordinator-company-box">
                         <span className="coordinator-company-title">
-                          Supervisor Verification Request
+                          {request.companyName || "Supervisor Verification Request"}
                         </span>
                         <span className="coordinator-company-email">
                           {request.supervisorEmail}
@@ -491,7 +647,7 @@ export default function SupervisorRequestPage() {
 
                     <td>
                       <span className={getStatusBadgeClass(request.status)}>
-                        {request.status === "APPROVED" ? "Pending" : request.status}
+                        {request.status === "APPROVED" ? "Token Issued" : request.status}
                       </span>
                       <div className="coordinator-student-sub">
                         {request.status === "APPROVED"
@@ -519,6 +675,14 @@ export default function SupervisorRequestPage() {
                         >
                           Reject
                         </button>
+
+                        <button
+                          className="btn btn-secondary"
+                          disabled={!canRevealCredentials}
+                          onClick={() => handleShowCredentials(request)}
+                        >
+                          Credentials
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -537,4 +701,3 @@ export default function SupervisorRequestPage() {
     </RolePageShell>
   );
 }
-

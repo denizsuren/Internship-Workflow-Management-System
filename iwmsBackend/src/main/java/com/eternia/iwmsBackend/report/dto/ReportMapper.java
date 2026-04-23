@@ -28,8 +28,16 @@ public class ReportMapper {
                 report.getAttendanceRate(),
                 report.getReportFileName(),
                 report.getStatus() != null ? report.getStatus().name() : null,
+                report.getCertificationStatus() != null ? report.getCertificationStatus().name() : null,
+                report.getSupervisorEvaluation(),
+                report.getSupervisorComment(),
+                report.getSupervisorSignature(),
+                report.getCoordinatorFeedback(),
+                report.getStatusHistory(),
                 report.isSubmitted(),
-                report.getCreatedAt()
+                report.getCreatedAt(),
+                report.getCertificationSubmittedAt(),
+                report.getAssessedAt()
         );
     }
 }

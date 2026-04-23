@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../api/apiClient";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import RolePageShell from "../components/RolePageShell";
 import ConfirmDialog from "../components/ConfirmDialog";
 
 export default function InternshipReportPage() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const studentId = user?.userId || 2;
 
   const emptyForm = {
-    studentId: user?.userId || 2,
+    studentId,
     companyName: "",
     startDate: "",
     endDate: "",
@@ -43,14 +44,20 @@ export default function InternshipReportPage() {
   };
 
   useEffect(() => {
-    loadReports();
-  }, []);
+    let cancelled = false;
 
-  useEffect(() => {
-    setForm((prev) => ({
-      ...prev,
-      studentId: user?.userId || 2,
-    }));
+    const fetchReports = async () => {
+      const res = await apiClient.get("/reports");
+      if (!cancelled) {
+        setReports(res.data);
+      }
+    };
+
+    fetchReports();
+
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   const handleChange = (e) => {
@@ -78,17 +85,20 @@ export default function InternshipReportPage() {
 
     try {
       if (editingId) {
-        await apiClient.put(`/reports/${editingId}`, form);
+        await apiClient.put(`/reports/${editingId}`, { ...form, studentId });
         setMessage("Report draft updated successfully.");
+        await loadReports();
+        return editingId;
       } else {
-        const res = await apiClient.post("/reports", form);
+        const res = await apiClient.post("/reports", { ...form, studentId });
         setEditingId(res.data.id);
         setMessage("Report draft saved successfully.");
+        await loadReports();
+        return res.data.id;
       }
-
-      loadReports();
     } catch (err) {
       setError(err.response?.data?.message || "Save failed");
+      return null;
     }
   };
 
@@ -101,6 +111,22 @@ export default function InternshipReportPage() {
       return;
     }
     setConfirmSubmitId(editingId);
+  };
+
+  const handleSaveAndSubmit = async () => {
+    setError("");
+    setMessage("");
+
+    let targetId = editingId;
+
+    if (!targetId) {
+      targetId = await handleSave();
+      if (!targetId) {
+        return;
+      }
+    }
+
+    setConfirmSubmitId(targetId);
   };
 
   const handleEdit = (report) => {
@@ -133,7 +159,7 @@ export default function InternshipReportPage() {
         setEditingId(null);
         setForm({
           ...emptyForm,
-          studentId: user?.userId || 2,
+          studentId,
         });
       }
 
@@ -422,7 +448,7 @@ export default function InternshipReportPage() {
             <button className="btn btn-secondary" onClick={() => setActiveTab(2)}>
               ← Previous
             </button>
-            <button className="btn btn-primary" onClick={handleSubmit}>
+            <button className="btn btn-primary" onClick={handleSaveAndSubmit}>
               Save & Submit
             </button>
           </div>

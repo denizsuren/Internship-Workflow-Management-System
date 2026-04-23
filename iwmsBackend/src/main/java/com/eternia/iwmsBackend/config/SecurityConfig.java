@@ -28,10 +28,13 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers("/api/auth/me").authenticated()
                         .requestMatchers("/api/supervisor-requests/verify").permitAll()
+                        .requestMatchers("/api/supervisor-requests/access/**").permitAll()
 
                         // reports: students can fully manage, coordinators/admins can read for dashboard purposes
                         .requestMatchers(HttpMethod.GET, "/api/reports/**")
                         .hasAnyRole("STUDENT", "COORDINATOR", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/reports/*/assess")
+                        .hasAnyRole("ADMIN", "COORDINATOR")
                         .requestMatchers(HttpMethod.POST, "/api/reports/**").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.PUT, "/api/reports/**").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.DELETE, "/api/reports/**").hasRole("STUDENT")
@@ -42,6 +45,16 @@ public class SecurityConfig {
                         // supervisor requests: student/coordinator/admin
                         .requestMatchers("/api/supervisor-requests/**")
                         .hasAnyRole("STUDENT", "ADMIN", "COORDINATOR")
+
+                        // companies: students register, admin/coordinator manage
+                        .requestMatchers(HttpMethod.GET, "/api/companies/**")
+                        .hasAnyRole("STUDENT", "ADMIN", "COORDINATOR")
+                        .requestMatchers(HttpMethod.POST, "/api/companies")
+                        .hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.POST, "/api/companies/*/approve")
+                        .hasAnyRole("ADMIN", "COORDINATOR")
+                        .requestMatchers(HttpMethod.POST, "/api/companies/*/reject")
+                        .hasAnyRole("ADMIN", "COORDINATOR")
 
                         .anyRequest().authenticated()
                 )

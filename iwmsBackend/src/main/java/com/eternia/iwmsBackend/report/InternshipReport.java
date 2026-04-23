@@ -28,6 +28,27 @@ public class InternshipReport {
     @Enumerated(EnumType.STRING)
     private ReportStatus status;
 
+    @Enumerated(EnumType.STRING)
+    private CertificationStatus certificationStatus;
+
+    @Column(length = 1000)
+    private String supervisorEvaluation;
+
+    @Column(length = 2000)
+    private String supervisorComment;
+
+    private String supervisorSignature;
+
+    private LocalDateTime certificationSubmittedAt;
+
+    @Column(length = 2000)
+    private String coordinatorFeedback;
+
+    @Column(length = 4000)
+    private String statusHistory;
+
+    private LocalDateTime assessedAt;
+
     private Boolean submitted;
     private LocalDateTime createdAt;
 
@@ -59,6 +80,10 @@ public class InternshipReport {
 
         if (this.status == null) {
             this.status = ReportStatus.DRAFT;
+        }
+
+        if (this.certificationStatus == null) {
+            this.certificationStatus = CertificationStatus.NOT_REQUESTED;
         }
     }
 
@@ -92,6 +117,38 @@ public class InternshipReport {
 
     public ReportStatus getStatus() {
         return status;
+    }
+
+    public CertificationStatus getCertificationStatus() {
+        return certificationStatus;
+    }
+
+    public String getSupervisorEvaluation() {
+        return supervisorEvaluation;
+    }
+
+    public String getSupervisorComment() {
+        return supervisorComment;
+    }
+
+    public String getSupervisorSignature() {
+        return supervisorSignature;
+    }
+
+    public LocalDateTime getCertificationSubmittedAt() {
+        return certificationSubmittedAt;
+    }
+
+    public String getCoordinatorFeedback() {
+        return coordinatorFeedback;
+    }
+
+    public String getStatusHistory() {
+        return statusHistory;
+    }
+
+    public LocalDateTime getAssessedAt() {
+        return assessedAt;
     }
 
     public Boolean isSubmitted() {
@@ -132,6 +189,38 @@ public class InternshipReport {
 
     public void setStatus(ReportStatus status) {
         this.status = status;
+    }
+
+    public void setCertificationStatus(CertificationStatus certificationStatus) {
+        this.certificationStatus = certificationStatus;
+    }
+
+    public void setSupervisorEvaluation(String supervisorEvaluation) {
+        this.supervisorEvaluation = supervisorEvaluation;
+    }
+
+    public void setSupervisorComment(String supervisorComment) {
+        this.supervisorComment = supervisorComment;
+    }
+
+    public void setSupervisorSignature(String supervisorSignature) {
+        this.supervisorSignature = supervisorSignature;
+    }
+
+    public void setCertificationSubmittedAt(LocalDateTime certificationSubmittedAt) {
+        this.certificationSubmittedAt = certificationSubmittedAt;
+    }
+
+    public void setCoordinatorFeedback(String coordinatorFeedback) {
+        this.coordinatorFeedback = coordinatorFeedback;
+    }
+
+    public void setStatusHistory(String statusHistory) {
+        this.statusHistory = statusHistory;
+    }
+
+    public void setAssessedAt(LocalDateTime assessedAt) {
+        this.assessedAt = assessedAt;
     }
 
     public void setSubmitted(Boolean submitted) {

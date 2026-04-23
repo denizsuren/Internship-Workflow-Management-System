@@ -1,5 +1,6 @@
 package com.eternia.iwmsBackend.report;
 
+import com.eternia.iwmsBackend.report.dto.AssessmentRequest;
 import com.eternia.iwmsBackend.report.dto.ReportRequest;
 import com.eternia.iwmsBackend.report.dto.ReportResponse;
 import org.springframework.web.bind.annotation.*;
@@ -32,6 +33,11 @@ public class InternshipReportController {
         return reportService.getReportById(id);
     }
 
+    @GetMapping("/pending-assessments")
+    public List<ReportResponse> getPendingAssessments() {
+        return reportService.getPendingAssessments();
+    }
+
     @PutMapping("/{id}")
     public ReportResponse updateDraft(@PathVariable Long id, @RequestBody ReportRequest request) {
         return reportService.updateDraft(id, request);
@@ -45,5 +51,10 @@ public class InternshipReportController {
     @PostMapping("/{id}/submit")
     public ReportResponse submitReport(@PathVariable Long id) {
         return reportService.submitReport(id);
+    }
+
+    @PostMapping("/{id}/assess")
+    public ReportResponse assessReport(@PathVariable Long id, @RequestBody AssessmentRequest request) {
+        return reportService.assessReport(id, request);
     }
 }

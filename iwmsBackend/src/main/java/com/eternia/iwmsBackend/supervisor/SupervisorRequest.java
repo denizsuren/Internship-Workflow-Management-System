@@ -14,6 +14,8 @@ public class SupervisorRequest {
 
     private Long studentId;
 
+    private String companyName;
+
     @Column(nullable = false)
     private String supervisorEmail;
 
@@ -27,9 +29,15 @@ public class SupervisorRequest {
 
     private Boolean verified;
 
+    private Boolean accessUsed;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime verifiedAt;
+
+    private LocalDateTime tokenExpiresAt;
+
+    private LocalDateTime accessUsedAt;
 
     public SupervisorRequest() {
     }
@@ -60,6 +68,10 @@ public class SupervisorRequest {
         if (this.verified == null) {
             this.verified = false;
         }
+
+        if (this.accessUsed == null) {
+            this.accessUsed = false;
+        }
     }
 
     public Long getId() {
@@ -72,6 +84,10 @@ public class SupervisorRequest {
 
     public String getSupervisorEmail() {
         return supervisorEmail;
+    }
+
+    public String getCompanyName() {
+        return companyName;
     }
 
     public SupervisorRequestStatus getStatus() {
@@ -90,6 +106,10 @@ public class SupervisorRequest {
         return verified;
     }
 
+    public Boolean getAccessUsed() {
+        return accessUsed;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -98,12 +118,24 @@ public class SupervisorRequest {
         return verifiedAt;
     }
 
+    public LocalDateTime getTokenExpiresAt() {
+        return tokenExpiresAt;
+    }
+
+    public LocalDateTime getAccessUsedAt() {
+        return accessUsedAt;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
 
     public void setStudentId(Long studentId) {
         this.studentId = studentId;
+    }
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
     }
 
     public void setSupervisorEmail(String supervisorEmail) {
@@ -126,11 +158,23 @@ public class SupervisorRequest {
         this.verified = verified;
     }
 
+    public void setAccessUsed(Boolean accessUsed) {
+        this.accessUsed = accessUsed;
+    }
+
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
     public void setVerifiedAt(LocalDateTime verifiedAt) {
         this.verifiedAt = verifiedAt;
+    }
+
+    public void setTokenExpiresAt(LocalDateTime tokenExpiresAt) {
+        this.tokenExpiresAt = tokenExpiresAt;
+    }
+
+    public void setAccessUsedAt(LocalDateTime accessUsedAt) {
+        this.accessUsedAt = accessUsedAt;
     }
 }
