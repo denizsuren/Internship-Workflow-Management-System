@@ -2188,7 +2188,36 @@
   transition: 0.2s ease;
 }
 
+.external-input-left {
+  text-align: left;
+  letter-spacing: normal;
+}
+
 .external-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.external-textarea,
+.external-select {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 16px;
+  padding: 14px 16px;
+  font: inherit;
+  outline: none;
+  background: #ffffff;
+  transition: 0.2s ease;
+}
+
+.external-textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.external-textarea:focus,
+.external-select:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }

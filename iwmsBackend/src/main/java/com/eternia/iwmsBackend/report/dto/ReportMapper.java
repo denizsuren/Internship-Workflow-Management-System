@@ -27,6 +27,13 @@ public class ReportMapper {
                 report.getEndDate(),
                 report.getAttendanceRate(),
                 report.getReportFileName(),
+                report.getInternshipResultSummary(),
+                report.getReportEvaluationSummary(),
+                report.getSupervisorComments(),
+                report.getCertificationMethod(),
+                report.getSignedDocumentName(),
+                report.getCertifiedByEmail(),
+                report.getCertifiedAt(),
                 report.getStatus() != null ? report.getStatus().name() : null,
                 report.isSubmitted(),
                 report.getCreatedAt()

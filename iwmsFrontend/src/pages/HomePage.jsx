@@ -60,6 +60,8 @@ export default function HomePage() {
     switch (status) {
       case "PENDING":
         return "badge badge-pending";
+      case "CERTIFIED":
+        return "badge badge-verified";
       case "APPROVED":
         return "badge badge-approved";
       case "REJECTED":
@@ -77,7 +79,7 @@ export default function HomePage() {
   }, [semesters]);
 
   const pendingAssessments = useMemo(() => {
-    return reports.filter((report) => report.status === "PENDING").length;
+    return reports.filter((report) => report.status === "CERTIFIED").length;
   }, [reports]);
 
   const pendingSupervisorRequests = useMemo(() => {
@@ -205,8 +207,7 @@ export default function HomePage() {
               </div>
 
               <div className="dashboard-placeholder-note">
-                Assessment-specific detail screen is not implemented yet; this panel currently
-                reads live report data from the backend.
+                Certification-aware status tracking is active. Reports marked as CERTIFIED are ready for the upcoming coordinator assessment flow.
               </div>
             </div>
           </div>
@@ -352,4 +353,3 @@ export default function HomePage() {
     </RolePageShell>
   );
 }
-

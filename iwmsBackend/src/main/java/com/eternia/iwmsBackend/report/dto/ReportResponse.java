@@ -12,6 +12,13 @@ public class ReportResponse {
     private LocalDate endDate;
     private Integer attendanceRate;
     private String reportFileName;
+    private String internshipResultSummary;
+    private String reportEvaluationSummary;
+    private String supervisorComments;
+    private String certificationMethod;
+    private String signedDocumentName;
+    private String certifiedByEmail;
+    private LocalDateTime certifiedAt;
     private String status;
     private Boolean submitted;
     private LocalDateTime createdAt;
@@ -21,7 +28,11 @@ public class ReportResponse {
 
     public ReportResponse(Long id, Long studentId, String companyName, LocalDate startDate,
                           LocalDate endDate, Integer attendanceRate, String reportFileName,
-                          String status, Boolean submitted, LocalDateTime createdAt) {
+                          String internshipResultSummary, String reportEvaluationSummary,
+                          String supervisorComments, String certificationMethod,
+                          String signedDocumentName, String certifiedByEmail,
+                          LocalDateTime certifiedAt, String status, Boolean submitted,
+                          LocalDateTime createdAt) {
         this.id = id;
         this.studentId = studentId;
         this.companyName = companyName;
@@ -29,6 +40,13 @@ public class ReportResponse {
         this.endDate = endDate;
         this.attendanceRate = attendanceRate;
         this.reportFileName = reportFileName;
+        this.internshipResultSummary = internshipResultSummary;
+        this.reportEvaluationSummary = reportEvaluationSummary;
+        this.supervisorComments = supervisorComments;
+        this.certificationMethod = certificationMethod;
+        this.signedDocumentName = signedDocumentName;
+        this.certifiedByEmail = certifiedByEmail;
+        this.certifiedAt = certifiedAt;
         this.status = status;
         this.submitted = submitted;
         this.createdAt = createdAt;
@@ -60,6 +78,34 @@ public class ReportResponse {
 
     public String getReportFileName() {
         return reportFileName;
+    }
+
+    public String getInternshipResultSummary() {
+        return internshipResultSummary;
+    }
+
+    public String getReportEvaluationSummary() {
+        return reportEvaluationSummary;
+    }
+
+    public String getSupervisorComments() {
+        return supervisorComments;
+    }
+
+    public String getCertificationMethod() {
+        return certificationMethod;
+    }
+
+    public String getSignedDocumentName() {
+        return signedDocumentName;
+    }
+
+    public String getCertifiedByEmail() {
+        return certifiedByEmail;
+    }
+
+    public LocalDateTime getCertifiedAt() {
+        return certifiedAt;
     }
 
     public String getStatus() {
@@ -100,6 +146,34 @@ public class ReportResponse {
 
     public void setReportFileName(String reportFileName) {
         this.reportFileName = reportFileName;
+    }
+
+    public void setInternshipResultSummary(String internshipResultSummary) {
+        this.internshipResultSummary = internshipResultSummary;
+    }
+
+    public void setReportEvaluationSummary(String reportEvaluationSummary) {
+        this.reportEvaluationSummary = reportEvaluationSummary;
+    }
+
+    public void setSupervisorComments(String supervisorComments) {
+        this.supervisorComments = supervisorComments;
+    }
+
+    public void setCertificationMethod(String certificationMethod) {
+        this.certificationMethod = certificationMethod;
+    }
+
+    public void setSignedDocumentName(String signedDocumentName) {
+        this.signedDocumentName = signedDocumentName;
+    }
+
+    public void setCertifiedByEmail(String certifiedByEmail) {
+        this.certifiedByEmail = certifiedByEmail;
+    }
+
+    public void setCertifiedAt(LocalDateTime certifiedAt) {
+        this.certifiedAt = certifiedAt;
     }
 
     public void setStatus(String status) {

@@ -12,6 +12,15 @@ export default function SupervisorAccessPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [certificationSubmitted, setCertificationSubmitted] = useState(false);
+  const [certificationContext, setCertificationContext] = useState(null);
+  const [certificationForm, setCertificationForm] = useState({
+    internshipResultSummary: "",
+    reportEvaluationSummary: "",
+    supervisorComments: "",
+    certificationMethod: "E_SIGNATURE",
+    signedDocumentName: "",
+  });
 
   const studentName = searchParams.get("student") || "Verified Student";
   const companyName = searchParams.get("company") || "Approved Company";
@@ -25,6 +34,22 @@ export default function SupervisorAccessPage() {
     }
   }, [searchParams]);
 
+  const loadCertificationContext = async (token) => {
+    const response = await axios.get("http://localhost:8080/api/supervisor-certification/context", {
+      params: { token },
+    });
+
+    setCertificationContext(response.data);
+
+    const isAlreadyCertified =
+      response.data.reportStatus === "CERTIFIED" ||
+      response.data.reportStatus === "APPROVED" ||
+      response.data.reportStatus === "REJECTED";
+
+    setCertificationSubmitted(isAlreadyCertified);
+    return response.data;
+  };
+
   const handleContinue = (e) => {
     e.preventDefault();
     setError("");
@@ -35,8 +60,27 @@ export default function SupervisorAccessPage() {
       return;
     }
 
-    setStep(2);
-    setMessage("Token captured. Please enter the 6-digit verification code.");
+    loadCertificationContext(accessToken.trim())
+      .then((context) => {
+        setStep(3);
+        if (context.reportStatus === "CERTIFIED") {
+          setMessage("Certification was already submitted for this internship report.");
+        } else {
+          setMessage("Token already verified. You can continue with certification.");
+        }
+      })
+      .catch((err) => {
+        const nextMessage =
+          err.response?.data?.message || "Token validation could not be completed.";
+
+        if (nextMessage === "Verify the token and OTP before opening the certification form") {
+          setStep(2);
+          setMessage("Token captured. Please enter the 6-digit verification code.");
+          return;
+        }
+
+        setError(nextMessage);
+      });
   };
 
   const handleVerify = async (e) => {
@@ -57,10 +101,41 @@ export default function SupervisorAccessPage() {
         otpCode,
       });
 
+      await loadCertificationContext(accessToken.trim());
       setStep(3);
-      setMessage("Verification successful. External supervisor access approved.");
+      setMessage("Verification successful. You can now certify the internship documents.");
     } catch (err) {
       setError(err.response?.data?.message || "Verification failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCertificationChange = (e) => {
+    const { name, value } = e.target;
+    setCertificationForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleCertificationSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setMessage("");
+
+    try {
+      setLoading(true);
+      const response = await axios.post("http://localhost:8080/api/supervisor-certification/submit", {
+        accessToken,
+        ...certificationForm,
+      });
+
+      setCertificationContext(response.data);
+      setCertificationSubmitted(true);
+      setMessage("Certification submitted successfully. The coordinator can now review the internship record.");
+    } catch (err) {
+      setError(err.response?.data?.message || "Certification submission failed");
     } finally {
       setLoading(false);
     }
@@ -82,6 +157,12 @@ export default function SupervisorAccessPage() {
     if (step === targetStep) return "external-step active";
     return "external-step";
   };
+
+  const displayStudentName = certificationContext?.studentName || studentName;
+  const displayCompanyName = certificationContext?.companyName || companyName;
+  const displayInternshipPeriod = certificationContext?.startDate && certificationContext?.endDate
+    ? `${certificationContext.startDate} - ${certificationContext.endDate}`
+    : internshipPeriod;
 
   return (
     <div className="external-access-page">
@@ -110,7 +191,7 @@ export default function SupervisorAccessPage() {
 
           <div className={stepClass(3)}>
             <span className="external-step-circle">3</span>
-            <span className="external-step-label">Access</span>
+            <span className="external-step-label">Certification</span>
           </div>
         </div>
 
@@ -191,39 +272,137 @@ export default function SupervisorAccessPage() {
         )}
 
         {step === 3 && (
-          <div className="external-card external-success-card">
-            <div className="external-success-icon">✓</div>
+          <>
+            {!certificationSubmitted && (
+              <div className="external-card">
+                <div className="external-card-header">
+                  <div className="external-card-icon blue">✓</div>
+                  <div>
+                    <h2 className="external-card-title">Certification Form</h2>
+                    <p className="external-card-subtitle">
+                      Complete the internship result and report evaluation documents before final submission.
+                    </p>
+                  </div>
+                </div>
 
-            <h2 className="external-card-title">Access Approved</h2>
-            <p className="external-card-subtitle centered">
-              Identity verified. You may now begin filling out the internship
-              documents.
-            </p>
+                <div className="external-summary-box">
+                  <div className="external-summary-row">
+                    <span>Student</span>
+                    <strong>{displayStudentName}</strong>
+                  </div>
 
-            <div className="external-summary-box">
-              <div className="external-summary-row">
-                <span>Student</span>
-                <strong>{studentName}</strong>
+                  <div className="external-summary-row">
+                    <span>Company</span>
+                    <strong>{displayCompanyName}</strong>
+                  </div>
+
+                  <div className="external-summary-row">
+                    <span>Internship Period</span>
+                    <strong>{displayInternshipPeriod}</strong>
+                  </div>
+                </div>
+
+                <form onSubmit={handleCertificationSubmit} className="external-form">
+                  <textarea
+                    className="external-textarea"
+                    name="internshipResultSummary"
+                    value={certificationForm.internshipResultSummary}
+                    onChange={handleCertificationChange}
+                    placeholder="Summarize the internship result document."
+                  />
+
+                  <textarea
+                    className="external-textarea"
+                    name="reportEvaluationSummary"
+                    value={certificationForm.reportEvaluationSummary}
+                    onChange={handleCertificationChange}
+                    placeholder="Summarize the internship report evaluation document."
+                  />
+
+                  <textarea
+                    className="external-textarea"
+                    name="supervisorComments"
+                    value={certificationForm.supervisorComments}
+                    onChange={handleCertificationChange}
+                    placeholder="Optional supervisor comments."
+                  />
+
+                  <select
+                    className="external-select"
+                    name="certificationMethod"
+                    value={certificationForm.certificationMethod}
+                    onChange={handleCertificationChange}
+                  >
+                    <option value="E_SIGNATURE">Electronic Signature</option>
+                    <option value="SIGNED_UPLOAD">Signed / Stamped Upload</option>
+                  </select>
+
+                  {certificationForm.certificationMethod === "SIGNED_UPLOAD" && (
+                    <input
+                      className="external-input external-input-left"
+                      name="signedDocumentName"
+                      value={certificationForm.signedDocumentName}
+                      onChange={handleCertificationChange}
+                      placeholder="signed-result-and-evaluation.pdf"
+                    />
+                  )}
+
+                  <div className="external-hint">
+                    Both evaluation documents must be completed. If you choose signed upload,
+                    provide the file name of the scanned signed document.
+                  </div>
+
+                  <button
+                    className="btn btn-primary external-btn"
+                    type="submit"
+                    disabled={loading}
+                  >
+                    {loading ? "Submitting..." : "Submit Certification"}
+                  </button>
+                </form>
               </div>
+            )}
 
-              <div className="external-summary-row">
-                <span>Company</span>
-                <strong>{companyName}</strong>
+            {certificationSubmitted && (
+              <div className="external-card external-success-card">
+                <div className="external-success-icon">✓</div>
+
+                <h2 className="external-card-title">Certification Submitted</h2>
+                <p className="external-card-subtitle centered">
+                  The internship certification documents were completed successfully. The coordinator can now continue with final assessment.
+                </p>
+
+                <div className="external-summary-box">
+                  <div className="external-summary-row">
+                    <span>Student</span>
+                    <strong>{displayStudentName}</strong>
+                  </div>
+
+                  <div className="external-summary-row">
+                    <span>Company</span>
+                    <strong>{displayCompanyName}</strong>
+                  </div>
+
+                  <div className="external-summary-row">
+                    <span>Internship Period</span>
+                    <strong>{displayInternshipPeriod}</strong>
+                  </div>
+
+                  <div className="external-summary-row">
+                    <span>Certification Method</span>
+                    <strong>{certificationContext?.certificationMethod || certificationForm.certificationMethod}</strong>
+                  </div>
+                </div>
+
+                <button
+                  className="btn btn-primary external-btn"
+                  onClick={handleBackToLogin}
+                >
+                  Back to Login →
+                </button>
               </div>
-
-              <div className="external-summary-row">
-                <span>Internship Period</span>
-                <strong>{internshipPeriod}</strong>
-              </div>
-            </div>
-
-            <button
-              className="btn btn-primary external-btn"
-              onClick={handleBackToLogin}
-            >
-              Go to Dashboard →
-            </button>
-          </div>
+            )}
+          </>
         )}
 
         {message && <div className="message message-success">{message}</div>}
@@ -237,4 +416,3 @@ export default function SupervisorAccessPage() {
     </div>
   );
 }
-

@@ -161,6 +161,8 @@ export default function InternshipReportPage() {
     switch (status) {
       case "PENDING":
         return "badge badge-pending";
+      case "CERTIFIED":
+        return "badge badge-verified";
       case "APPROVED":
         return "badge badge-approved";
       case "REJECTED":
@@ -194,8 +196,7 @@ export default function InternshipReportPage() {
       <div className="report-header">
         <h1>Internship Report</h1>
         <p>
-          Fill out your report; the current prototype saves your core draft fields. Submitting
-          locks editing and deletion.
+          Fill out your report, submit it for supervisor verification, and track the certification-aware workflow from one place.
         </p>
       </div>
 
@@ -409,9 +410,9 @@ export default function InternshipReportPage() {
 
           <div className="report-info-banner">
             <strong>After submission:</strong> your report status will become{" "}
-            <strong>"PENDING"</strong>. The coordinator will review the submitted
-            internship report according to system rules. Submitted reports can no longer be
-            edited or deleted.
+            <strong>"PENDING"</strong>. After the supervisor completes certification, the
+            status becomes <strong>"CERTIFIED"</strong> and the report becomes ready for
+            coordinator assessment. Submitted reports can no longer be edited or deleted.
           </div>
 
           <div className="report-bottom-actions">
@@ -487,6 +488,21 @@ export default function InternshipReportPage() {
                         {report.status}
                       </span>
                     </div>
+                    {report.certifiedAt && (
+                      <div>
+                        <strong>Certified At:</strong> {new Date(report.certifiedAt).toLocaleString()}
+                      </div>
+                    )}
+                    {report.certificationMethod && (
+                      <div>
+                        <strong>Certification Method:</strong> {report.certificationMethod}
+                      </div>
+                    )}
+                    {report.certifiedByEmail && (
+                      <div>
+                        <strong>Certified By:</strong> {report.certifiedByEmail}
+                      </div>
+                    )}
                   </div>
                 </div>
 
