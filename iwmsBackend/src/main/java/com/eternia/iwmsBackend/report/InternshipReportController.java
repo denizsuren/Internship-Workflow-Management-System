@@ -1,6 +1,5 @@
 package com.eternia.iwmsBackend.report;
 
-import com.eternia.iwmsBackend.report.dto.AssessmentRequest;
 import com.eternia.iwmsBackend.auth.AuthenticatedUserService;
 import com.eternia.iwmsBackend.report.dto.ReportAssessmentRequest;
 import com.eternia.iwmsBackend.report.dto.ReportRequest;
@@ -47,11 +46,11 @@ public class InternshipReportController {
         );
     }
 
-
-
     @GetMapping("/pending-assessments")
-    public List<ReportResponse> getPendingAssessments() {
-        return reportService.getPendingAssessments();
+    public List<ReportResponse> getPendingAssessments(Authentication authentication) {
+        return reportService.getPendingAssessments(
+                authenticatedUserService.getCurrentUser(authentication)
+        );
     }
 
     @PutMapping("/{id}")
@@ -81,7 +80,7 @@ public class InternshipReportController {
         );
     }
 
-    @PostMapping("/{id}/assessment")
+    @PostMapping("/{id}/assess")
     public ReportResponse assessReport(@PathVariable Long id,
                                        @RequestBody ReportAssessmentRequest request,
                                        Authentication authentication) {
@@ -91,9 +90,4 @@ public class InternshipReportController {
                 authenticatedUserService.getCurrentUser(authentication)
         );
     }
-    @PostMapping("/{id}/assess")
-    public ReportResponse assessReport(@PathVariable Long id, @RequestBody AssessmentRequest request) {
-        return reportService.assessReport(id, request);
-    }
 }
-

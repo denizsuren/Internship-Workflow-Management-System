@@ -71,8 +71,6 @@ public class InternshipReport {
     @Column(length = 4000)
     private String statusHistory;
 
-    private LocalDateTime assessedAt;
-
     private Boolean submitted;
     private LocalDateTime createdAt;
 
@@ -185,9 +183,7 @@ public class InternshipReport {
         return assessedByEmail;
     }
 
-    public LocalDateTime getAssessedAt() {
-        return assessedAt;
-    }
+
 
     public ReportStatus getStatus() {
         return status;
@@ -331,10 +327,6 @@ public class InternshipReport {
 
     public void setStatusHistory(String statusHistory) {
         this.statusHistory = statusHistory;
-    }
-
-    public void setAssessedAt(LocalDateTime assessedAt) {
-        this.assessedAt = assessedAt;
     }
 
     public void setSubmitted(Boolean submitted) {

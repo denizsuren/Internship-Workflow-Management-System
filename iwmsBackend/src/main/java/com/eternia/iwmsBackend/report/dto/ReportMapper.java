@@ -9,7 +9,6 @@ public class ReportMapper {
 
     public static InternshipReport toEntity(ReportRequest request) {
         InternshipReport report = new InternshipReport();
-        report.setStudentId(request.getStudentId());
         report.setCompanyName(request.getCompanyName());
         report.setStartDate(request.getStartDate());
         report.setEndDate(request.getEndDate());
@@ -27,6 +26,7 @@ public class ReportMapper {
                 report.getEndDate(),
                 report.getAttendanceRate(),
                 report.getReportFileName(),
+
                 report.getInternshipResultSummary(),
                 report.getReportEvaluationSummary(),
                 report.getSupervisorComments(),
@@ -36,7 +36,7 @@ public class ReportMapper {
                 report.getCertifiedAt(),
                 report.getAssessmentFeedback(),
                 report.getAssessedByEmail(),
-                report.getAssessedAt(),
+
                 report.getStatus() != null ? report.getStatus().name() : null,
                 report.getCertificationStatus() != null ? report.getCertificationStatus().name() : null,
                 report.getSupervisorEvaluation(),
