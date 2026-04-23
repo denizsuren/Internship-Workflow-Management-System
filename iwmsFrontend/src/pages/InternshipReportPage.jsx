@@ -133,7 +133,6 @@ export default function InternshipReportPage() {
     if (report.submitted || report.status === "PENDING") return;
 
     setForm({
-      studentId: report.studentId,
       companyName: report.companyName || "",
       startDate: report.startDate || "",
       endDate: report.endDate || "",
@@ -553,4 +552,3 @@ export default function InternshipReportPage() {
     </RolePageShell>
   );
 }
-

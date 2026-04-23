@@ -6,6 +6,8 @@ import com.eternia.iwmsBackend.report.dto.AssessmentRequest;
 import com.eternia.iwmsBackend.report.dto.ReportMapper;
 import com.eternia.iwmsBackend.report.dto.ReportRequest;
 import com.eternia.iwmsBackend.report.dto.ReportResponse;
+import com.eternia.iwmsBackend.user.Role;
+import com.eternia.iwmsBackend.user.User;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -21,9 +23,10 @@ public class InternshipReportService {
         this.reportRepository = reportRepository;
     }
 
-    public ReportResponse createDraft(ReportRequest request) {
+    public ReportResponse createDraft(ReportRequest request, User currentUser) {
         InternshipReport report = ReportMapper.toEntity(request);
         report.setId(null);
+        report.setStudentId(currentUser.getId());
         report.setSubmitted(false);
         report.setStatus(ReportStatus.DRAFT);
         report.setCertificationStatus(CertificationStatus.NOT_REQUESTED);
@@ -33,26 +36,29 @@ public class InternshipReportService {
         return ReportMapper.toResponse(saved);
     }
 
-    public List<ReportResponse> getAllReports() {
-        return reportRepository.findAll()
+    public List<ReportResponse> getAllReports(User currentUser) {
+        List<InternshipReport> reports = canViewAllReports(currentUser)
+                ? reportRepository.findAll()
+                : reportRepository.findAllByStudentId(currentUser.getId());
+
+        return reports
                 .stream()
                 .map(ReportMapper::toResponse)
                 .toList();
     }
 
-    public ReportResponse getReportById(Long id) {
-        InternshipReport report = findReportEntity(id);
+    public ReportResponse getReportById(Long id, User currentUser) {
+        InternshipReport report = findReportEntity(id, currentUser);
         return ReportMapper.toResponse(report);
     }
 
-    public ReportResponse updateDraft(Long id, ReportRequest request) {
-        InternshipReport existing = findReportEntity(id);
+    public ReportResponse updateDraft(Long id, ReportRequest request, User currentUser) {
+        InternshipReport existing = findReportEntity(id, currentUser);
 
         if (Boolean.TRUE.equals(existing.isSubmitted())) {
             throw new BadRequestException("Submitted reports cannot be edited");
         }
 
-        existing.setStudentId(request.getStudentId());
         existing.setCompanyName(request.getCompanyName());
         existing.setStartDate(request.getStartDate());
         existing.setEndDate(request.getEndDate());
@@ -63,8 +69,8 @@ public class InternshipReportService {
         return ReportMapper.toResponse(saved);
     }
 
-    public void deleteReport(Long id) {
-        InternshipReport existing = findReportEntity(id);
+    public void deleteReport(Long id, User currentUser) {
+        InternshipReport existing = findReportEntity(id, currentUser);
 
         if (Boolean.TRUE.equals(existing.isSubmitted())) {
             throw new BadRequestException("Submitted reports cannot be deleted");
@@ -73,8 +79,8 @@ public class InternshipReportService {
         reportRepository.delete(existing);
     }
 
-    public ReportResponse submitReport(Long id) {
-        InternshipReport report = findReportEntity(id);
+    public ReportResponse submitReport(Long id, User currentUser) {
+        InternshipReport report = findReportEntity(id, currentUser);
 
         if (report.getCompanyName() == null || report.getCompanyName().isBlank()) {
             throw new BadRequestException("Company name is required");
@@ -154,9 +160,18 @@ public class InternshipReportService {
         return ReportMapper.toResponse(saved);
     }
 
-    private InternshipReport findReportEntity(Long id) {
-        return reportRepository.findById(id)
+    private InternshipReport findReportEntity(Long id, User currentUser) {
+        if (canViewAllReports(currentUser)) {
+            return reportRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Report not found"));
+        }
+
+        return reportRepository.findByIdAndStudentId(id, currentUser.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Report not found"));
+    }
+
+    private boolean canViewAllReports(User currentUser) {
+        return currentUser.getRole() == Role.ADMIN || currentUser.getRole() == Role.COORDINATOR;
     }
 
     private String appendHistory(String existing, String entry) {
@@ -167,3 +182,4 @@ public class InternshipReportService {
         return existing + "\n" + timestampedEntry;
     }
 }
+

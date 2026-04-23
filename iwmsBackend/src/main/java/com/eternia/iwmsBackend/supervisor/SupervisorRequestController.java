@@ -1,5 +1,9 @@
 package com.eternia.iwmsBackend.supervisor;
 
+import com.eternia.iwmsBackend.auth.AuthenticatedUserService;
+import com.eternia.iwmsBackend.supervisor.dto.SupervisorApprovalResponse;
+import com.eternia.iwmsBackend.supervisor.dto.SupervisorRequestResponse;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -9,44 +13,60 @@ import java.util.List;
 @CrossOrigin(origins = "http://localhost:5173")
 public class SupervisorRequestController {
 
+    private final AuthenticatedUserService authenticatedUserService;
     private final SupervisorRequestService requestService;
 
-    public SupervisorRequestController(SupervisorRequestService requestService) {
+    public SupervisorRequestController(AuthenticatedUserService authenticatedUserService,
+                                       SupervisorRequestService requestService) {
+        this.authenticatedUserService = authenticatedUserService;
         this.requestService = requestService;
     }
 
     @PostMapping
-    public SupervisorRequest createRequest(@RequestBody SupervisorRequest request) {
-        return requestService.createRequest(request);
+    public SupervisorRequestResponse createRequest(@RequestBody SupervisorRequest request,
+                                                   Authentication authentication) {
+        return requestService.createRequest(
+                request,
+                authenticatedUserService.getCurrentUser(authentication)
+        );
     }
 
     @GetMapping
-    public List<SupervisorRequest> getAllRequests() {
-        return requestService.getAllRequests();
+    public List<SupervisorRequestResponse> getAllRequests(Authentication authentication) {
+        return requestService.getAllRequests(
+                authenticatedUserService.getCurrentUser(authentication)
+        );
     }
 
     @GetMapping("/{id}")
-    public SupervisorRequest getRequestById(@PathVariable Long id) {
-        return requestService.getRequestById(id);
+    public SupervisorRequestResponse getRequestById(@PathVariable Long id,
+                                                    Authentication authentication) {
+        return requestService.getRequestById(
+                id,
+                authenticatedUserService.getCurrentUser(authentication)
+        );
     }
 
     @PostMapping("/{id}/approve")
-    public SupervisorRequest approveRequest(@PathVariable Long id) {
+    public SupervisorApprovalResponse approveRequest(@PathVariable Long id) {
         return requestService.approveRequest(id);
     }
 
     @PostMapping("/{id}/reject")
-    public SupervisorRequest rejectRequest(@PathVariable Long id) {
+    public SupervisorRequestResponse rejectRequest(@PathVariable Long id) {
         return requestService.rejectRequest(id);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteRequest(@PathVariable Long id) {
-        requestService.deleteRequest(id);
+    public void deleteRequest(@PathVariable Long id, Authentication authentication) {
+        requestService.deleteRequest(
+                id,
+                authenticatedUserService.getCurrentUser(authentication)
+        );
     }
 
     @PostMapping("/verify")
-    public SupervisorRequest verifyAccess(@RequestBody VerifyAccessRequest verifyRequest) {
+    public SupervisorRequestResponse verifyAccess(@RequestBody VerifyAccessRequest verifyRequest) {
         return requestService.verifyAccess(verifyRequest);
     }
 
@@ -61,3 +81,4 @@ public class SupervisorRequestController {
         return requestService.submitCertification(token, request);
     }
 }
+

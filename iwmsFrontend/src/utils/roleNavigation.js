@@ -44,6 +44,7 @@ export function getRoleNavigation(role) {
         { label: "Company Review", path: "/companies" },
         { label: "Semester Management", path: "/semesters" },
         { label: "Supervisor Requests", path: "/supervisor-requests" },
+        { label: "Company Registrations", path: "/companies" },
         { label: "Assess Internships", path: "/assessments" },
       ];
 
@@ -57,4 +58,3 @@ export function getRoleNavigation(role) {
       return [{ label: "Dashboard", path: "/" }];
   }
 }
-

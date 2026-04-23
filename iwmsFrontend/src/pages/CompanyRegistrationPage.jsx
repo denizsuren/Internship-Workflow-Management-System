@@ -1,261 +1,244 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../api/apiClient";
-import { useAuth } from "../context/useAuth";
-import RolePageShell from "../components/RolePageShell";
+
+const emptyForm = {
+  companyName: "",
+  companyDomain: "",
+  companyAddress: "",
+  city: "",
+  website: "",
+  supervisorName: "",
+  supervisorEmail: "",
+  phoneNumber: "",
+  qualifiedEngineerDeclared: false,
+};
 
 export default function CompanyRegistrationPage() {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
-
-  const [companies, setCompanies] = useState([]);
+  const [form, setForm] = useState(emptyForm);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const studentId = user?.userId || 2;
-  const [form, setForm] = useState({
-    registeredByStudentId: studentId,
-    companyName: "",
-    companyEmail: "",
-    phoneNumber: "",
-    address: "",
-  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const isStudent = user?.role === "STUDENT";
-
-  const loadCompanies = async () => {
-    const res = await apiClient.get("/companies");
-    setCompanies(res.data);
-  };
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const fetchCompanies = async () => {
-      const res = await apiClient.get("/companies");
-      if (!cancelled) {
-        setCompanies(res.data);
-      }
-    };
-
-    fetchCompanies();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const handleSignOut = () => {
-    logout();
-    navigate("/login");
-  };
-
-  const handleChange = (e) => {
+  const handleChange = (event) => {
+    const { name, value, type, checked } = event.target;
     setForm((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value,
+      [name]: type === "checkbox" ? checked : value,
     }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setMessage("");
     setError("");
+    setIsSubmitting(true);
 
     try {
-      await apiClient.post("/companies", {
-        ...form,
-        registeredByStudentId: studentId,
-      });
-      setMessage("Company registration submitted successfully.");
-      setForm((prev) => ({
-        ...prev,
-        companyName: "",
-        companyEmail: "",
-        phoneNumber: "",
-        address: "",
-      }));
-      loadCompanies();
+      const response = await apiClient.post("/company-registrations/public", form);
+      setMessage(
+        `Registration submitted successfully. ${response.data.companyName} is now pending administrator review.`,
+      );
+      setForm(emptyForm);
     } catch (err) {
-      setError(err.response?.data?.message || "Company registration failed");
-    }
-  };
-
-  const handleReview = async (id, action) => {
-    setMessage("");
-    setError("");
-
-    try {
-      await apiClient.post(`/companies/${id}/${action}`);
-      setMessage(`Company ${action === "approve" ? "approved" : "rejected"} successfully.`);
-      loadCompanies();
-    } catch (err) {
-      setError(err.response?.data?.message || "Review action failed");
-    }
-  };
-
-  const myCompanies = useMemo(() => {
-    return companies.filter((company) => company.registeredByStudentId === studentId);
-  }, [companies, studentId]);
-
-  const pendingCompanies = useMemo(() => {
-    return companies.filter((company) => company.status === "PENDING");
-  }, [companies]);
-
-  const getStatusBadgeClass = (status) => {
-    switch (status) {
-      case "APPROVED":
-        return "badge badge-approved";
-      case "REJECTED":
-        return "badge badge-rejected";
-      case "PENDING":
-      default:
-        return "badge badge-pending";
+      setError(
+        err.response?.data?.message || "Company registration could not be submitted.",
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <RolePageShell>
-      <div className={isStudent ? "student-topbar" : "admin-topbar"}>
-        <div>
-          <div className="student-breadcrumb">
-            IWMS &nbsp;&gt;&nbsp; <strong>Companies</strong>
+    <div className="login-page company-public-page">
+      <div className="login-left">
+        <div className="login-brand">
+          <div className="login-brand-icon">I</div>
+          <div className="login-brand-text">
+            <p className="login-brand-title">IWMS</p>
+            <p className="login-brand-subtitle">Company Registration Portal</p>
           </div>
-          <h1 className="admin-page-title">
-            {isStudent ? "Company Registration" : "Company Approval"}
+        </div>
+
+        <div className="login-hero">
+          <h1 className="login-hero-title">
+            Register Your Company for Internship Workflows
           </h1>
-          <p className="admin-page-subtitle">
-            {isStudent
-              ? "Register your internship company for admin approval."
-              : "Review pending company registrations for the demo flow."}
+          <p className="login-hero-text">
+            Company supervisors can submit their organization details for administrator
+            review. Once approved, the company domain becomes usable in supervisor
+            verification flows.
           </p>
+
+          <div className="company-public-highlights">
+            <div className="login-stat-card">
+              <p className="login-stat-value">Step 1</p>
+              <p className="login-stat-label">Provide company and supervisor details</p>
+            </div>
+
+            <div className="login-stat-card">
+              <p className="login-stat-value">Step 2</p>
+              <p className="login-stat-label">Wait for administrator approval</p>
+            </div>
+
+            <div className="login-stat-card">
+              <p className="login-stat-value">Step 3</p>
+              <p className="login-stat-label">
+                Use approved domain in supervisor verification
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div className="student-topbar-actions">
-          <button className="btn btn-secondary" onClick={handleSignOut}>
-            Sign Out
-          </button>
+        <div className="login-footer-note">
+          Only official company domains are accepted. Public email providers are rejected.
         </div>
       </div>
 
-      {message && <div className="message message-success">{message}</div>}
-      {error && <div className="message message-error">{error}</div>}
+      <div className="login-right">
+        <div className="login-panel company-public-panel">
+          <h1 className="login-panel-title">Company Registration</h1>
+          <p className="login-panel-subtitle">
+            Submit the official company details that will be reviewed by the IWMS
+            administrator.
+          </p>
 
-      {isStudent && (
-        <div className="report-card">
-          <h2 className="report-card-title">Register New Company</h2>
+          <form onSubmit={handleSubmit} className="company-public-form">
+            <div className="company-public-grid">
+              <div className="login-form-row">
+                <label className="login-form-label">Company Name</label>
+                <input
+                  className="form-input"
+                  name="companyName"
+                  value={form.companyName}
+                  onChange={handleChange}
+                  placeholder="Example Technology Inc."
+                />
+              </div>
 
-          <form onSubmit={handleSubmit} className="report-form-grid">
-            <div>
-              <label className="report-field-label">Company Name *</label>
+              <div className="login-form-row">
+                <label className="login-form-label">Official Domain</label>
+                <input
+                  className="form-input"
+                  name="companyDomain"
+                  value={form.companyDomain}
+                  onChange={handleChange}
+                  placeholder="example.com"
+                />
+              </div>
+
+              <div className="login-form-row company-public-full">
+                <label className="login-form-label">Company Address</label>
+                <input
+                  className="form-input"
+                  name="companyAddress"
+                  value={form.companyAddress}
+                  onChange={handleChange}
+                  placeholder="Full company address"
+                />
+              </div>
+
+              <div className="login-form-row">
+                <label className="login-form-label">City</label>
+                <input
+                  className="form-input"
+                  name="city"
+                  value={form.city}
+                  onChange={handleChange}
+                  placeholder="Ankara"
+                />
+              </div>
+
+              <div className="login-form-row">
+                <label className="login-form-label">Website</label>
+                <input
+                  className="form-input"
+                  name="website"
+                  value={form.website}
+                  onChange={handleChange}
+                  placeholder="https://example.com"
+                />
+              </div>
+
+              <div className="login-form-row">
+                <label className="login-form-label">Supervisor Name</label>
+                <input
+                  className="form-input"
+                  name="supervisorName"
+                  value={form.supervisorName}
+                  onChange={handleChange}
+                  placeholder="Jane Doe"
+                />
+              </div>
+
+              <div className="login-form-row">
+                <label className="login-form-label">Supervisor Email</label>
+                <input
+                  className="form-input"
+                  name="supervisorEmail"
+                  type="email"
+                  value={form.supervisorEmail}
+                  onChange={handleChange}
+                  placeholder="jane.doe@example.com"
+                />
+              </div>
+
+              <div className="login-form-row company-public-full">
+                <label className="login-form-label">Phone Number</label>
+                <input
+                  className="form-input"
+                  name="phoneNumber"
+                  value={form.phoneNumber}
+                  onChange={handleChange}
+                  placeholder="+90 312 000 00 00"
+                />
+              </div>
+            </div>
+
+            <label className="company-public-checkbox">
               <input
-                className="form-input"
-                name="companyName"
-                value={form.companyName}
+                type="checkbox"
+                name="qualifiedEngineerDeclared"
+                checked={form.qualifiedEngineerDeclared}
                 onChange={handleChange}
-                placeholder="Company name"
               />
-            </div>
+              <span>
+                We declare that a qualified engineer is present in the company for
+                internship supervision.
+              </span>
+            </label>
 
-            <div>
-              <label className="report-field-label">Company Email *</label>
-              <input
-                className="form-input"
-                name="companyEmail"
-                type="email"
-                value={form.companyEmail}
-                onChange={handleChange}
-                placeholder="contact@company.com"
-              />
-            </div>
-
-            <div>
-              <label className="report-field-label">Phone Number</label>
-              <input
-                className="form-input"
-                name="phoneNumber"
-                value={form.phoneNumber}
-                onChange={handleChange}
-                placeholder="+90 ..."
-              />
-            </div>
-
-            <div>
-              <label className="report-field-label">Address</label>
-              <input
-                className="form-input"
-                name="address"
-                value={form.address}
-                onChange={handleChange}
-                placeholder="Ankara"
-              />
-            </div>
-
-            <div>
-              <button className="btn btn-primary" type="submit">
-                Submit Registration
-              </button>
-            </div>
+            <button
+              className="btn btn-primary login-primary-btn"
+              type="submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Submitting..." : "Submit Registration"}
+            </button>
           </form>
-        </div>
-      )}
 
-      <div className="report-card">
-        <h2 className="report-card-title">
-          {isStudent ? "My Company Registrations" : "Pending Company Registrations"}
-        </h2>
+          {message && <div className="message message-success">{message}</div>}
+          {error && <div className="message message-error">{error}</div>}
 
-        <div className="data-table-wrapper">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Company</th>
-                <th>Email</th>
-                <th>Status</th>
-                <th>Student</th>
-                {!isStudent && <th>Actions</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {(isStudent ? myCompanies : pendingCompanies).map((company) => (
-                <tr key={company.id}>
-                  <td>{company.companyName}</td>
-                  <td>{company.companyEmail}</td>
-                  <td>
-                    <span className={getStatusBadgeClass(company.status)}>
-                      {company.status}
-                    </span>
-                  </td>
-                  <td>Student #{company.registeredByStudentId}</td>
-                  {!isStudent && (
-                    <td>
-                      <div className="actions">
-                        <button
-                          className="btn btn-success"
-                          onClick={() => handleReview(company.id, "approve")}
-                        >
-                          Approve
-                        </button>
-                        <button
-                          className="btn btn-danger"
-                          onClick={() => handleReview(company.id, "reject")}
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    </td>
-                  )}
-                </tr>
-              ))}
-
-              {(isStudent ? myCompanies : pendingCompanies).length === 0 && (
-                <tr>
-                  <td colSpan={isStudent ? 4 : 5}>No companies found.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          <div className="company-public-actions">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => navigate("/supervisor-access")}
+            >
+              Go to Supervisor Access
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => navigate("/login")}
+            >
+              Back to Login
+            </button>
+          </div>
         </div>
       </div>
-    </RolePageShell>
+    </div>
   );
 }

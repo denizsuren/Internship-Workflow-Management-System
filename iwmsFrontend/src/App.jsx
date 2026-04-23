@@ -7,6 +7,7 @@ import SemesterManagementPage from "./pages/SemesterManagementPage";
 import SupervisorRequestPage from "./pages/SupervisorRequestPage";
 import SupervisorAccessPage from "./pages/SupervisorAccessPage";
 import CompanyRegistrationPage from "./pages/CompanyRegistrationPage";
+import CompanyManagementPage from "./pages/CompanyManagementPage";
 import InternshipAssessmentPage from "./pages/InternshipAssessmentPage";
 
 function App() {
@@ -16,6 +17,7 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
 
         <Route path="/supervisor-access" element={<SupervisorAccessPage />} />
+        <Route path="/company-registration" element={<CompanyRegistrationPage />} />
         
         <Route
           path="/"
@@ -56,11 +58,12 @@ function App() {
         <Route
           path="/companies"
           element={
-            <ProtectedRoute allowedRoles={["STUDENT", "ADMIN", "COORDINATOR"]}>
-              <CompanyRegistrationPage />
+            <ProtectedRoute allowedRoles={["ADMIN"]}>
+              <CompanyManagementPage />
             </ProtectedRoute>
           }
         />
+
 
         <Route
           path="/assessments"

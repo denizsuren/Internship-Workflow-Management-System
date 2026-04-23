@@ -1,5 +1,6 @@
 package com.eternia.iwmsBackend.supervisor;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -23,8 +24,10 @@ public class SupervisorRequest {
     private SupervisorRequestStatus status;
 
     @Column(unique = true)
+    @JsonIgnore
     private String accessToken;
 
+    @JsonIgnore
     private String otpCode;
 
     private Boolean verified;
@@ -178,3 +181,4 @@ public class SupervisorRequest {
         this.accessUsedAt = accessUsedAt;
     }
 }
+
