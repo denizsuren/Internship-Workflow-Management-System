@@ -4,5 +4,7 @@ public enum SupervisorRequestStatus {
     PENDING,
     APPROVED,
     REJECTED,
-    VERIFIED
+    VERIFIED,
+    COMPLETED,
+    EXPIRED
 }

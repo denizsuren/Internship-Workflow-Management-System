@@ -69,4 +69,16 @@ public class SupervisorRequestController {
     public SupervisorRequestResponse verifyAccess(@RequestBody VerifyAccessRequest verifyRequest) {
         return requestService.verifyAccess(verifyRequest);
     }
+
+    @GetMapping("/access/{token}")
+    public SupervisorAccessContextResponse getAccessContext(@PathVariable String token) {
+        return requestService.getAccessContext(token);
+    }
+
+    @PostMapping("/access/{token}/certify")
+    public SupervisorAccessContextResponse submitCertification(@PathVariable String token,
+                                                              @RequestBody CertificationSubmissionRequest request) {
+        return requestService.submitCertification(token, request);
+    }
 }
+

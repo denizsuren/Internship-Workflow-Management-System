@@ -29,10 +29,13 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/me").authenticated()
                         .requestMatchers("/api/supervisor-requests/verify").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/company-registrations/public").permitAll()
+                        .requestMatchers("/api/supervisor-requests/access/**").permitAll()
 
                         // reports: students can fully manage, coordinators/admins can read for dashboard purposes
                         .requestMatchers(HttpMethod.GET, "/api/reports/**")
                         .hasAnyRole("STUDENT", "COORDINATOR", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/reports/*/assess")
+                        .hasAnyRole("ADMIN", "COORDINATOR")
                         .requestMatchers(HttpMethod.POST, "/api/reports/**").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.PUT, "/api/reports/**").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.DELETE, "/api/reports/**").hasRole("STUDENT")
@@ -50,9 +53,6 @@ public class SecurityConfig {
                         .hasAnyRole("ADMIN", "COORDINATOR")
                         .requestMatchers(HttpMethod.DELETE, "/api/supervisor-requests/**")
                         .hasAnyRole("STUDENT", "ADMIN", "COORDINATOR")
-
-                        // company registrations: public submit, admin review
-                        .requestMatchers("/api/company-registrations/**").hasRole("ADMIN")
 
                         .anyRequest().authenticated()
                 )

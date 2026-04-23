@@ -2,6 +2,7 @@ package com.eternia.iwmsBackend.report;
 
 import com.eternia.iwmsBackend.common.exception.BadRequestException;
 import com.eternia.iwmsBackend.common.exception.ResourceNotFoundException;
+import com.eternia.iwmsBackend.report.dto.AssessmentRequest;
 import com.eternia.iwmsBackend.report.dto.ReportMapper;
 import com.eternia.iwmsBackend.report.dto.ReportRequest;
 import com.eternia.iwmsBackend.report.dto.ReportResponse;
@@ -9,6 +10,7 @@ import com.eternia.iwmsBackend.user.Role;
 import com.eternia.iwmsBackend.user.User;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
@@ -27,6 +29,8 @@ public class InternshipReportService {
         report.setStudentId(currentUser.getId());
         report.setSubmitted(false);
         report.setStatus(ReportStatus.DRAFT);
+        report.setCertificationStatus(CertificationStatus.NOT_REQUESTED);
+        report.setStatusHistory("Draft created at " + LocalDateTime.now());
 
         InternshipReport saved = reportRepository.save(report);
         return ReportMapper.toResponse(saved);
@@ -105,6 +109,52 @@ public class InternshipReportService {
 
         report.setSubmitted(true);
         report.setStatus(ReportStatus.PENDING);
+        report.setCertificationStatus(CertificationStatus.PENDING);
+        report.setStatusHistory(appendHistory(report.getStatusHistory(), "Report submitted and waiting for supervisor certification"));
+
+        InternshipReport saved = reportRepository.save(report);
+        return ReportMapper.toResponse(saved);
+    }
+
+    public List<ReportResponse> getPendingAssessments() {
+        return reportRepository.findByStatus(ReportStatus.PENDING)
+                .stream()
+                .filter(report -> report.getCertificationStatus() == CertificationStatus.CERTIFIED)
+                .map(ReportMapper::toResponse)
+                .toList();
+    }
+
+    public ReportResponse assessReport(Long id, AssessmentRequest request) {
+        InternshipReport report = findReportEntity(id);
+
+        if (report.getStatus() != ReportStatus.PENDING) {
+            throw new BadRequestException("Only pending reports can be assessed");
+        }
+
+        if (report.getCertificationStatus() != CertificationStatus.CERTIFIED) {
+            throw new BadRequestException("Supervisor certification is required before assessment");
+        }
+
+        if (request.getDecision() == null || request.getDecision().isBlank()) {
+            throw new BadRequestException("Assessment decision is required");
+        }
+
+        String decision = request.getDecision().trim().toUpperCase();
+        if (!decision.equals(ReportStatus.APPROVED.name()) && !decision.equals(ReportStatus.REJECTED.name())) {
+            throw new BadRequestException("Decision must be APPROVED or REJECTED");
+        }
+
+        if (request.getFeedback() == null || request.getFeedback().isBlank()) {
+            throw new BadRequestException("Assessment feedback is required");
+        }
+
+        report.setStatus(ReportStatus.valueOf(decision));
+        report.setCoordinatorFeedback(request.getFeedback().trim());
+        report.setAssessedAt(LocalDateTime.now());
+        report.setStatusHistory(appendHistory(
+                report.getStatusHistory(),
+                "Coordinator assessment completed with decision " + decision
+        ));
 
         InternshipReport saved = reportRepository.save(report);
         return ReportMapper.toResponse(saved);
@@ -123,4 +173,13 @@ public class InternshipReportService {
     private boolean canViewAllReports(User currentUser) {
         return currentUser.getRole() == Role.ADMIN || currentUser.getRole() == Role.COORDINATOR;
     }
+
+    private String appendHistory(String existing, String entry) {
+        String timestampedEntry = LocalDateTime.now() + " - " + entry;
+        if (existing == null || existing.isBlank()) {
+            return timestampedEntry;
+        }
+        return existing + "\n" + timestampedEntry;
+    }
 }
+

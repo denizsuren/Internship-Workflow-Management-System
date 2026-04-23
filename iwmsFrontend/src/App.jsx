@@ -8,6 +8,7 @@ import SupervisorRequestPage from "./pages/SupervisorRequestPage";
 import SupervisorAccessPage from "./pages/SupervisorAccessPage";
 import CompanyRegistrationPage from "./pages/CompanyRegistrationPage";
 import CompanyManagementPage from "./pages/CompanyManagementPage";
+import InternshipAssessmentPage from "./pages/InternshipAssessmentPage";
 
 function App() {
   return (
@@ -59,6 +60,16 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["ADMIN"]}>
               <CompanyManagementPage />
+            </ProtectedRoute>
+          }
+        />
+
+
+        <Route
+          path="/assessments"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN", "COORDINATOR"]}>
+              <InternshipAssessmentPage />
             </ProtectedRoute>
           }
         />
