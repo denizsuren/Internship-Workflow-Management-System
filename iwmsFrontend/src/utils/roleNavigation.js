@@ -33,7 +33,7 @@ export function getRoleNavigation(role) {
         { label: "Dashboard", path: "/" },
         { label: "Semester Management", path: "/semesters" },
         { label: "Supervisor Requests", path: "/supervisor-requests" },
-        { label: "Assess Internships", path: "/assessments" },
+        { label: "Assessments", path: "/assessments" },
       ];
 
     case "ADMIN":
@@ -41,6 +41,7 @@ export function getRoleNavigation(role) {
         { label: "Dashboard", path: "/" },
         { label: "Semester Management", path: "/semesters" },
         { label: "Supervisor Requests", path: "/supervisor-requests" },
+        { label: "Assessments", path: "/assessments" },
         { label: "Company Registrations", path: "/companies" },
         { label: "Assess Internships", path: "/assessments" },
       ];

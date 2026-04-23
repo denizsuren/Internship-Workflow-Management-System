@@ -2188,7 +2188,36 @@
   transition: 0.2s ease;
 }
 
+.external-input-left {
+  text-align: left;
+  letter-spacing: normal;
+}
+
 .external-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.external-textarea,
+.external-select {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 16px;
+  padding: 14px 16px;
+  font: inherit;
+  outline: none;
+  background: #ffffff;
+  transition: 0.2s ease;
+}
+
+.external-textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.external-textarea:focus,
+.external-select:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }
@@ -2428,6 +2457,11 @@
   color: #047857;
 }
 
+.company-admin-status.status-certified {
+  background: #ecfeff;
+  color: #0f766e;
+}
+
 .company-admin-status.status-rejected {
   background: #fef2f2;
   color: #b91c1c;
@@ -2512,15 +2546,114 @@
   color: #64748b;
 }
 
+.assessment-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+  gap: 24px;
+}
+
+.assessment-list-card,
+.assessment-detail-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 24px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+  padding: 24px;
+}
+
+.assessment-list {
+  display: grid;
+  gap: 12px;
+}
+
+.assessment-list-item {
+  width: 100%;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  background: #f8fafc;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.assessment-list-item:hover,
+.assessment-list-item.selected {
+  border-color: #a5b4fc;
+  background: #eef2ff;
+}
+
+.assessment-list-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.assessment-list-subtitle {
+  margin-top: 6px;
+  color: #475569;
+}
+
+.assessment-list-date {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.assessment-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.assessment-document-block {
+  margin-top: 18px;
+  border-radius: 18px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  padding: 18px;
+}
+
+.assessment-document-title {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.assessment-document-body {
+  margin: 0;
+  color: #475569;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.assessment-history-box {
+  margin-top: 18px;
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+}
+
 @media (max-width: 1024px) {
   .company-admin-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .assessment-grid {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 768px) {
   .company-public-grid,
-  .company-admin-detail-grid {
+  .company-admin-detail-grid,
+  .assessment-detail-grid {
     grid-template-columns: 1fr;
   }
 

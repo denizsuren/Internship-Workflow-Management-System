@@ -10,6 +10,7 @@ public class SupervisorRequestMapper {
         return new SupervisorRequestResponse(
                 request.getId(),
                 request.getStudentId(),
+                request.getReportId(),
                 request.getSupervisorEmail(),
                 request.getStatus(),
                 request.getVerified(),
@@ -22,6 +23,7 @@ public class SupervisorRequestMapper {
         return new SupervisorApprovalResponse(
                 request.getId(),
                 request.getStudentId(),
+                request.getReportId(),
                 request.getSupervisorEmail(),
                 request.getStatus(),
                 request.getVerified(),

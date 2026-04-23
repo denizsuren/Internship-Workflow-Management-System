@@ -2,7 +2,7 @@ package com.eternia.iwmsBackend.report;
 
 import com.eternia.iwmsBackend.common.exception.BadRequestException;
 import com.eternia.iwmsBackend.common.exception.ResourceNotFoundException;
-import com.eternia.iwmsBackend.report.dto.AssessmentRequest;
+import com.eternia.iwmsBackend.report.dto.ReportAssessmentRequest;
 import com.eternia.iwmsBackend.report.dto.ReportMapper;
 import com.eternia.iwmsBackend.report.dto.ReportRequest;
 import com.eternia.iwmsBackend.report.dto.ReportResponse;
@@ -41,8 +41,7 @@ public class InternshipReportService {
                 ? reportRepository.findAll()
                 : reportRepository.findAllByStudentId(currentUser.getId());
 
-        return reports
-                .stream()
+        return reports.stream()
                 .map(ReportMapper::toResponse)
                 .toList();
     }
@@ -110,51 +109,66 @@ public class InternshipReportService {
         report.setSubmitted(true);
         report.setStatus(ReportStatus.PENDING);
         report.setCertificationStatus(CertificationStatus.PENDING);
-        report.setStatusHistory(appendHistory(report.getStatusHistory(), "Report submitted and waiting for supervisor certification"));
+        report.setStatusHistory(
+                appendHistory(
+                        report.getStatusHistory(),
+                        "Report submitted and waiting for supervisor certification"
+                )
+        );
 
         InternshipReport saved = reportRepository.save(report);
         return ReportMapper.toResponse(saved);
     }
 
-    public List<ReportResponse> getPendingAssessments() {
-        return reportRepository.findByStatus(ReportStatus.PENDING)
+    public List<ReportResponse> getPendingAssessments(User currentUser) {
+        if (!canAssessReports(currentUser)) {
+            throw new BadRequestException("Only coordinator or admin can view pending assessments");
+        }
+
+        return reportRepository.findByStatus(ReportStatus.CERTIFIED)
                 .stream()
-                .filter(report -> report.getCertificationStatus() == CertificationStatus.CERTIFIED)
                 .map(ReportMapper::toResponse)
                 .toList();
     }
 
-    public ReportResponse assessReport(Long id, AssessmentRequest request) {
-    InternshipReport report = reportRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Report not found"));
-        if (report.getStatus() != ReportStatus.PENDING) {
-            throw new BadRequestException("Only pending reports can be assessed");
+    public ReportResponse assessReport(Long id, ReportAssessmentRequest request, User currentUser) {
+        if (!canAssessReports(currentUser)) {
+            throw new BadRequestException("Only coordinator or admin can assess internship reports");
         }
 
-        if (report.getCertificationStatus() != CertificationStatus.CERTIFIED) {
-            throw new BadRequestException("Supervisor certification is required before assessment");
+        InternshipReport report = reportRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Report not found"));
+
+        if (report.getStatus() != ReportStatus.CERTIFIED) {
+            throw new BadRequestException("Only certified internship reports are ready for assessment");
         }
 
         if (request.getDecision() == null || request.getDecision().isBlank()) {
             throw new BadRequestException("Assessment decision is required");
         }
 
-        String decision = request.getDecision().trim().toUpperCase();
-        if (!decision.equals(ReportStatus.APPROVED.name()) && !decision.equals(ReportStatus.REJECTED.name())) {
-            throw new BadRequestException("Decision must be APPROVED or REJECTED");
-        }
-
         if (request.getFeedback() == null || request.getFeedback().isBlank()) {
             throw new BadRequestException("Assessment feedback is required");
         }
 
-        report.setStatus(ReportStatus.valueOf(decision));
+        String normalizedDecision = request.getDecision().trim().toUpperCase();
+        ReportStatus nextStatus;
+        switch (normalizedDecision) {
+            case "APPROVED" -> nextStatus = ReportStatus.APPROVED;
+            case "REJECTED" -> nextStatus = ReportStatus.REJECTED;
+            default -> throw new BadRequestException("Assessment decision must be APPROVED or REJECTED");
+        }
+
+        report.setStatus(nextStatus);
         report.setCoordinatorFeedback(request.getFeedback().trim());
+        report.setAssessedByEmail(currentUser.getEmail());
         report.setAssessedAt(LocalDateTime.now());
-        report.setStatusHistory(appendHistory(
-                report.getStatusHistory(),
-                "Coordinator assessment completed with decision " + decision
-        ));
+        report.setStatusHistory(
+                appendHistory(
+                        report.getStatusHistory(),
+                        "Coordinator assessment completed with decision " + normalizedDecision
+                )
+        );
 
         InternshipReport saved = reportRepository.save(report);
         return ReportMapper.toResponse(saved);
@@ -174,6 +188,10 @@ public class InternshipReportService {
         return currentUser.getRole() == Role.ADMIN || currentUser.getRole() == Role.COORDINATOR;
     }
 
+    private boolean canAssessReports(User currentUser) {
+        return canViewAllReports(currentUser);
+    }
+
     private String appendHistory(String existing, String entry) {
         String timestampedEntry = LocalDateTime.now() + " - " + entry;
         if (existing == null || existing.isBlank()) {
@@ -182,4 +200,3 @@ public class InternshipReportService {
         return existing + "\n" + timestampedEntry;
     }
 }
-
