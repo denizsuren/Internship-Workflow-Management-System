@@ -62,7 +62,9 @@ public class SecurityConfig {
                         .hasAnyRole("ADMIN", "COORDINATOR")
                         .requestMatchers(HttpMethod.DELETE, "/api/supervisor-requests/**")
                         .hasAnyRole("STUDENT", "ADMIN", "COORDINATOR")
-
+                        
+                        .requestMatchers("/api/users/**").hasRole("ADMIN")
+                        
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

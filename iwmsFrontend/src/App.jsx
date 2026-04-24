@@ -10,6 +10,7 @@ import CompanyRegistrationPage from "./pages/CompanyRegistrationPage";
 import CompanyManagementPage from "./pages/CompanyManagementPage";
 import InternshipAssessmentPage from "./pages/InternshipAssessmentPage";
 import FaqAnnouncementManagementPage from "./pages/FaqAnnouncementManagementPage";
+import UserManagementPage from "./pages/UserManagementPage";
 
 function App() {
   return (
@@ -78,6 +79,15 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["ADMIN"]}>
               <FaqAnnouncementManagementPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/user-management"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN"]}>
+              <UserManagementPage />
             </ProtectedRoute>
           }
         />
