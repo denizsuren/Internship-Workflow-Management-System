@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import apiClient from "../api/apiClient";
 import { useAuth } from "../context/useAuth";
 import RolePageShell from "../components/RolePageShell";
+import StatusTimeline from "../components/StatusTimeline";
+import { buildSupervisorRequestTimeline } from "../utils/timeline";
 
 export default function SupervisorRequestPage() {
   const navigate = useNavigate();
@@ -243,6 +245,11 @@ export default function SupervisorRequestPage() {
     return date.toLocaleString();
   };
 
+  const getLatestRequestActivity = (request) => {
+    const timeline = buildSupervisorRequestTimeline(request);
+    return timeline[timeline.length - 1]?.label || "No activity recorded yet.";
+  };
+
   if (user?.role === "STUDENT") {
     return (
       <RolePageShell>
@@ -338,6 +345,12 @@ export default function SupervisorRequestPage() {
               <div className={getStatusBannerClass(request.status)}>
                 {getStatusMessage(request.status)}
               </div>
+
+              <StatusTimeline
+                title="Request Timeline"
+                items={buildSupervisorRequestTimeline(request)}
+                emptyMessage="This request has not recorded any timeline events yet."
+              />
 
               <div className="supervisor-request-actions">
                 {request.status !== "VERIFIED"
@@ -671,9 +684,7 @@ export default function SupervisorRequestPage() {
                         {request.status === "APPROVED" ? "Token Issued" : request.status}
                       </span>
                       <div className="coordinator-student-sub">
-                        {request.status === "APPROVED"
-                          ? "Token issued; supervisor can verify."
-                          : "Awaiting coordinator decision."}
+                        {getLatestRequestActivity(request)}
                       </div>
                     </td>
 

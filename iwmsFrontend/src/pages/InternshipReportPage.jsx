@@ -4,6 +4,8 @@ import apiClient from "../api/apiClient";
 import { useAuth } from "../context/useAuth";
 import RolePageShell from "../components/RolePageShell";
 import ConfirmDialog from "../components/ConfirmDialog";
+import StatusTimeline from "../components/StatusTimeline";
+import { buildReportTimeline } from "../utils/timeline";
 
 export default function InternshipReportPage() {
   const navigate = useNavigate();
@@ -578,6 +580,12 @@ export default function InternshipReportPage() {
                       </div>
                     )}
                   </div>
+
+                  <StatusTimeline
+                    title="Lifecycle Timeline"
+                    items={buildReportTimeline(report)}
+                    emptyMessage="No status history has been recorded for this report yet."
+                  />
                 </div>
 
                 <div className="report-draft-actions">

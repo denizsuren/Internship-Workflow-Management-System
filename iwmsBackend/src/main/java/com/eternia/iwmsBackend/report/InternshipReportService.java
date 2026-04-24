@@ -30,7 +30,7 @@ public class InternshipReportService {
         report.setSubmitted(false);
         report.setStatus(ReportStatus.DRAFT);
         report.setCertificationStatus(CertificationStatus.NOT_REQUESTED);
-        report.setStatusHistory("Draft created at " + LocalDateTime.now());
+        report.setStatusHistory(appendHistory(null, "Report draft created"));
 
         InternshipReport saved = reportRepository.save(report);
         return ReportMapper.toResponse(saved);
@@ -155,9 +155,14 @@ public class InternshipReportService {
         String normalizedDecision = request.getDecision().trim().toUpperCase();
         ReportStatus nextStatus;
         switch (normalizedDecision) {
-            case "APPROVED" -> nextStatus = ReportStatus.APPROVED;
-            case "REJECTED" -> nextStatus = ReportStatus.REJECTED;
-            default -> throw new BadRequestException("Assessment decision must be APPROVED or REJECTED");
+            case "APPROVED":
+                nextStatus = ReportStatus.APPROVED;
+                break;
+            case "REJECTED":
+                nextStatus = ReportStatus.REJECTED;
+                break;
+            default:
+                throw new BadRequestException("Assessment decision must be APPROVED or REJECTED");
         }
 
         report.setStatus(nextStatus);
