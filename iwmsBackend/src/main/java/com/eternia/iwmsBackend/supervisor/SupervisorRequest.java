@@ -44,6 +44,9 @@ public class SupervisorRequest {
 
     private LocalDateTime accessUsedAt;
 
+    @Column(length = 4000)
+    private String statusHistory;
+
     public SupervisorRequest() {
     }
 
@@ -136,6 +139,10 @@ public class SupervisorRequest {
         return accessUsedAt;
     }
 
+    public String getStatusHistory() {
+        return statusHistory;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -191,5 +198,8 @@ public class SupervisorRequest {
     public void setAccessUsedAt(LocalDateTime accessUsedAt) {
         this.accessUsedAt = accessUsedAt;
     }
-}
 
+    public void setStatusHistory(String statusHistory) {
+        this.statusHistory = statusHistory;
+    }
+}

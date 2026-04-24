@@ -19,10 +19,36 @@ export default function InternshipAssessmentPage() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  function getAssessmentPhaseStatus(report) {
+    if (
+      report.status === "CERTIFIED" ||
+      report.status === "APPROVED" ||
+      report.status === "REJECTED"
+    ) {
+      return report.status;
+    }
+
+    if (
+      report.status === "PENDING" &&
+      report.certificationStatus === "CERTIFIED"
+    ) {
+      return "CERTIFIED";
+    }
+
+    return null;
+  }
+
   const loadReports = async () => {
     try {
-      const response = await apiClient.get("/reports/pending-assessments");
-      const data = response.data || [];
+      const response = await apiClient.get("/reports");
+      const data = (response.data || []).filter((report) => {
+        const phaseStatus = getAssessmentPhaseStatus(report);
+        return (
+          phaseStatus === "CERTIFIED" ||
+          phaseStatus === "APPROVED" ||
+          phaseStatus === "REJECTED"
+        );
+      });
       setReports(data);
     } catch (err) {
       setError(err.response?.data?.message || "Assessment records could not be loaded.");
@@ -41,7 +67,7 @@ export default function InternshipAssessmentPage() {
     }
 
     return reports
-      .filter((report) => report.status === activeTab)
+      .filter((report) => getAssessmentPhaseStatus(report) === activeTab)
       .sort(
         (a, b) => new Date(b.assessedAt || b.certifiedAt || b.createdAt || 0) - new Date(a.assessedAt || a.certifiedAt || a.createdAt || 0),
       );
@@ -73,9 +99,9 @@ export default function InternshipAssessmentPage() {
 
   const counts = useMemo(() => {
     return {
-      CERTIFIED: reports.filter((report) => report.status === "CERTIFIED").length,
-      APPROVED: reports.filter((report) => report.status === "APPROVED").length,
-      REJECTED: reports.filter((report) => report.status === "REJECTED").length,
+      CERTIFIED: reports.filter((report) => getAssessmentPhaseStatus(report) === "CERTIFIED").length,
+      APPROVED: reports.filter((report) => getAssessmentPhaseStatus(report) === "APPROVED").length,
+      REJECTED: reports.filter((report) => getAssessmentPhaseStatus(report) === "REJECTED").length,
       ALL: reports.length,
     };
   }, [reports]);
@@ -85,8 +111,7 @@ export default function InternshipAssessmentPage() {
     navigate("/login");
   };
 
-  const handleAssess = async (e) => {
-    e.preventDefault();
+  const handleAssess = async () => {
     if (!selectedReport) return;
 
     setMessage("");
@@ -207,7 +232,9 @@ export default function InternshipAssessmentPage() {
                   </div>
                 </div>
 
-                <span className={getStatusBadgeClass(report.status)}>{report.status}</span>
+                <span className={getStatusBadgeClass(getAssessmentPhaseStatus(report) || report.status)}>
+                  {getAssessmentPhaseStatus(report) || report.status}
+                </span>
               </button>
             ))}
           </div>
@@ -232,8 +259,8 @@ export default function InternshipAssessmentPage() {
                   </p>
                 </div>
 
-                <span className={getStatusBadgeClass(selectedReport.status)}>
-                  {selectedReport.status}
+                <span className={getStatusBadgeClass(getAssessmentPhaseStatus(selectedReport) || selectedReport.status)}>
+                  {getAssessmentPhaseStatus(selectedReport) || selectedReport.status}
                 </span>
               </div>
 
@@ -297,7 +324,12 @@ export default function InternshipAssessmentPage() {
                 </p>
               </div>
 
-              <form onSubmit={handleAssess}>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleAssess();
+                }}
+              >
                 <div className="assessment-detail-grid">
                   <div>
                     <label className="form-label">Decision</label>
@@ -305,7 +337,7 @@ export default function InternshipAssessmentPage() {
                       className="form-input"
                       value={decision}
                       onChange={(e) => setDecision(e.target.value)}
-                      disabled={selectedReport.status !== "CERTIFIED"}
+                      disabled={getAssessmentPhaseStatus(selectedReport) !== "CERTIFIED"}
                     >
                       <option value="APPROVED">Approve</option>
                       <option value="REJECTED">Reject</option>
@@ -321,7 +353,7 @@ export default function InternshipAssessmentPage() {
                     onChange={(event) => setFeedback(event.target.value)}
                     placeholder="Write the final coordinator assessment feedback."
                     rows={5}
-                    disabled={selectedReport.status !== "CERTIFIED"}
+                    disabled={getAssessmentPhaseStatus(selectedReport) !== "CERTIFIED"}
                   />
                 </div>
 
@@ -333,28 +365,14 @@ export default function InternshipAssessmentPage() {
                   </div>
                 )}
 
-                {selectedReport.status === "CERTIFIED" && (
+                {getAssessmentPhaseStatus(selectedReport) === "CERTIFIED" && (
                   <div className="company-admin-actions">
                     <button
                       type="submit"
-                      className="btn btn-success"
-                      onClick={() => setDecision("APPROVED")}
+                      className="btn btn-primary"
                       disabled={isSubmitting}
                     >
-                      {isSubmitting && decision === "APPROVED"
-                        ? "Saving..."
-                        : "Approve Internship"}
-                    </button>
-
-                    <button
-                      type="submit"
-                      className="btn btn-danger"
-                      onClick={() => setDecision("REJECTED")}
-                      disabled={isSubmitting}
-                    >
-                      {isSubmitting && decision === "REJECTED"
-                        ? "Saving..."
-                        : "Reject Internship"}
+                      {isSubmitting ? "Saving..." : "Submit Decision"}
                     </button>
                   </div>
                 )}

@@ -35,12 +35,20 @@ public class SecurityConfig {
                         // reports: students can fully manage, coordinators/admins can read for dashboard purposes
                         .requestMatchers(HttpMethod.GET, "/api/reports/**")
                         .hasAnyRole("STUDENT", "COORDINATOR", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/reports/*/assess")
+                        .hasAnyRole("COORDINATOR", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/reports/*/assessment")
+                        .hasAnyRole("COORDINATOR", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/reports/**").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.PUT, "/api/reports/**").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.DELETE, "/api/reports/**").hasRole("STUDENT")
 
                         // semesters: coordinator/admin
                         .requestMatchers("/api/semesters/**").hasAnyRole("ADMIN", "COORDINATOR")
+
+                        // company registration review: admin only
+                        .requestMatchers("/api/company-registrations/**").hasRole("ADMIN")
+                        .requestMatchers("/api/companies/**").hasRole("ADMIN")
 
                         // supervisor requests
                         .requestMatchers(HttpMethod.GET, "/api/supervisor-requests/**")

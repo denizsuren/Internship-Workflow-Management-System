@@ -65,6 +65,7 @@ public class SupervisorRequestService {
         request.setId(null);
         request.setStudentId(currentUser.getId());
         request.setReportId(report.getId());
+        request.setCompanyName(report.getCompanyName());
         request.setStatus(SupervisorRequestStatus.PENDING);
         request.setAccessToken(null);
         request.setOtpCode(null);
@@ -73,8 +74,11 @@ public class SupervisorRequestService {
         request.setVerifiedAt(null);
         request.setTokenExpiresAt(null);
         request.setAccessUsedAt(null);
+        request.setStatusHistory(appendHistory(request.getStatusHistory(), "Supervisor request created"));
 
-        return requestMapper.toResponse(requestRepository.save(request));
+        SupervisorRequest savedRequest = requestRepository.save(request);
+        appendReportHistory(report, "Supervisor request created for " + request.getSupervisorEmail());
+        return requestMapper.toResponse(savedRequest);
     }
 
     public List<SupervisorRequestResponse> getAllRequests(User currentUser) {
@@ -114,8 +118,13 @@ public class SupervisorRequestService {
         request.setVerifiedAt(null);
         request.setAccessUsedAt(null);
         request.setTokenExpiresAt(LocalDateTime.now().plusHours(ACCESS_EXPIRATION_HOURS));
+        request.setStatusHistory(
+                appendHistory(request.getStatusHistory(), "Request approved and token issued")
+        );
 
-        return requestMapper.toApprovalResponse(requestRepository.save(request));
+        SupervisorRequest savedRequest = requestRepository.save(request);
+        appendReportHistoryForRequest(savedRequest, "Supervisor request approved and token issued");
+        return requestMapper.toApprovalResponse(savedRequest);
     }
 
     public SupervisorRequestResponse rejectRequest(Long id) {
@@ -130,8 +139,13 @@ public class SupervisorRequestService {
         }
 
         request.setStatus(SupervisorRequestStatus.REJECTED);
+        request.setStatusHistory(
+                appendHistory(request.getStatusHistory(), "Request rejected by coordinator")
+        );
 
-        return requestMapper.toResponse(requestRepository.save(request));
+        SupervisorRequest savedRequest = requestRepository.save(request);
+        appendReportHistoryForRequest(savedRequest, "Supervisor request rejected by coordinator");
+        return requestMapper.toResponse(savedRequest);
     }
 
     public void deleteRequest(Long id, User currentUser) {
@@ -145,7 +159,20 @@ public class SupervisorRequestService {
             throw new BadRequestException("Completed request cannot be deleted");
         }
 
-        requestRepository.delete(request);
+        request.setStatus(SupervisorRequestStatus.REJECTED);
+        request.setAccessToken(null);
+        request.setOtpCode(null);
+        request.setVerified(false);
+        request.setAccessUsed(false);
+        request.setVerifiedAt(null);
+        request.setTokenExpiresAt(null);
+        request.setAccessUsedAt(null);
+        request.setStatusHistory(
+                appendHistory(request.getStatusHistory(), "Request canceled by student")
+        );
+
+        SupervisorRequest savedRequest = requestRepository.save(request);
+        appendReportHistoryForRequest(savedRequest, "Supervisor request canceled by student");
     }
 
     public SupervisorRequestResponse verifyAccess(VerifyAccessRequest verifyRequest) {
@@ -182,12 +209,18 @@ public class SupervisorRequestService {
             request.setVerifiedAt(LocalDateTime.now());
         }
 
-        return requestMapper.toResponse(requestRepository.save(request));
+        request.setStatusHistory(
+                appendHistory(request.getStatusHistory(), "Supervisor verified token and OTP")
+        );
+
+        SupervisorRequest savedRequest = requestRepository.save(request);
+        appendReportHistoryForRequest(savedRequest, "Supervisor verified token and OTP");
+        return requestMapper.toResponse(savedRequest);
     }
 
     public SupervisorAccessContextResponse getAccessContext(String accessToken) {
         SupervisorRequest request = findValidVerifiedRequest(accessToken);
-        InternshipReport report = findLatestSubmittedReport(request.getStudentId());
+        InternshipReport report = findReportForRequest(request);
 
         return new SupervisorAccessContextResponse(
                 request.getId(),
@@ -212,10 +245,20 @@ public class SupervisorRequestService {
         }
 
         SupervisorRequest request = findValidVerifiedRequest(accessToken);
-        InternshipReport report = findLatestSubmittedReport(request.getStudentId());
+        InternshipReport report = findReportForRequest(request);
+
+        if (report.getStatus() == ReportStatus.APPROVED || report.getStatus() == ReportStatus.REJECTED) {
+            throw new BadRequestException("Internship report is already finalized");
+        }
 
         report.setSupervisorEvaluation(submissionRequest.getEvaluation().trim());
+        report.setInternshipResultSummary(submissionRequest.getEvaluation().trim());
         report.setSupervisorComment(
+                submissionRequest.getComments() != null
+                        ? submissionRequest.getComments().trim()
+                        : null
+        );
+        report.setSupervisorComments(
                 submissionRequest.getComments() != null
                         ? submissionRequest.getComments().trim()
                         : null
@@ -223,13 +266,25 @@ public class SupervisorRequestService {
         report.setSupervisorSignature(submissionRequest.getSignature().trim());
         report.setCertificationStatus(CertificationStatus.CERTIFIED);
         report.setCertificationSubmittedAt(LocalDateTime.now());
-        report.setStatusHistory(appendHistory(report.getStatusHistory(), "Supervisor certification submitted"));
+        report.setCertifiedByEmail(request.getSupervisorEmail());
+        report.setCertifiedAt(LocalDateTime.now());
+        report.setCertificationMethod("E_SIGNATURE");
+        report.setStatus(ReportStatus.CERTIFIED);
+        report.setStatusHistory(
+                appendHistory(
+                        report.getStatusHistory(),
+                        "Supervisor certification submitted and report moved to assessment queue"
+                )
+        );
 
         reportRepository.save(report);
 
         request.setAccessUsed(true);
         request.setAccessUsedAt(LocalDateTime.now());
         request.setStatus(SupervisorRequestStatus.COMPLETED);
+        request.setStatusHistory(
+                appendHistory(request.getStatusHistory(), "Supervisor certification submitted")
+        );
 
         requestRepository.save(request);
 
@@ -314,25 +369,37 @@ public class SupervisorRequestService {
         return request;
     }
 
-    private InternshipReport findLatestSubmittedReport(Long studentId) {
-        InternshipReport report = reportRepository.findTopByStudentIdAndSubmittedTrueOrderByCreatedAtDesc(studentId)
-                .orElseThrow(() -> new BadRequestException("No submitted internship report found for this student"));
-
-        if (report.getStatus() == ReportStatus.APPROVED || report.getStatus() == ReportStatus.REJECTED) {
-            throw new BadRequestException("Internship report is already finalized");
+    private InternshipReport findReportForRequest(SupervisorRequest request) {
+        if (request.getReportId() == null) {
+            throw new BadRequestException("Supervisor request is not linked to an internship report");
         }
 
-        return report;
+        return reportRepository.findById(request.getReportId())
+                .orElseThrow(() -> new BadRequestException("Linked internship report not found"));
     }
 
     private void expireRequestIfNeeded(SupervisorRequest request) {
         if (request.getTokenExpiresAt() != null && request.getTokenExpiresAt().isBefore(LocalDateTime.now())) {
             if (request.getStatus() != SupervisorRequestStatus.EXPIRED) {
                 request.setStatus(SupervisorRequestStatus.EXPIRED);
+                request.setStatusHistory(
+                        appendHistory(request.getStatusHistory(), "Access token expired before certification")
+                );
                 requestRepository.save(request);
+                appendReportHistoryForRequest(request, "Supervisor request expired before certification");
             }
             throw new BadRequestException("Access token has expired");
         }
+    }
+
+    private void appendReportHistoryForRequest(SupervisorRequest request, String entry) {
+        InternshipReport report = findReportForRequest(request);
+        appendReportHistory(report, entry);
+    }
+
+    private void appendReportHistory(InternshipReport report, String entry) {
+        report.setStatusHistory(appendHistory(report.getStatusHistory(), entry));
+        reportRepository.save(report);
     }
 
     private String generateOtp() {
