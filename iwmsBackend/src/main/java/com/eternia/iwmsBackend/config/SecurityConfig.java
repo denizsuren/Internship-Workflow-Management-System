@@ -27,12 +27,17 @@ public class SecurityConfig {
                         .requestMatchers("/api/health").permitAll()
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers("/api/auth/me").authenticated()
+
                         .requestMatchers("/api/supervisor-requests/verify").permitAll()
                         .requestMatchers("/api/supervisor-certification/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/company-registrations/public").permitAll()
                         .requestMatchers("/api/supervisor-requests/access/**").permitAll()
 
-                        // reports: students can fully manage, coordinators/admins can read for dashboard purposes
+                        .requestMatchers(HttpMethod.POST, "/api/company-registrations/public").permitAll()
+
+                        .requestMatchers(HttpMethod.GET, "/api/content/published").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/content/published/**").authenticated()
+                        .requestMatchers("/api/content/**").hasRole("ADMIN")
+
                         .requestMatchers(HttpMethod.GET, "/api/reports/**")
                         .hasAnyRole("STUDENT", "COORDINATOR", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/reports/*/assess")
@@ -43,14 +48,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/reports/**").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.DELETE, "/api/reports/**").hasRole("STUDENT")
 
-                        // semesters: coordinator/admin
                         .requestMatchers("/api/semesters/**").hasAnyRole("ADMIN", "COORDINATOR")
 
-                        // company registration review: admin only
                         .requestMatchers("/api/company-registrations/**").hasRole("ADMIN")
                         .requestMatchers("/api/companies/**").hasRole("ADMIN")
 
-                        // supervisor requests
                         .requestMatchers(HttpMethod.GET, "/api/supervisor-requests/**")
                         .hasAnyRole("STUDENT", "ADMIN", "COORDINATOR")
                         .requestMatchers(HttpMethod.POST, "/api/supervisor-requests").hasRole("STUDENT")
@@ -60,7 +62,9 @@ public class SecurityConfig {
                         .hasAnyRole("ADMIN", "COORDINATOR")
                         .requestMatchers(HttpMethod.DELETE, "/api/supervisor-requests/**")
                         .hasAnyRole("STUDENT", "ADMIN", "COORDINATOR")
-
+                        
+                        .requestMatchers("/api/users/**").hasRole("ADMIN")
+                        
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
