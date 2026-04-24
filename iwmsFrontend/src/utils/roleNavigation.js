@@ -43,6 +43,7 @@ export function getRoleNavigation(role) {
         { label: "Supervisor Requests", path: "/supervisor-requests" },
         { label: "Assessments", path: "/assessments" },
         { label: "Company Registrations", path: "/companies" },
+        { label: "FAQ & Announcements", path: "/content-management" },
       ];
 
     case "ADVISOR":
