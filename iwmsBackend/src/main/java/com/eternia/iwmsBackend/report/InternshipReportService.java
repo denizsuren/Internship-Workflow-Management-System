@@ -30,7 +30,7 @@ public class InternshipReportService {
         report.setSubmitted(false);
         report.setStatus(ReportStatus.DRAFT);
         report.setCertificationStatus(CertificationStatus.NOT_REQUESTED);
-        report.setStatusHistory("Draft created at " + LocalDateTime.now());
+        report.setStatusHistory(appendHistory(null, "Report draft created"));
 
         InternshipReport saved = reportRepository.save(report);
         return ReportMapper.toResponse(saved);
@@ -125,8 +125,9 @@ public class InternshipReportService {
             throw new BadRequestException("Only coordinator or admin can view pending assessments");
         }
 
-        return reportRepository.findByStatus(ReportStatus.CERTIFIED)
+        return reportRepository.findAll()
                 .stream()
+                .filter(this::isReadyForAssessment)
                 .map(ReportMapper::toResponse)
                 .toList();
     }
@@ -139,7 +140,7 @@ public class InternshipReportService {
         InternshipReport report = reportRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Report not found"));
 
-        if (report.getStatus() != ReportStatus.CERTIFIED) {
+        if (!isReadyForAssessment(report)) {
             throw new BadRequestException("Only certified internship reports are ready for assessment");
         }
 
@@ -154,9 +155,14 @@ public class InternshipReportService {
         String normalizedDecision = request.getDecision().trim().toUpperCase();
         ReportStatus nextStatus;
         switch (normalizedDecision) {
-            case "APPROVED" -> nextStatus = ReportStatus.APPROVED;
-            case "REJECTED" -> nextStatus = ReportStatus.REJECTED;
-            default -> throw new BadRequestException("Assessment decision must be APPROVED or REJECTED");
+            case "APPROVED":
+                nextStatus = ReportStatus.APPROVED;
+                break;
+            case "REJECTED":
+                nextStatus = ReportStatus.REJECTED;
+                break;
+            default:
+                throw new BadRequestException("Assessment decision must be APPROVED or REJECTED");
         }
 
         report.setStatus(nextStatus);
@@ -190,6 +196,12 @@ public class InternshipReportService {
 
     private boolean canAssessReports(User currentUser) {
         return canViewAllReports(currentUser);
+    }
+
+    private boolean isReadyForAssessment(InternshipReport report) {
+        return report.getStatus() == ReportStatus.CERTIFIED
+                || (report.getStatus() == ReportStatus.PENDING
+                && report.getCertificationStatus() == CertificationStatus.CERTIFIED);
     }
 
     private String appendHistory(String existing, String entry) {

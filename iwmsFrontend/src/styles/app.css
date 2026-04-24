@@ -919,6 +919,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  flex: 1;
 }
 
 .report-draft-company {
@@ -938,6 +939,73 @@
   flex-wrap: wrap;
   gap: 8px;
   justify-content: flex-end;
+}
+
+.status-timeline {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.status-timeline-header {
+  margin-bottom: 12px;
+}
+
+.status-timeline-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.status-timeline-empty {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.status-timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.status-timeline-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.status-timeline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.status-timeline-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.status-timeline-label {
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.status-timeline-time {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 @media (max-width: 1100px) {

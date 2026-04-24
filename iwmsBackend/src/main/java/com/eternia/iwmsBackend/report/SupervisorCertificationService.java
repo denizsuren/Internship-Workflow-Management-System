@@ -79,9 +79,12 @@ public class SupervisorCertificationService {
         report.setSignedDocumentName(normalizeOptionalValue(request.getSignedDocumentName()));
         report.setCertifiedByEmail(supervisorRequest.getSupervisorEmail());
         report.setCertifiedAt(LocalDateTime.now());
+        report.setCertificationStatus(CertificationStatus.CERTIFIED);
         report.setStatus(ReportStatus.CERTIFIED);
 
         InternshipReport saved = reportRepository.save(report);
+        supervisorRequest.setStatus(SupervisorRequestStatus.COMPLETED);
+        supervisorRequestRepository.save(supervisorRequest);
         return toContextResponse(supervisorRequest, saved);
     }
 

@@ -11,11 +11,15 @@ public class SupervisorRequestMapper {
                 request.getId(),
                 request.getStudentId(),
                 request.getReportId(),
+                request.getCompanyName(),
                 request.getSupervisorEmail(),
                 request.getStatus(),
                 request.getVerified(),
                 request.getCreatedAt(),
-                request.getVerifiedAt()
+                request.getVerifiedAt(),
+                request.getTokenExpiresAt(),
+                request.getAccessUsedAt(),
+                request.getStatusHistory()
         );
     }
 
