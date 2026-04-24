@@ -84,8 +84,9 @@ export default function HomePage() {
   const pendingAssessments = useMemo(() => {
     return reports.filter(
       (report) =>
-        report.status === "PENDING" &&
-        report.certificationStatus === "CERTIFIED",
+        report.status === "CERTIFIED" ||
+        (report.status === "PENDING" &&
+          report.certificationStatus === "CERTIFIED"),
     ).length;
   }, [reports]);
 
@@ -102,8 +103,9 @@ export default function HomePage() {
     return reports
       .filter(
         (report) =>
-          report.status === "PENDING" &&
-          report.certificationStatus === "CERTIFIED",
+          report.status === "CERTIFIED" ||
+          (report.status === "PENDING" &&
+            report.certificationStatus === "CERTIFIED"),
       )
       .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
       .slice(0, 3);
@@ -121,7 +123,7 @@ export default function HomePage() {
       title: "Company Registration",
       text: "Register a new internship company and track approval status.",
       buttonLabel: "Open Companies",
-      onClick: () => navigate("/companies"),
+      onClick: () => navigate("/company-registration"),
     },
     {
       title: "Internship Report",

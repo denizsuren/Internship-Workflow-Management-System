@@ -37,6 +37,8 @@ public class SecurityConfig {
                         .hasAnyRole("STUDENT", "COORDINATOR", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/reports/*/assess")
                         .hasAnyRole("COORDINATOR", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/reports/*/assessment")
+                        .hasAnyRole("COORDINATOR", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/reports/**").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.PUT, "/api/reports/**").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.DELETE, "/api/reports/**").hasRole("STUDENT")

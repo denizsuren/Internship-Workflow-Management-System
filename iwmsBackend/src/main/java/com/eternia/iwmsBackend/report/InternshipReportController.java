@@ -80,7 +80,7 @@ public class InternshipReportController {
         );
     }
 
-    @PostMapping("/{id}/assess")
+    @PostMapping({"/{id}/assess", "/{id}/assessment"})
     public ReportResponse assessReport(@PathVariable Long id,
                                        @RequestBody ReportAssessmentRequest request,
                                        Authentication authentication) {

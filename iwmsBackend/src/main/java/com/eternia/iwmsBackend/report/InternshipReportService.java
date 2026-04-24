@@ -125,8 +125,9 @@ public class InternshipReportService {
             throw new BadRequestException("Only coordinator or admin can view pending assessments");
         }
 
-        return reportRepository.findByStatus(ReportStatus.CERTIFIED)
+        return reportRepository.findAll()
                 .stream()
+                .filter(this::isReadyForAssessment)
                 .map(ReportMapper::toResponse)
                 .toList();
     }
@@ -139,7 +140,7 @@ public class InternshipReportService {
         InternshipReport report = reportRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Report not found"));
 
-        if (report.getStatus() != ReportStatus.CERTIFIED) {
+        if (!isReadyForAssessment(report)) {
             throw new BadRequestException("Only certified internship reports are ready for assessment");
         }
 
@@ -190,6 +191,12 @@ public class InternshipReportService {
 
     private boolean canAssessReports(User currentUser) {
         return canViewAllReports(currentUser);
+    }
+
+    private boolean isReadyForAssessment(InternshipReport report) {
+        return report.getStatus() == ReportStatus.CERTIFIED
+                || (report.getStatus() == ReportStatus.PENDING
+                && report.getCertificationStatus() == CertificationStatus.CERTIFIED);
     }
 
     private String appendHistory(String existing, String entry) {
