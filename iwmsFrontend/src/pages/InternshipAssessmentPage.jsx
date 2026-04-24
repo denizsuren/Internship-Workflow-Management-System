@@ -111,9 +111,10 @@ export default function InternshipAssessmentPage() {
     navigate("/login");
   };
 
-  const handleAssess = async (e) => {
-    e.preventDefault();
+  const handleAssess = async (decisionOverride) => {
     if (!selectedReport) return;
+
+    const nextDecision = decisionOverride || decision;
 
     setMessage("");
     setError("");
@@ -121,15 +122,16 @@ export default function InternshipAssessmentPage() {
 
     try {
       await apiClient.post(`/reports/${selectedReport.id}/assess`, {
-        decision,
+        decision: nextDecision,
         feedback,
       });
 
       setMessage(
         `Internship for ${selectedReport.companyName} was ${
-          decision === "APPROVED" ? "approved" : "rejected"
+          nextDecision === "APPROVED" ? "approved" : "rejected"
         } successfully.`,
       );
+      setDecision(nextDecision);
       setFeedback("");
       setSelectedId(null);
       await loadReports();
@@ -325,7 +327,12 @@ export default function InternshipAssessmentPage() {
                 </p>
               </div>
 
-              <form onSubmit={handleAssess}>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleAssess();
+                }}
+              >
                 <div className="assessment-detail-grid">
                   <div>
                     <label className="form-label">Decision</label>
@@ -364,9 +371,9 @@ export default function InternshipAssessmentPage() {
                 {getAssessmentPhaseStatus(selectedReport) === "CERTIFIED" && (
                   <div className="company-admin-actions">
                     <button
-                      type="submit"
+                      type="button"
                       className="btn btn-success"
-                      onClick={() => setDecision("APPROVED")}
+                      onClick={() => handleAssess("APPROVED")}
                       disabled={isSubmitting}
                     >
                       {isSubmitting && decision === "APPROVED"
@@ -375,9 +382,9 @@ export default function InternshipAssessmentPage() {
                     </button>
 
                     <button
-                      type="submit"
+                      type="button"
                       className="btn btn-danger"
-                      onClick={() => setDecision("REJECTED")}
+                      onClick={() => handleAssess("REJECTED")}
                       disabled={isSubmitting}
                     >
                       {isSubmitting && decision === "REJECTED"
