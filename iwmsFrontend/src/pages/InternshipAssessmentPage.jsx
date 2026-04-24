@@ -111,10 +111,8 @@ export default function InternshipAssessmentPage() {
     navigate("/login");
   };
 
-  const handleAssess = async (decisionOverride) => {
+  const handleAssess = async () => {
     if (!selectedReport) return;
-
-    const nextDecision = decisionOverride || decision;
 
     setMessage("");
     setError("");
@@ -122,16 +120,15 @@ export default function InternshipAssessmentPage() {
 
     try {
       await apiClient.post(`/reports/${selectedReport.id}/assess`, {
-        decision: nextDecision,
+        decision,
         feedback,
       });
 
       setMessage(
         `Internship for ${selectedReport.companyName} was ${
-          nextDecision === "APPROVED" ? "approved" : "rejected"
+          decision === "APPROVED" ? "approved" : "rejected"
         } successfully.`,
       );
-      setDecision(nextDecision);
       setFeedback("");
       setSelectedId(null);
       await loadReports();
@@ -371,25 +368,11 @@ export default function InternshipAssessmentPage() {
                 {getAssessmentPhaseStatus(selectedReport) === "CERTIFIED" && (
                   <div className="company-admin-actions">
                     <button
-                      type="button"
-                      className="btn btn-success"
-                      onClick={() => handleAssess("APPROVED")}
+                      type="submit"
+                      className="btn btn-primary"
                       disabled={isSubmitting}
                     >
-                      {isSubmitting && decision === "APPROVED"
-                        ? "Saving..."
-                        : "Approve Internship"}
-                    </button>
-
-                    <button
-                      type="button"
-                      className="btn btn-danger"
-                      onClick={() => handleAssess("REJECTED")}
-                      disabled={isSubmitting}
-                    >
-                      {isSubmitting && decision === "REJECTED"
-                        ? "Saving..."
-                        : "Reject Internship"}
+                      {isSubmitting ? "Saving..." : "Submit Decision"}
                     </button>
                   </div>
                 )}
