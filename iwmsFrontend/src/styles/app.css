@@ -3010,3 +3010,22 @@
     padding: 20px 16px;
   }
 }
+
+.coord-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.coord-panel-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.coord-list {
+  flex: 1;
+}
+
+.coord-panel-footer {
+  margin-top: auto;
+}

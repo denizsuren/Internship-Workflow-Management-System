@@ -15,7 +15,7 @@ export default function HomePage() {
   const [reports, setReports] = useState([]);
   const [supervisorRequests, setSupervisorRequests] = useState([]);
   const [semesters, setSemesters] = useState([]);
-
+  const [publishedContent, setPublishedContent] = useState([]);
   const isCoordinatorLike =
     user?.role === "COORDINATOR" || user?.role === "ADMIN";
   const isStudent = user?.role === "STUDENT";
@@ -26,23 +26,28 @@ export default function HomePage() {
 
       try {
         if (isCoordinatorLike) {
-          const [reportsRes, requestsRes, semestersRes] = await Promise.all([
-            apiClient.get("/reports"),
-            apiClient.get("/supervisor-requests"),
-            apiClient.get("/semesters"),
-          ]);
+          const [reportsRes, requestsRes, semestersRes, contentRes] =
+            await Promise.all([
+              apiClient.get("/reports"),
+              apiClient.get("/supervisor-requests"),
+              apiClient.get("/semesters"),
+              apiClient.get("/content/published"),
+            ]);
 
           setReports(reportsRes.data || []);
           setSupervisorRequests(requestsRes.data || []);
           setSemesters(semestersRes.data || []);
+          setPublishedContent(contentRes.data || []);
         } else if (isStudent) {
-          const [reportsRes, requestsRes] = await Promise.all([
+          const [reportsRes, requestsRes, contentRes] = await Promise.all([
             apiClient.get("/reports"),
             apiClient.get("/supervisor-requests"),
+            apiClient.get("/content/published"),
           ]);
 
           setReports(reportsRes.data || []);
           setSupervisorRequests(requestsRes.data || []);
+          setPublishedContent(contentRes.data || []);
         }
       } catch (err) {
         console.error("Dashboard data could not be loaded", err);
@@ -117,7 +122,17 @@ export default function HomePage() {
       .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
       .slice(0, 2);
   }, [supervisorRequests]);
+  const publishedAnnouncements = useMemo(() => {
+    return publishedContent
+      .filter((item) => item.contentType === "ANNOUNCEMENT")
+      .slice(0, 3);
+  }, [publishedContent]);
 
+  const publishedFaqs = useMemo(() => {
+    return publishedContent
+      .filter((item) => item.contentType === "FAQ")
+      .slice(0, 3);
+  }, [publishedContent]);
   const studentCards = [
     {
       title: "Company Registration",
@@ -136,10 +151,6 @@ export default function HomePage() {
       text: "Create and track supervisor verification requests.",
       buttonLabel: "Open Requests",
       onClick: () => navigate("/supervisor-requests"),
-    },
-    {
-      title: "Current State",
-      text: "Track submitted, certified, and finalized internship outcomes from the current prototype workspace.",
     },
   ];
 
@@ -245,7 +256,9 @@ export default function HomePage() {
               </div>
 
               <div className="dashboard-placeholder-note">
-                Certification-aware status tracking is active. Reports marked as CERTIFIED are ready for the upcoming coordinator assessment flow.
+                Certification-aware status tracking is active. Reports marked as
+                CERTIFIED are ready for the upcoming coordinator assessment
+                flow.
               </div>
 
               <div className="coord-panel-footer">
@@ -357,6 +370,55 @@ export default function HomePage() {
               )}
             </div>
           ))}
+        </div>
+
+
+        <div className="coord-panel-grid" style={{ marginTop: 24 }}>
+          <div className="coord-panel">
+            <div className="coord-panel-header">
+              <h2 className="coord-panel-title">Latest Announcements</h2>
+            </div>
+
+            <div className="coord-panel-body">
+              <div className="coord-list">
+                {publishedAnnouncements.length === 0 && (
+                  <div>No published announcements yet.</div>
+                )}
+
+                {publishedAnnouncements.map((item) => (
+                  <div className="coord-list-item" key={item.id}>
+                    <div className="coord-list-main">
+                      <div className="coord-list-title">{item.title}</div>
+                      <div className="coord-list-sub">{item.body}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="coord-panel">
+            <div className="coord-panel-header">
+              <h2 className="coord-panel-title">Frequently Asked Questions</h2>
+            </div>
+
+            <div className="coord-panel-body">
+              <div className="coord-list">
+                {publishedFaqs.length === 0 && (
+                  <div>No published FAQ entries yet.</div>
+                )}
+
+                {publishedFaqs.map((item) => (
+                  <div className="coord-list-item" key={item.id}>
+                    <div className="coord-list-main">
+                      <div className="coord-list-title">{item.title}</div>
+                      <div className="coord-list-sub">{item.body}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </RolePageShell>
     );

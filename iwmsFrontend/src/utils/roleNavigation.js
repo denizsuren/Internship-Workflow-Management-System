@@ -39,10 +39,12 @@ export function getRoleNavigation(role) {
     case "ADMIN":
       return [
         { label: "Dashboard", path: "/" },
+        { label: "User Management", path: "/user-management" },
         { label: "Semester Management", path: "/semesters" },
         { label: "Supervisor Requests", path: "/supervisor-requests" },
         { label: "Assessments", path: "/assessments" },
         { label: "Company Registrations", path: "/companies" },
+        { label: "FAQ & Announcements", path: "/content-management" },
       ];
 
     case "ADVISOR":
