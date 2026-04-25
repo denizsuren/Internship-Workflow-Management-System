@@ -1,323 +1,324 @@
+/*light mode*/
 :root {
-    font-family: Inter, Arial, Helvetica, sans-serif;
-    color: #1f2937;
-    background: #f5f7fb;
-  }
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  color: #1f2937;
+  background: #f5f7fb;
+}
 
-  * {
-    box-sizing: border-box;
-  }
+* {
+  box-sizing: border-box;
+}
 
-  body {
-    margin: 0;
-    background: #f5f7fb;
-    color: #1f2937;
-  }
+body {
+  margin: 0;
+  background: #f5f7fb;
+  color: #1f2937;
+}
 
-  a {
-    text-decoration: none;
-  }
+a {
+  text-decoration: none;
+}
 
-  button,
-  input,
-  select {
-    font: inherit;
-  }
+button,
+input,
+select {
+  font: inherit;
+}
 
-  .app-shell {
-    min-height: 100vh;
-  }
+.app-shell {
+  min-height: 100vh;
+}
 
-  .topbar {
-    display: flex;
-    gap: 14px;
-    padding: 16px 24px;
-    border-bottom: 1px solid #e5e7eb;
-    background: #ffffff;
-    align-items: center;
-    flex-wrap: wrap;
-    position: sticky;
-    top: 0;
-    z-index: 20;
-  }
+.topbar {
+  display: flex;
+  gap: 14px;
+  padding: 16px 24px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #ffffff;
+  align-items: center;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
 
-  .topbar-links {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
+.topbar-links {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 
-  .topbar-link {
-    padding: 10px 14px;
-    border-radius: 10px;
-    color: #374151;
-    transition: 0.2s ease;
-  }
+.topbar-link {
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: #374151;
+  transition: 0.2s ease;
+}
 
-  .topbar-link:hover {
-    background: #eef2ff;
-    color: #312e81;
-  }
+.topbar-link:hover {
+  background: #eef2ff;
+  color: #312e81;
+}
 
-  .topbar-link.active {
-    background: #4f46e5;
-    color: white;
+.topbar-link.active {
+  background: #4f46e5;
+  color: white;
+}
+
+.topbar-user {
+  margin-left: auto;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: #374151;
+}
+
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: 42px;
+  font-weight: 800;
+  margin: 0 0 8px;
+  color: #111827;
+}
+
+.page-subtitle {
+  margin: 0;
+  color: #6b7280;
+  font-size: 16px;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  padding: 24px;
+}
+
+.card + .card {
+  margin-top: 20px;
+}
+
+.form-card {
+  max-width: 520px;
+}
+
+.form-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.form-field {
+  display: grid;
+  gap: 6px;
+}
+
+.form-label {
+  font-weight: 600;
+  color: #111827;
+  font-size: 14px;
+}
+
+.form-input,
+.form-select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background: #fff;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+.form-input:focus,
+.form-select:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+}
+
+.btn {
+  border: none;
+  border-radius: 12px;
+  padding: 11px 16px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: #4f46e5;
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #4338ca;
+}
+
+.btn-secondary {
+  background: #e5e7eb;
+  color: #111827;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #d1d5db;
+}
+
+.btn-danger {
+  background: #ef4444;
+  color: white;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #dc2626;
+}
+
+.btn-success {
+  background: #10b981;
+  color: white;
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #059669;
+}
+
+.message {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.message-success {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.message-error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.section-title {
+  margin: 0 0 16px;
+  font-size: 30px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.data-table-wrapper {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.data-table th,
+.data-table td {
+  border-bottom: 1px solid #e5e7eb;
+  padding: 14px 12px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.data-table th {
+  background: #f8fafc;
+  font-size: 14px;
+  color: #374151;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge-draft {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.badge-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-approved,
+.badge-active,
+.badge-verified {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.badge-inactive,
+.badge-completed {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.hero-list {
+  margin: 18px 0 0;
+  padding-left: 20px;
+  color: #374151;
+  line-height: 1.7;
+}
+
+.info-row {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+  color: #374151;
+}
+
+.info-label {
+  font-weight: 700;
+  color: #111827;
+}
+
+@media (max-width: 768px) {
+  .page-title {
+    font-size: 32px;
   }
 
   .topbar-user {
-    margin-left: auto;
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    color: #374151;
-  }
-
-  .page-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 32px 24px 48px;
-  }
-
-  .page-header {
-    margin-bottom: 24px;
-  }
-
-  .page-title {
-    font-size: 42px;
-    font-weight: 800;
-    margin: 0 0 8px;
-    color: #111827;
-  }
-
-  .page-subtitle {
-    margin: 0;
-    color: #6b7280;
-    font-size: 16px;
-  }
-
-  .card {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 18px;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-    padding: 24px;
-  }
-
-  .card + .card {
-    margin-top: 20px;
-  }
-
-  .form-card {
-    max-width: 520px;
-  }
-
-  .form-grid {
-    display: grid;
-    gap: 12px;
-  }
-
-  .form-field {
-    display: grid;
-    gap: 6px;
-  }
-
-  .form-label {
-    font-weight: 600;
-    color: #111827;
-    font-size: 14px;
-  }
-
-  .form-input,
-  .form-select {
+    margin-left: 0;
     width: 100%;
-    padding: 12px 14px;
-    border: 1px solid #d1d5db;
-    border-radius: 12px;
-    background: #fff;
-    outline: none;
-    transition: 0.2s ease;
+    justify-content: flex-start;
   }
+}
 
-  .form-input:focus,
-  .form-select:focus {
-    border-color: #6366f1;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
-  }
-
-  .btn {
-    border: none;
-    border-radius: 12px;
-    padding: 11px 16px;
-    cursor: pointer;
-    transition: 0.2s ease;
-  }
-
-  .btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .btn-primary {
-    background: #4f46e5;
-    color: white;
-  }
-
-  .btn-primary:hover:not(:disabled) {
-    background: #4338ca;
-  }
-
-  .btn-secondary {
-    background: #e5e7eb;
-    color: #111827;
-  }
-
-  .btn-secondary:hover:not(:disabled) {
-    background: #d1d5db;
-  }
-
-  .btn-danger {
-    background: #ef4444;
-    color: white;
-  }
-
-  .btn-danger:hover:not(:disabled) {
-    background: #dc2626;
-  }
-
-  .btn-success {
-    background: #10b981;
-    color: white;
-  }
-
-  .btn-success:hover:not(:disabled) {
-    background: #059669;
-  }
-
-  .message {
-    margin-top: 14px;
-    padding: 12px 14px;
-    border-radius: 12px;
-    font-weight: 500;
-  }
-
-  .message-success {
-    background: #ecfdf5;
-    color: #065f46;
-    border: 1px solid #a7f3d0;
-  }
-
-  .message-error {
-    background: #fef2f2;
-    color: #991b1b;
-    border: 1px solid #fecaca;
-  }
-
-  .section-title {
-    margin: 0 0 16px;
-    font-size: 30px;
-    font-weight: 800;
-    color: #111827;
-  }
-
-  .data-table-wrapper {
-    overflow-x: auto;
-  }
-
-  .data-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: #fff;
-  }
-
-  .data-table th,
-  .data-table td {
-    border-bottom: 1px solid #e5e7eb;
-    padding: 14px 12px;
-    text-align: left;
-    vertical-align: middle;
-  }
-
-  .data-table th {
-    background: #f8fafc;
-    font-size: 14px;
-    color: #374151;
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    border-radius: 999px;
-    padding: 6px 10px;
-    font-size: 12px;
-    font-weight: 700;
-  }
-
-  .badge-draft {
-    background: #e5e7eb;
-    color: #374151;
-  }
-
-  .badge-pending {
-    background: #fef3c7;
-    color: #92400e;
-  }
-
-  .badge-approved,
-  .badge-active,
-  .badge-verified {
-    background: #dcfce7;
-    color: #166534;
-  }
-
-  .badge-rejected {
-    background: #fee2e2;
-    color: #991b1b;
-  }
-
-  .badge-inactive,
-  .badge-completed {
-    background: #e0e7ff;
-    color: #3730a3;
-  }
-
-  .hero-list {
-    margin: 18px 0 0;
-    padding-left: 20px;
-    color: #374151;
-    line-height: 1.7;
-  }
-
-  .info-row {
-    display: flex;
-    gap: 8px;
-    margin: 8px 0;
-    color: #374151;
-  }
-
-  .info-label {
-    font-weight: 700;
-    color: #111827;
-  }
-
-  @media (max-width: 768px) {
-    .page-title {
-      font-size: 32px;
-    }
-
-    .topbar-user {
-      margin-left: 0;
-      width: 100%;
-      justify-content: flex-start;
-    }
-  }
-
-  /* LOGIN PAGE */
+/* LOGIN PAGE */
 
 .login-page {
   min-height: 100vh;
@@ -327,7 +328,7 @@
 }
 
 .login-left {
-  background: linear-gradient(180deg, #0f66ff 0%, #1258ea 100%);
+  background: none;
   color: white;
   padding: 48px 42px;
   display: flex;
@@ -3028,4 +3029,406 @@
 
 .coord-panel-footer {
   margin-top: auto;
+}
+
+
+
+/*dark mode*/
+[data-theme="dark"] body,
+[data-theme="dark"] .student-workspace,
+[data-theme="dark"] .admin-workspace,
+[data-theme="dark"] .student-main,
+[data-theme="dark"] .admin-main {
+  background: #0f0e13 !important;
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .student-sidebar,
+[data-theme="dark"] .admin-sidebar,
+[data-theme="dark"] .card,
+[data-theme="dark"] .report-card,
+[data-theme="dark"] .semester-record-card,
+[data-theme="dark"] .company-admin-list-card,
+[data-theme="dark"] .company-admin-detail-card,
+[data-theme="dark"] .assessment-list-card,
+[data-theme="dark"] .assessment-detail-card,
+[data-theme="dark"] .coord-panel,
+[data-theme="dark"] .coord-summary-card,
+[data-theme="dark"] .dashboard-card,
+[data-theme="dark"] .login-panel,
+[data-theme="dark"] .external-card,
+[data-theme="dark"] .semester-modal {
+  background: #17161e !important;
+  border-color: #2a2736 !important;
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .student-sidebar-link,
+[data-theme="dark"] .admin-sidebar-link {
+  color: #9991b8 !important;
+}
+
+[data-theme="dark"] .student-sidebar-link:hover,
+[data-theme="dark"] .admin-sidebar-link:hover,
+[data-theme="dark"] .student-sidebar-link.active,
+[data-theme="dark"] .admin-sidebar-link.active {
+  background: #231f3a !important;
+  color: #a78bfa !important;
+}
+
+[data-theme="dark"] .form-input,
+[data-theme="dark"] .form-select,
+[data-theme="dark"] .report-textarea,
+[data-theme="dark"] .external-input,
+[data-theme="dark"] .external-textarea,
+[data-theme="dark"] .external-select {
+  background: #1e1c27 !important;
+  border-color: #2a2736 !important;
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] .page-title,
+[data-theme="dark"] .admin-page-title,
+[data-theme="dark"] .report-card-title,
+[data-theme="dark"] .company-admin-detail-title,
+[data-theme="dark"] .assessment-list-title,
+[data-theme="dark"] .coord-list-title,
+[data-theme="dark"] .coord-panel-title,
+[data-theme="dark"] .semester-record-title,
+[data-theme="dark"] .dashboard-card-title {
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .student-breadcrumb,
+[data-theme="dark"] .coord-dashboard-subtitle,
+[data-theme="dark"] .admin-page-subtitle,
+[data-theme="dark"] .page-subtitle,
+[data-theme="dark"] .coord-list-sub,
+[data-theme="dark"] .coord-list-meta,
+[data-theme="dark"] .assessment-list-subtitle,
+[data-theme="dark"] .assessment-list-date,
+[data-theme="dark"] .dashboard-card-text {
+  color: #9991b8 !important;
+}
+
+[data-theme="dark"] .company-admin-field,
+[data-theme="dark"] .assessment-document-block,
+[data-theme="dark"] .external-summary-box,
+[data-theme="dark"] .status-timeline,
+[data-theme="dark"] .semester-record-meta,
+[data-theme="dark"] .company-admin-list-item,
+[data-theme="dark"] .assessment-list-item {
+  background: #1e1c27 !important;
+  border-color: #2a2736 !important;
+}
+
+[data-theme="dark"] .btn-secondary {
+  background: #1e1c27 !important;
+  color: #f0eefa !important;
+  border-color: #2a2736 !important;
+}
+
+
+[data-theme="dark"] .login-left {
+  background: linear-gradient(135deg, rgba(15,30,120,0.85) 0%, rgba(10,10,40,0.80) 100%) !important;
+}
+
+[data-theme="dark"] .login-left {
+  background: none !important;
+}
+
+[data-theme="dark"] .login-right,
+[data-theme="dark"] .external-access-page {
+  background: #0f0e13 !important;
+}
+[data-theme="dark"] .supervisor-request-card,
+[data-theme="dark"] .supervisor-guide-box,
+[data-theme="dark"] .supervisor-status-banner,
+[data-theme="dark"] .supervisor-status-banner.pending,
+[data-theme="dark"] .supervisor-status-banner.approved,
+[data-theme="dark"] .supervisor-status-banner.verified,
+[data-theme="dark"] .supervisor-status-banner.rejected,
+[data-theme="dark"] .coordinator-request-table-card,
+[data-theme="dark"] .supervisor-verify-card {
+  background: #17161e !important;
+  border-color: #2a2736 !important;
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .supervisor-guide-title {
+  color: #a78bfa !important;
+}
+
+[data-theme="dark"] .supervisor-guide-item,
+[data-theme="dark"] .supervisor-guide-step {
+  color: #9991b8 !important;
+  background: #231f3a !important;
+}
+
+[data-theme="dark"] .supervisor-request-card-title,
+[data-theme="dark"] .supervisor-request-meta-value,
+[data-theme="dark"] .coordinator-student-name {
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .supervisor-request-card-subtitle,
+[data-theme="dark"] .supervisor-request-meta-label,
+[data-theme="dark"] .coordinator-student-sub,
+[data-theme="dark"] .supervisor-helper-text {
+  color: #9991b8 !important;
+}
+
+[data-theme="dark"] .coordinator-company-title {
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .coordinator-company-email {
+  color: #a78bfa !important;
+}
+
+[data-theme="dark"] .request-tab {
+  color: #9991b8 !important;
+  background: transparent !important;
+}
+
+[data-theme="dark"] .request-tab.active {
+  color: #a78bfa !important;
+  border-bottom-color: #a78bfa !important;
+}
+
+[data-theme="dark"] .request-tabs {
+  border-bottom-color: #2a2736 !important;
+}
+
+[data-theme="dark"] .supervisor-guide-list,
+[data-theme="dark"] .supervisor-guide-item {
+  background: transparent !important;
+  border: none !important;
+}
+
+[data-theme="dark"] .supervisor-guide-box {
+  background: #1e1c27 !important;
+  border-color: #2a2736 !important;
+}
+
+[data-theme="dark"] .supervisor-guide-step {
+  background: #2a2736 !important;
+  color: #a78bfa !important;
+}
+
+[data-theme="dark"] .supervisor-guide-item {
+  border-bottom: 1px solid #2a2736 !important;
+  color: #9991b8 !important;
+}
+
+[data-theme="dark"] .supervisor-guide-item:last-child {
+  border-bottom: none !important;
+}
+[data-theme="dark"] .supervisor-page-stack,
+[data-theme="dark"] .supervisor-create-card,
+[data-theme="dark"] .supervisor-verify-card {
+  background: #17161e !important;
+  border-color: #2a2736 !important;
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .coordinator-request-table-card,
+[data-theme="dark"] .coordinator-request-table-header h2,
+[data-theme="dark"] .coordinator-request-table-header p {
+  background: #17161e !important;
+  color: #f0eefa !important;
+  border-color: #2a2736 !important;
+}
+
+[data-theme="dark"] .data-table {
+  background: #17161e !important;
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .data-table th {
+  background: #13121a !important;
+  color: #9991b8 !important;
+  border-color: #2a2736 !important;
+}
+
+[data-theme="dark"] .data-table td {
+  border-color: #2a2736 !important;
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .data-table tr:hover td {
+  background: #1e1c27 !important;
+}
+
+[data-theme="dark"] .request-tabs {
+  border-color: #2a2736 !important;
+}
+
+[data-theme="dark"] .request-tab {
+  color: #9991b8 !important;
+}
+
+[data-theme="dark"] .request-tab.active {
+  color: #a78bfa !important;
+  border-bottom-color: #a78bfa !important;
+}
+
+[data-theme="dark"] .student-sidebar-brand-title,
+[data-theme="dark"] .admin-sidebar-brand-title {
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .student-sidebar-brand-subtitle,
+[data-theme="dark"] .admin-sidebar-brand-subtitle {
+  color: #5e5878 !important;
+}
+
+[data-theme="dark"] .semester-modal {
+  background: #17161e !important;
+  border-color: #2a2736 !important;
+}
+
+[data-theme="dark"] .semester-modal-title,
+[data-theme="dark"] .semester-modal-close {
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .semester-modal-grid label,
+[data-theme="dark"] .form-label {
+  color: #9991b8 !important;
+}
+
+[data-theme="dark"] .semester-warning-box {
+  background: #2a1500 !important;
+  border-color: #7c3a00 !important;
+  color: #fbbf24 !important;
+}
+
+[data-theme="dark"] .semester-modal-overlay {
+  background: rgba(0, 0, 0, 0.6) !important;
+}
+
+
+[data-theme="dark"] .semester-record-meta-value {
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .semester-record-meta-label {
+  color: #9991b8 !important;
+}
+
+[data-theme="dark"] .semester-record-title {
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .semester-record-created {
+  color: #5e5878 !important;
+}
+
+[data-theme="dark"] .semester-upload-btn,
+[data-theme="dark"] .icon-btn {
+  background: #1e1c27 !important;
+  color: #f0eefa !important;
+  border-color: #2a2736 !important;
+}
+
+/*supervisor request dark mode*/
+[data-theme="dark"] .supervisor-request-meta-value,
+[data-theme="dark"] .supervisor-request-card-title,
+[data-theme="dark"] .supervisor-request-card-subtitle,
+[data-theme="dark"] .supervisor-request-meta-label,
+[data-theme="dark"] .coordinator-student-name,
+[data-theme="dark"] .coordinator-company-title,
+[data-theme="dark"] .coord-list-title {
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .supervisor-request-actions .btn-secondary {
+  background: #1e1c27 !important;
+  color: #f0eefa !important;
+  border-color: #2a2736 !important;
+}
+
+[data-theme="dark"] .supervisor-status-banner strong {
+  color: inherit !important;
+}
+
+
+[data-theme="dark"] .student-sidebar-user-name,
+[data-theme="dark"] .admin-sidebar-user-name {
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .student-sidebar-user-role,
+[data-theme="dark"] .admin-sidebar-user-role {
+  color: #5e5878 !important;
+}
+
+[data-theme="dark"] .student-sidebar-user-avatar,
+[data-theme="dark"] .admin-sidebar-user-avatar {
+  background: #231f3a !important;
+  color: #a78bfa !important;
+}
+
+/*dark theme writings*/
+[data-theme="dark"] .student-breadcrumb {
+  color: #5e5878 !important;
+}
+
+[data-theme="dark"] .student-breadcrumb strong {
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .report-header h1,
+[data-theme="dark"] .report-header p,
+[data-theme="dark"] .report-drafts-title {
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .report-draft-company {
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .report-draft-meta {
+  color: #9991b8 !important;
+}
+
+[data-theme="dark"] .report-draft-card {
+  background: #17161e !important;
+  border-color: #2a2736 !important;
+}
+
+[data-theme="dark"] .report-card {
+  background: #17161e !important;
+  border-color: #2a2736 !important;
+}
+
+[data-theme="dark"] .report-card-title {
+  color: #f0eefa !important;
+}
+
+[data-theme="dark"] .report-field-label {
+  color: #9991b8 !important;
+}
+
+[data-theme="dark"] .report-tab {
+  color: #9991b8 !important;
+}
+
+[data-theme="dark"] .report-tab.active {
+  color: #a78bfa !important;
+  border-bottom-color: #a78bfa !important;
+}
+
+[data-theme="dark"] .report-tabs {
+  border-bottom-color: #2a2736 !important;
+}
+
+[data-theme="dark"] .report-info-banner {
+  background: #0c1a2e !important;
+  border-color: #1e3a5f !important;
+  color: #38bdf8 !important;
 }

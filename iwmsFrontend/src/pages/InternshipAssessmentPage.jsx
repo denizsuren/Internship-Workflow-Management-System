@@ -21,16 +21,16 @@ export default function InternshipAssessmentPage() {
 
   function getAssessmentPhaseStatus(report) {
     if (
-      report.status === "CERTIFIED" ||
-      report.status === "APPROVED" ||
-      report.status === "REJECTED"
+        report.status === "CERTIFIED" ||
+        report.status === "APPROVED" ||
+        report.status === "REJECTED"
     ) {
       return report.status;
     }
 
     if (
-      report.status === "PENDING" &&
-      report.certificationStatus === "CERTIFIED"
+        report.status === "PENDING" &&
+        report.certificationStatus === "CERTIFIED"
     ) {
       return "CERTIFIED";
     }
@@ -44,9 +44,9 @@ export default function InternshipAssessmentPage() {
       const data = (response.data || []).filter((report) => {
         const phaseStatus = getAssessmentPhaseStatus(report);
         return (
-          phaseStatus === "CERTIFIED" ||
-          phaseStatus === "APPROVED" ||
-          phaseStatus === "REJECTED"
+            phaseStatus === "CERTIFIED" ||
+            phaseStatus === "APPROVED" ||
+            phaseStatus === "REJECTED"
         );
       });
       setReports(data);
@@ -62,15 +62,15 @@ export default function InternshipAssessmentPage() {
   const filteredReports = useMemo(() => {
     if (activeTab === "ALL") {
       return [...reports].sort(
-        (a, b) => new Date(b.assessedAt || b.certifiedAt || b.createdAt || 0) - new Date(a.assessedAt || a.certifiedAt || a.createdAt || 0),
+          (a, b) => new Date(b.assessedAt || b.certifiedAt || b.createdAt || 0) - new Date(a.assessedAt || a.certifiedAt || a.createdAt || 0),
       );
     }
 
     return reports
-      .filter((report) => getAssessmentPhaseStatus(report) === activeTab)
-      .sort(
-        (a, b) => new Date(b.assessedAt || b.certifiedAt || b.createdAt || 0) - new Date(a.assessedAt || a.certifiedAt || a.createdAt || 0),
-      );
+        .filter((report) => getAssessmentPhaseStatus(report) === activeTab)
+        .sort(
+            (a, b) => new Date(b.assessedAt || b.certifiedAt || b.createdAt || 0) - new Date(a.assessedAt || a.certifiedAt || a.createdAt || 0),
+        );
   }, [reports, activeTab]);
 
   useEffect(() => {
@@ -125,9 +125,9 @@ export default function InternshipAssessmentPage() {
       });
 
       setMessage(
-        `Internship for ${selectedReport.companyName} was ${
-          decision === "APPROVED" ? "approved" : "rejected"
-        } successfully.`,
+          `Internship for ${selectedReport.companyName} was ${
+              decision === "APPROVED" ? "approved" : "rejected"
+          } successfully.`,
       );
       setFeedback("");
       setSelectedId(null);
@@ -159,228 +159,277 @@ export default function InternshipAssessmentPage() {
   };
 
   return (
-    <RolePageShell>
-      <div className="admin-topbar">
-        <div>
-          <div className="student-breadcrumb">
-            IWMS &nbsp;&gt;&nbsp; <strong>Assess Internships</strong>
-          </div>
-          <h1 className="admin-page-title">Internship Assessment</h1>
-          <p className="coord-dashboard-subtitle">
-            Review certified internship reports, record final decisions, and provide coordinator feedback.
-          </p>
-        </div>
-
-        <div className="student-topbar-actions">
-          <div className="company-admin-summary-chip">
-            Ready for assessment: <strong>{counts.CERTIFIED}</strong>
-          </div>
-          <button className="btn btn-secondary" onClick={handleSignOut}>
-            Sign Out
-          </button>
-        </div>
-      </div>
-
-      {message && <div className="message message-success">{message}</div>}
-      {error && <div className="message message-error">{error}</div>}
-
-      {reports.length === 0 && (
-        <div className="report-info-banner">
-          Only reports with <strong>CERTIFIED</strong> status appear here. Complete the
-          supervisor certification flow first.
-        </div>
-      )}
-
-      <div className="assessment-grid">
-        <section className="assessment-list-card">
-          <div className="company-admin-tabs">
-            {tabs.map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                className={`company-admin-tab ${activeTab === tab ? "active" : ""}`}
-                onClick={() => setActiveTab(tab)}
-              >
-                {tab} ({counts[tab]})
-              </button>
-            ))}
+      <RolePageShell>
+        <div className="admin-topbar">
+          <div>
+            <div className="student-breadcrumb">
+              IWMS &nbsp;&gt;&nbsp; <strong>Assess Internships</strong>
+            </div>
+            <h1 className="admin-page-title">Internship Assessment</h1>
+            <p className="coord-dashboard-subtitle">
+              Review certified internship reports, record final decisions, and provide coordinator feedback.
+            </p>
           </div>
 
-          <div className="assessment-list">
-            {filteredReports.length === 0 && (
-              <div className="company-admin-empty">No internship reports in this view.</div>
-            )}
+          <div className="student-topbar-actions">
+            <div className="company-admin-summary-chip">
+              Ready for assessment: <strong>{counts.CERTIFIED}</strong>
+            </div>
+            <button className="btn btn-secondary" onClick={handleSignOut}>
+              Sign Out
+            </button>
+          </div>
+        </div>
 
-            {filteredReports.map((report) => (
-              <button
-                key={report.id}
-                type="button"
-                className={`assessment-list-item ${report.id === selectedId ? "selected" : ""}`}
-                onClick={() => setSelectedId(report.id)}
-              >
-                <div>
-                  <div className="assessment-list-title">
-                    {report.companyName || "Unknown company"}
-                  </div>
-                  <div className="assessment-list-subtitle">
-                    Student #{report.studentId}
-                  </div>
-                  <div className="assessment-list-date">
-                    {report.certifiedAt
-                      ? `Certified ${new Date(report.certifiedAt).toLocaleDateString()}`
-                      : `Submitted ${new Date(report.createdAt || 0).toLocaleDateString()}`}
-                  </div>
-                </div>
+        {message && <div className="message message-success">{message}</div>}
+        {error && <div className="message message-error">{error}</div>}
 
-                <span className={getStatusBadgeClass(getAssessmentPhaseStatus(report) || report.status)}>
+        {reports.length === 0 && (
+            <div style={{
+              display: "flex", alignItems: "center", gap: 12,
+              padding: "14px 18px", borderRadius: 14,
+              background: "#eff6ff", border: "1px solid #bfdbfe",
+              color: "#1d4ed8", fontSize: 14, marginBottom: 20,
+            }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              Only reports with <strong style={{ margin: "0 4px" }}>CERTIFIED</strong> status appear here. Complete the supervisor certification flow first.
+            </div>
+        )}
+
+        <div className="assessment-grid">
+          <section className="assessment-list-card">
+            <div style={{
+              display: "flex", gap: 4, flexWrap: "wrap",
+              borderBottom: "1px solid #e5e7eb", marginBottom: 16, paddingBottom: 0,
+            }}>
+              {[
+                { key: "CERTIFIED", label: "Certified",  color: "#0f766e", bg: "#ecfeff" },
+                { key: "APPROVED",  label: "Approved",   color: "#16a34a", bg: "#ecfdf5" },
+                { key: "REJECTED",  label: "Rejected",   color: "#dc2626", bg: "#fef2f2" },
+                { key: "ALL",       label: "All",        color: "#4f46e5", bg: "#eef2ff" },
+              ].map((tab) => (
+                  <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setActiveTab(tab.key)}
+                      style={{
+                        padding: "10px 16px",
+                        border: "none",
+                        background: "transparent",
+                        cursor: "pointer",
+                        fontWeight: 700,
+                        fontSize: 14,
+                        color: activeTab === tab.key ? tab.color : "#64748b",
+                        borderBottom: activeTab === tab.key ? `3px solid ${tab.color}` : "3px solid transparent",
+                        marginBottom: -1,
+                        transition: "all 0.15s",
+                        display: "flex", alignItems: "center", gap: 6,
+                      }}
+                  >
+                    {tab.label}
+                    <span style={{
+                      fontSize: 11, fontWeight: 700,
+                      padding: "2px 7px", borderRadius: 999,
+                      background: activeTab === tab.key ? tab.bg : "#f1f5f9",
+                      color: activeTab === tab.key ? tab.color : "#94a3b8",
+                    }}>
+        {counts[tab.key]}
+      </span>
+                  </button>
+              ))}
+            </div>
+            <div className="assessment-list">
+              {filteredReports.length === 0 && (
+                  <div style={{
+                    display: "flex", flexDirection: "column",
+                    alignItems: "center", justifyContent: "center",
+                    padding: "48px 20px", textAlign: "center", gap: 10,
+                  }}>
+                    <div style={{ fontSize: 36, opacity: 0.4 }}>📋</div>
+                    <div style={{ fontWeight: 600, color: "#374151", fontSize: 15 }}>
+                      No reports in this view
+                    </div>
+                    <div style={{ fontSize: 13, color: "#94a3b8", maxWidth: 260, lineHeight: 1.6 }}>
+                      {activeTab === "CERTIFIED" && "Reports appear here once they reach CERTIFIED status."}
+                      {activeTab === "APPROVED" && "No approved reports yet. Assess a certified report to see it here."}
+                      {activeTab === "REJECTED" && "No rejected reports."}
+                      {activeTab === "ALL" && "No reports have reached the assessment stage yet."}
+                    </div>
+                  </div>
+              )}
+
+              {filteredReports.map((report) => (
+                  <button
+                      key={report.id}
+                      type="button"
+                      className={`assessment-list-item ${report.id === selectedId ? "selected" : ""}`}
+                      onClick={() => setSelectedId(report.id)}
+                  >
+                    <div>
+                      <div className="assessment-list-title">
+                        {report.companyName || "Unknown company"}
+                      </div>
+                      <div className="assessment-list-subtitle">
+                        Student #{report.studentId}
+                      </div>
+                      <div className="assessment-list-date">
+                        {report.certifiedAt
+                            ? `Certified ${new Date(report.certifiedAt).toLocaleDateString()}`
+                            : `Submitted ${new Date(report.createdAt || 0).toLocaleDateString()}`}
+                      </div>
+                    </div>
+
+                    <span className={getStatusBadgeClass(getAssessmentPhaseStatus(report) || report.status)}>
                   {getAssessmentPhaseStatus(report) || report.status}
                 </span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section className="assessment-detail-card">
-          {!selectedReport && (
-            <div className="company-admin-empty">
-              Select a report to review assessment details.
+                  </button>
+              ))}
             </div>
-          )}
+          </section>
 
-          {selectedReport && (
-            <>
-              <div className="company-admin-detail-header">
-                <div>
-                  <h2 className="company-admin-detail-title">
-                    {selectedReport.companyName}
-                  </h2>
-                  <p className="company-admin-detail-domain">
-                    Student #{selectedReport.studentId}
-                  </p>
+          <section className="assessment-detail-card">
+            {!selectedReport && (
+                <div className="company-admin-empty">
+                  Select a report to review assessment details.
                 </div>
+            )}
 
-                <span className={getStatusBadgeClass(getAssessmentPhaseStatus(selectedReport) || selectedReport.status)}>
+            {selectedReport && (
+                <>
+                  <div className="company-admin-detail-header">
+                    <div>
+                      <h2 className="company-admin-detail-title">
+                        {selectedReport.companyName}
+                      </h2>
+                      <p className="company-admin-detail-domain">
+                        Student #{selectedReport.studentId}
+                      </p>
+                    </div>
+
+                    <span className={getStatusBadgeClass(getAssessmentPhaseStatus(selectedReport) || selectedReport.status)}>
                   {getAssessmentPhaseStatus(selectedReport) || selectedReport.status}
                 </span>
-              </div>
-
-              <div className="assessment-detail-grid">
-                <div className="company-admin-field">
-                  <span>Internship Period</span>
-                  <strong>
-                    {selectedReport.startDate} - {selectedReport.endDate}
-                  </strong>
-                </div>
-
-                <div className="company-admin-field">
-                  <span>Attendance</span>
-                  <strong>{selectedReport.attendanceRate}%</strong>
-                </div>
-
-                <div className="company-admin-field">
-                  <span>Certified By</span>
-                  <strong>{selectedReport.certifiedByEmail || "Not available"}</strong>
-                </div>
-
-                <div className="company-admin-field">
-                  <span>Certified At</span>
-                  <strong>{formatDateTime(selectedReport.certifiedAt)}</strong>
-                </div>
-
-                <div className="company-admin-field">
-                  <span>Certification Method</span>
-                  <strong>{selectedReport.certificationMethod || "Not available"}</strong>
-                </div>
-
-                <div className="company-admin-field">
-                  <span>Signed Document</span>
-                  <strong>{selectedReport.signedDocumentName || "Not provided"}</strong>
-                </div>
-              </div>
-
-              <div className="assessment-document-block">
-                <h3 className="assessment-document-title">Internship Result Summary</h3>
-                <p className="assessment-document-body">
-                  {selectedReport.internshipResultSummary ||
-                    selectedReport.supervisorEvaluation ||
-                    "No supervisor summary submitted yet."}
-                </p>
-              </div>
-
-              <div className="assessment-document-block">
-                <h3 className="assessment-document-title">Report Evaluation Summary</h3>
-                <p className="assessment-document-body">
-                  {selectedReport.reportEvaluationSummary ||
-                    "No report evaluation submitted yet."}
-                </p>
-              </div>
-
-              <div className="assessment-document-block">
-                <h3 className="assessment-document-title">Supervisor Comments</h3>
-                <p className="assessment-document-body">
-                  {selectedReport.supervisorComments ||
-                    selectedReport.supervisorComment ||
-                    "No extra supervisor comments."}
-                </p>
-              </div>
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleAssess();
-                }}
-              >
-                <div className="assessment-detail-grid">
-                  <div>
-                    <label className="form-label">Decision</label>
-                    <select
-                      className="form-input"
-                      value={decision}
-                      onChange={(e) => setDecision(e.target.value)}
-                      disabled={getAssessmentPhaseStatus(selectedReport) !== "CERTIFIED"}
-                    >
-                      <option value="APPROVED">Approve</option>
-                      <option value="REJECTED">Reject</option>
-                    </select>
                   </div>
-                </div>
 
-                <div className="company-admin-note-block">
-                  <label className="form-label">Coordinator Feedback</label>
-                  <textarea
-                    className="report-textarea company-admin-textarea"
-                    value={feedback}
-                    onChange={(event) => setFeedback(event.target.value)}
-                    placeholder="Write the final coordinator assessment feedback."
-                    rows={5}
-                    disabled={getAssessmentPhaseStatus(selectedReport) !== "CERTIFIED"}
-                  />
-                </div>
+                  <div className="assessment-detail-grid">
+                    <div className="company-admin-field">
+                      <span>Internship Period</span>
+                      <strong>
+                        {selectedReport.startDate} - {selectedReport.endDate}
+                      </strong>
+                    </div>
 
-                {selectedReport.assessedAt && (
-                  <div className="assessment-history-box">
-                    <strong>Last assessment:</strong>{" "}
-                    {selectedReport.assessedByEmail || "Coordinator"} ·{" "}
-                    {formatDateTime(selectedReport.assessedAt)}
+                    <div className="company-admin-field">
+                      <span>Attendance</span>
+                      <strong>{selectedReport.attendanceRate}%</strong>
+                    </div>
+
+                    <div className="company-admin-field">
+                      <span>Certified By</span>
+                      <strong>{selectedReport.certifiedByEmail || "Not available"}</strong>
+                    </div>
+
+                    <div className="company-admin-field">
+                      <span>Certified At</span>
+                      <strong>{formatDateTime(selectedReport.certifiedAt)}</strong>
+                    </div>
+
+                    <div className="company-admin-field">
+                      <span>Certification Method</span>
+                      <strong>{selectedReport.certificationMethod || "Not available"}</strong>
+                    </div>
+
+                    <div className="company-admin-field">
+                      <span>Signed Document</span>
+                      <strong>{selectedReport.signedDocumentName || "Not provided"}</strong>
+                    </div>
                   </div>
-                )}
 
-                {getAssessmentPhaseStatus(selectedReport) === "CERTIFIED" && (
-                  <div className="company-admin-actions">
-                    <button
-                      type="submit"
-                      className="btn btn-primary"
-                      disabled={isSubmitting}
-                    >
-                      {isSubmitting ? "Saving..." : "Submit Decision"}
-                    </button>
+                  <div className="assessment-document-block">
+                    <h3 className="assessment-document-title">Internship Result Summary</h3>
+                    <p className="assessment-document-body">
+                      {selectedReport.internshipResultSummary ||
+                          selectedReport.supervisorEvaluation ||
+                          "No supervisor summary submitted yet."}
+                    </p>
                   </div>
-                )}
-              </form>
-            </>
-          )}
-        </section>
-      </div>
-    </RolePageShell>
+
+                  <div className="assessment-document-block">
+                    <h3 className="assessment-document-title">Report Evaluation Summary</h3>
+                    <p className="assessment-document-body">
+                      {selectedReport.reportEvaluationSummary ||
+                          "No report evaluation submitted yet."}
+                    </p>
+                  </div>
+
+                  <div className="assessment-document-block">
+                    <h3 className="assessment-document-title">Supervisor Comments</h3>
+                    <p className="assessment-document-body">
+                      {selectedReport.supervisorComments ||
+                          selectedReport.supervisorComment ||
+                          "No extra supervisor comments."}
+                    </p>
+                  </div>
+
+                  <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        handleAssess();
+                      }}
+                  >
+                    <div className="assessment-detail-grid">
+                      <div>
+                        <label className="form-label">Decision</label>
+                        <select
+                            className="form-input"
+                            value={decision}
+                            onChange={(e) => setDecision(e.target.value)}
+                            disabled={getAssessmentPhaseStatus(selectedReport) !== "CERTIFIED"}
+                        >
+                          <option value="APPROVED">Approve</option>
+                          <option value="REJECTED">Reject</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="company-admin-note-block">
+                      <label className="form-label">Coordinator Feedback</label>
+                      <textarea
+                          className="report-textarea company-admin-textarea"
+                          value={feedback}
+                          onChange={(event) => setFeedback(event.target.value)}
+                          placeholder="Write the final coordinator assessment feedback."
+                          rows={5}
+                          disabled={getAssessmentPhaseStatus(selectedReport) !== "CERTIFIED"}
+                      />
+                    </div>
+
+                    {selectedReport.assessedAt && (
+                        <div className="assessment-history-box">
+                          <strong>Last assessment:</strong>{" "}
+                          {selectedReport.assessedByEmail || "Coordinator"} ·{" "}
+                          {formatDateTime(selectedReport.assessedAt)}
+                        </div>
+                    )}
+
+                    {getAssessmentPhaseStatus(selectedReport) === "CERTIFIED" && (
+                        <div className="company-admin-actions">
+                          <button
+                              type="submit"
+                              className="btn btn-primary"
+                              disabled={isSubmitting}
+                          >
+                            {isSubmitting ? "Saving..." : "Submit Decision"}
+                          </button>
+                        </div>
+                    )}
+                  </form>
+                </>
+            )}
+          </section>
+        </div>
+      </RolePageShell>
   );
 }
