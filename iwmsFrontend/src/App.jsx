@@ -3,6 +3,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import InternshipReportPage from "./pages/InternshipReportPage";
+import StatusTrackingPage from "./pages/StatusTrackingPage";
 import SemesterManagementPage from "./pages/SemesterManagementPage";
 import SupervisorRequestPage from "./pages/SupervisorRequestPage";
 import SupervisorAccessPage from "./pages/SupervisorAccessPage";
@@ -34,6 +35,15 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["STUDENT"]}>
               <InternshipReportPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/status"
+          element={
+            <ProtectedRoute allowedRoles={["STUDENT"]}>
+              <StatusTrackingPage />
             </ProtectedRoute>
           }
         />

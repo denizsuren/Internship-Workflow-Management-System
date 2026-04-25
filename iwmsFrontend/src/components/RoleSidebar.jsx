@@ -79,39 +79,19 @@ export default function RoleSidebar() {
 
 
         </div>
-        <div style={{
-          padding: "10px 18px",
-          background: theme === "dark" ? "rgba(167,139,250,0.08)" : "rgba(91,63,212,0.05)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}>
-  <span style={{
-    fontSize: 12,
-    color: "var(--text-muted)",
-    fontStyle: "italic",
-    letterSpacing: "0.02em",
-  }}>
-    {theme === "dark" ? "Dark mode" : "Light mode"}
-  </span>
-          <button
-              onClick={toggleTheme}
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: 8,
-                border: "none",
-                background: "transparent",
-                cursor: "pointer",
-                fontSize: 15,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-          >
+        <button
+            type="button"
+            className="sidebar-theme-toggle"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+        >
+          <span className="sidebar-theme-toggle-label">
+            {theme === "dark" ? "Dark mode" : "Light mode"}
+          </span>
+          <span className="sidebar-theme-toggle-icon" aria-hidden="true">
             {theme === "dark" ? "☀️" : "🌙"}
-          </button>
-        </div>
+          </span>
+        </button>
         <div className={`${prefix}-sidebar-user`}>
           <div className={`${prefix}-sidebar-user-avatar`}>{initials}</div>
 

@@ -24,6 +24,7 @@ export default function InternshipReportPage() {
   const [form, setForm] = useState(emptyForm);
   const [reports, setReports] = useState([]);
   const [editingId, setEditingId] = useState(null);
+  const [originalDraftForm, setOriginalDraftForm] = useState(null);
   const [activeTab, setActiveTab] = useState(1);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -81,19 +82,81 @@ export default function InternshipReportPage() {
     });
   };
 
+  const buildReportPayload = () => ({
+    studentId,
+    companyName: form.companyName,
+    startDate: form.startDate,
+    endDate: form.endDate,
+    attendanceRate: form.attendanceRate === "" ? null : Number(form.attendanceRate),
+    reportFileName: form.reportFileName,
+  });
+
+  const getComparableForm = (source) => ({
+    companyName: source.companyName || "",
+    startDate: source.startDate || "",
+    endDate: source.endDate || "",
+    attendanceRate: source.attendanceRate === "" || source.attendanceRate === null || source.attendanceRate === undefined
+      ? ""
+      : Number(source.attendanceRate),
+    reportFileName: source.reportFileName || "",
+  });
+
+  const hasDraftChanges = () => {
+    if (!originalDraftForm) return true;
+
+    return JSON.stringify(getComparableForm(form)) !== JSON.stringify(originalDraftForm);
+  };
+
+  const validateReportForm = ({ requirePdf }) => {
+    const attendanceRate = form.attendanceRate === "" ? null : Number(form.attendanceRate);
+
+    if (attendanceRate === null || Number.isNaN(attendanceRate)) {
+      return "Attendance rate is required";
+    }
+
+    if (attendanceRate < 0 || attendanceRate > 100) {
+      return "Attendance rate must be between 0 and 100";
+    }
+
+    if (requirePdf && !form.reportFileName.trim()) {
+      return "Signed PDF report is required";
+    }
+
+    if (requirePdf && !form.reportFileName.trim().toLowerCase().endsWith(".pdf")) {
+      return "Report file must be a PDF";
+    }
+
+    return "";
+  };
+
   const handleSave = async () => {
     setError("");
     setMessage("");
 
+    const validationError = validateReportForm({ requirePdf: false });
+    if (validationError) {
+      setError(validationError);
+      return null;
+    }
+
+    if (editingId && !hasDraftChanges()) {
+      setMessage("No changes to save.");
+      return editingId;
+    }
+
+    const payload = buildReportPayload();
+
     try {
       if (editingId) {
-        await apiClient.put(`/reports/${editingId}`, { ...form, studentId });
+        await apiClient.put(`/reports/${editingId}`, payload);
+        setOriginalDraftForm(getComparableForm(payload));
         setMessage("Report draft updated successfully.");
         await loadReports();
         return editingId;
       } else {
-        const res = await apiClient.post("/reports", { ...form, studentId });
+        const res = await apiClient.post("/reports", payload);
         setEditingId(res.data.id);
+        setOriginalDraftForm(getComparableForm(res.data));
         setMessage("Report draft saved successfully.");
         await loadReports();
         return res.data.id;
@@ -108,15 +171,27 @@ export default function InternshipReportPage() {
     setError("");
     setMessage("");
 
+    const validationError = validateReportForm({ requirePdf: true });
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    const payload = buildReportPayload();
+
     try {
       let reportId = editingId;
 
       if (reportId) {
-        await apiClient.put(`/reports/${reportId}`, form);
+        if (hasDraftChanges()) {
+          const updateRes = await apiClient.put(`/reports/${reportId}`, payload);
+          setOriginalDraftForm(getComparableForm(updateRes.data));
+        }
       } else {
-        const createRes = await apiClient.post("/reports", form);
+        const createRes = await apiClient.post("/reports", payload);
         reportId = createRes.data.id;
         setEditingId(reportId);
+        setOriginalDraftForm(getComparableForm(createRes.data));
       }
 
       await apiClient.post(`/reports/${reportId}/submit`);
@@ -130,9 +205,15 @@ export default function InternshipReportPage() {
     setError("");
     setMessage("");
 
+    const validationError = validateReportForm({ requirePdf: true });
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
     let targetId = editingId;
 
-    if (!targetId) {
+    if (!targetId || hasDraftChanges()) {
       targetId = await handleSave();
       if (!targetId) {
         return;
@@ -145,14 +226,17 @@ export default function InternshipReportPage() {
   const handleEdit = (report) => {
     if (report.submitted || report.status === "PENDING") return;
 
-    setForm({
+    const draftForm = {
+      studentId: report.studentId || studentId,
       companyName: report.companyName || "",
       startDate: report.startDate || "",
       endDate: report.endDate || "",
       attendanceRate: report.attendanceRate || "",
       reportFileName: report.reportFileName || "",
-    });
+    };
 
+    setForm(draftForm);
+    setOriginalDraftForm(getComparableForm(draftForm));
     setEditingId(report.id);
     setActiveTab(1);
     setError("");
@@ -169,6 +253,7 @@ export default function InternshipReportPage() {
 
       if (editingId === id) {
         setEditingId(null);
+        setOriginalDraftForm(null);
         setForm({
           ...emptyForm,
           studentId,
@@ -433,6 +518,8 @@ export default function InternshipReportPage() {
                 className="form-input"
                 name="attendanceRate"
                 type="number"
+                min={0}
+                max={100}
                 value={form.attendanceRate}
                 onChange={handleChange}
                 placeholder="95"

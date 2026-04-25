@@ -124,6 +124,8 @@ export default function LoginPage() {
         <div style={{ position: "absolute", top: 20, right: 20 }}>
           <button
             onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             style={{
               width: 36, height: 36, borderRadius: 8,
               border: "1px solid #e5e7eb",
@@ -137,9 +139,9 @@ export default function LoginPage() {
         </div>
 
         <div className="login-panel">
-          <h1 className="login-panel-title">Sign In</h1>
+          <h1 className="login-panel-title">Log In</h1>
           <p className="login-panel-subtitle">
-            Students and staff can sign in with seeded demo accounts for the
+            Students and staff can log in with seeded demo accounts for the
             current prototype.
           </p>
 
@@ -190,7 +192,7 @@ export default function LoginPage() {
             </div>
 
             <button className="btn btn-primary login-primary-btn" type="submit">
-              Sign In
+              Log In
             </button>
           </form>
 
