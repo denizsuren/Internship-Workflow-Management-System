@@ -4,6 +4,7 @@ import com.eternia.iwmsBackend.common.exception.BadRequestException;
 import com.eternia.iwmsBackend.common.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -80,6 +81,11 @@ public class InternshipSemesterService {
 
         if (semester.getEndDate().isBefore(semester.getStartDate())) {
             throw new BadRequestException("End date cannot be before start date");
+        }
+
+        long totalDays = ChronoUnit.DAYS.between(semester.getStartDate(), semester.getEndDate()) + 1;
+        if (totalDays < 20) {
+            throw new BadRequestException("Internship period must be at least 20 days.");
         }
 
         if (semester.getSubmissionDeadline().isBefore(semester.getStartDate())) {

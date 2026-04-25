@@ -23,6 +23,7 @@ export default function SemesterManagementPage() {
   const [editingId, setEditingId] = useState(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [modalError, setModalError] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [confirmDeactivateId, setConfirmDeactivateId] = useState(null);
@@ -54,12 +55,14 @@ export default function SemesterManagementPage() {
       ...form,
       [e.target.name]: e.target.value,
     });
+    setModalError("");
   };
 
   const openCreateModal = () => {
     setForm(emptyForm);
     setEditingId(null);
     setError("");
+    setModalError("");
     setMessage("");
     setIsModalOpen(true);
   };
@@ -75,6 +78,7 @@ export default function SemesterManagementPage() {
     });
     setEditingId(semester.id);
     setError("");
+    setModalError("");
     setMessage("");
     setIsModalOpen(true);
   };
@@ -83,12 +87,45 @@ export default function SemesterManagementPage() {
     setIsModalOpen(false);
     setForm(emptyForm);
     setEditingId(null);
+    setModalError("");
+  };
+
+  const validateSemesterDates = () => {
+    if (!form.startDate || !form.endDate) {
+      return "";
+    }
+
+    const startDate = new Date(form.startDate);
+    const endDate = new Date(form.endDate);
+
+    if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+      return "";
+    }
+
+    if (endDate < startDate) {
+      return "End date cannot be before start date";
+    }
+
+    const dayInMs = 24 * 60 * 60 * 1000;
+    const totalDays = Math.floor((endDate - startDate) / dayInMs) + 1;
+    if (totalDays < 20) {
+      return "Internship period must be at least 20 days.";
+    }
+
+    return "";
   };
 
   const handleSave = async (e) => {
     e.preventDefault();
     setMessage("");
     setError("");
+    setModalError("");
+
+    const validationError = validateSemesterDates();
+    if (validationError) {
+      setModalError(validationError);
+      return;
+    }
 
     try {
       if (editingId) {
@@ -102,7 +139,7 @@ export default function SemesterManagementPage() {
       closeModal();
       loadSemesters();
     } catch (err) {
-      setError(err.response?.data?.message || "Save failed");
+      setModalError(err.response?.data?.message || "Save failed");
     }
   };
 
@@ -222,7 +259,7 @@ export default function SemesterManagementPage() {
       </div>
 
       {message && <div className="message message-success">{message}</div>}
-      {error && <div className="message message-error">{error}</div>}
+      {error && !isModalOpen && <div className="message message-error">{error}</div>}
 
       <ConfirmDialog
         open={confirmDeleteId !== null}
@@ -450,6 +487,12 @@ export default function SemesterManagementPage() {
                       {activeSemester.semesterName}
                     </>
                   )}
+                </div>
+              )}
+
+              {modalError && (
+                <div className="semester-modal-error" role="alert">
+                  {modalError}
                 </div>
               )}
 
