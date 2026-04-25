@@ -13,6 +13,7 @@ export function getReadableRole(role) {
   return map[role] || role || "User";
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 const Icon = ({ d }) => (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -46,6 +47,7 @@ export function getRoleNavigation(role) {
     return [
       { path: "/",                   label: "Dashboard",        icon: <Icon d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> },
       { path: "/reports",            label: "Internship Report",icon: <Icon d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8" /> },
+      { path: "/status",             label: "Status Tracking", icon: <Icon d="M3 3v18h18M7 15l4-4 3 3 5-6" /> },
       { path: "/supervisor-requests",label: "Supervisor Req.",  icon: <Icon d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" /> },
     ];
   }

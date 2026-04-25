@@ -102,8 +102,20 @@ public class InternshipReportService {
             throw new BadRequestException("Attendance rate is required");
         }
 
+        if (report.getAttendanceRate() < 0 || report.getAttendanceRate() > 100) {
+            throw new BadRequestException("Attendance rate must be between 0 and 100");
+        }
+
         if (report.getAttendanceRate() < 80) {
             throw new BadRequestException("Attendance rate must be at least 80%");
+        }
+
+        if (report.getReportFileName() == null || report.getReportFileName().isBlank()) {
+            throw new BadRequestException("Signed PDF report is required");
+        }
+
+        if (!report.getReportFileName().trim().toLowerCase().endsWith(".pdf")) {
+            throw new BadRequestException("Report file must be a PDF");
         }
 
         report.setSubmitted(true);

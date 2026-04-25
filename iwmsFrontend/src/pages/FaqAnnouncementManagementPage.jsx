@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import apiClient from "../api/apiClient";
 import { useAuth } from "../context/useAuth";
 import RolePageShell from "../components/RolePageShell";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 const emptyForm = {
   contentType: "ANNOUNCEMENT",
@@ -18,10 +19,13 @@ export default function FaqAnnouncementManagementPage() {
   const [items, setItems] = useState([]);
   const [activeTab, setActiveTab] = useState("ALL");
   const [editingId, setEditingId] = useState(null);
+  const [originalContentForm, setOriginalContentForm] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [message, setMessage] = useState("");
+  const [infoMessage, setInfoMessage] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   const loadItems = async () => {
     try {
@@ -47,30 +51,61 @@ export default function FaqAnnouncementManagementPage() {
       ...prev,
       [name]: type === "checkbox" ? checked : value,
     }));
+    setInfoMessage("");
+  };
+
+  const getComparableContentForm = (source) => ({
+    contentType: source.contentType || "ANNOUNCEMENT",
+    title: (source.title || "").trim(),
+    body: (source.body || "").trim(),
+    published: Boolean(source.published),
+  });
+
+  const hasContentChanges = () => {
+    if (!originalContentForm) return true;
+
+    const currentForm = getComparableContentForm(form);
+    return currentForm.contentType !== originalContentForm.contentType
+      || currentForm.title !== originalContentForm.title
+      || currentForm.body !== originalContentForm.body
+      || currentForm.published !== originalContentForm.published;
   };
 
   const handleEdit = (item) => {
+    const editableForm = {
+      contentType: item.contentType || "ANNOUNCEMENT",
+      title: item.title || "",
+      body: item.body || "",
+      published: Boolean(item.published),
+    };
+
     setEditingId(item.id);
-    setForm({
-      contentType: item.contentType,
-      title: item.title,
-      body: item.body,
-      published: item.published,
-    });
+    setForm(editableForm);
+    setOriginalContentForm(getComparableContentForm(editableForm));
     setMessage("");
+    setInfoMessage("");
     setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const resetForm = () => {
     setEditingId(null);
+    setOriginalContentForm(null);
     setForm(emptyForm);
+    setInfoMessage("");
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setMessage("");
+    setInfoMessage("");
     setError("");
+
+    if (editingId && !hasContentChanges()) {
+      setInfoMessage("No changes to save.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -92,12 +127,8 @@ export default function FaqAnnouncementManagementPage() {
   };
 
   const handleDelete = async (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this content?",
-    );
-    if (!confirmed) return;
-
     setMessage("");
+    setInfoMessage("");
     setError("");
 
     try {
@@ -142,7 +173,23 @@ export default function FaqAnnouncementManagementPage() {
       </div>
 
       {message && <div className="message message-success">{message}</div>}
+      {infoMessage && <div className="message message-info">{infoMessage}</div>}
       {error && <div className="message message-error">{error}</div>}
+
+      <ConfirmDialog
+        open={confirmDeleteId !== null}
+        title="Delete content item?"
+        message="Are you sure you want to delete this item?"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        confirmClassName="btn btn-danger"
+        onCancel={() => setConfirmDeleteId(null)}
+        onConfirm={async () => {
+          const targetId = confirmDeleteId;
+          setConfirmDeleteId(null);
+          await handleDelete(targetId);
+        }}
+      />
 
       <div className="assessment-grid">
         <section className="assessment-detail-card">
@@ -157,7 +204,7 @@ export default function FaqAnnouncementManagementPage() {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit}>
+          <form className="content-management-form" onSubmit={handleSubmit}>
             <div className="assessment-detail-grid">
               <div>
                 <label className="form-label">Content Type</label>
@@ -312,7 +359,7 @@ export default function FaqAnnouncementManagementPage() {
                   <button
                     type="button"
                     className="btn btn-danger"
-                    onClick={() => handleDelete(item.id)}
+                    onClick={() => setConfirmDeleteId(item.id)}
                   >
                     Delete
                   </button>

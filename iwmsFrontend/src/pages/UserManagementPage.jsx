@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import apiClient from "../api/apiClient";
 import { useAuth } from "../context/useAuth";
 import RolePageShell from "../components/RolePageShell";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 const emptyForm = {
   fullName: "",
@@ -18,10 +19,13 @@ export default function UserManagementPage() {
 
   const [users, setUsers] = useState([]);
   const [editingId, setEditingId] = useState(null);
+  const [originalUserForm, setOriginalUserForm] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [message, setMessage] = useState("");
+  const [infoMessage, setInfoMessage] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   const loadUsers = async () => {
     try {
@@ -42,23 +46,50 @@ export default function UserManagementPage() {
       ...prev,
       [name]: type === "checkbox" ? checked : value,
     }));
+    setInfoMessage("");
   };
 
   const resetForm = () => {
     setEditingId(null);
+    setOriginalUserForm(null);
     setForm(emptyForm);
+    setInfoMessage("");
+  };
+
+  const getComparableUserForm = (source) => ({
+    fullName: (source.fullName || "").trim(),
+    email: (source.email || "").trim().toLowerCase(),
+    role: source.role || "STUDENT",
+    active: Boolean(source.active),
+  });
+
+  const hasUserChanges = () => {
+    if (!originalUserForm) return true;
+
+    const currentForm = getComparableUserForm(form);
+    const passwordChanged = form.password.trim() !== "";
+
+    return passwordChanged
+      || currentForm.fullName !== originalUserForm.fullName
+      || currentForm.email !== originalUserForm.email
+      || currentForm.role !== originalUserForm.role
+      || currentForm.active !== originalUserForm.active;
   };
 
   const handleEdit = (user) => {
-    setEditingId(user.id);
-    setForm({
-      fullName: user.fullName,
-      email: user.email,
+    const editableForm = {
+      fullName: user.fullName || "",
+      email: user.email || "",
       password: "",
-      role: user.role,
-      active: user.active,
-    });
+      role: user.role || "STUDENT",
+      active: Boolean(user.active),
+    };
+
+    setEditingId(user.id);
+    setForm(editableForm);
+    setOriginalUserForm(getComparableUserForm(editableForm));
     setMessage("");
+    setInfoMessage("");
     setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -66,7 +97,14 @@ export default function UserManagementPage() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setMessage("");
+    setInfoMessage("");
     setError("");
+
+    if (editingId && !hasUserChanges()) {
+      setInfoMessage("No changes to save.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -89,6 +127,7 @@ export default function UserManagementPage() {
 
   const handleToggleActive = async (id) => {
     setMessage("");
+    setInfoMessage("");
     setError("");
 
     try {
@@ -101,10 +140,8 @@ export default function UserManagementPage() {
   };
 
   const handleDelete = async (id) => {
-    const confirmed = window.confirm("Are you sure you want to delete this user?");
-    if (!confirmed) return;
-
     setMessage("");
+    setInfoMessage("");
     setError("");
 
     try {
@@ -161,7 +198,23 @@ export default function UserManagementPage() {
       </div>
 
       {message && <div className="message message-success">{message}</div>}
+      {infoMessage && <div className="message message-info">{infoMessage}</div>}
       {error && <div className="message message-error">{error}</div>}
+
+      <ConfirmDialog
+        open={confirmDeleteId !== null}
+        title="Delete user?"
+        message="Are you sure you want to delete this user?"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        confirmClassName="btn btn-danger"
+        onCancel={() => setConfirmDeleteId(null)}
+        onConfirm={async () => {
+          const targetId = confirmDeleteId;
+          setConfirmDeleteId(null);
+          await handleDelete(targetId);
+        }}
+      />
 
       <div className="assessment-grid">
         <section className="assessment-detail-card">
@@ -176,7 +229,7 @@ export default function UserManagementPage() {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit}>
+          <form className="user-management-form" onSubmit={handleSubmit}>
             <div className="assessment-detail-grid">
               <div>
                 <label className="form-label">Full Name</label>
@@ -313,7 +366,7 @@ export default function UserManagementPage() {
                   <button
                     type="button"
                     className="btn btn-danger"
-                    onClick={() => handleDelete(user.id)}
+                    onClick={() => setConfirmDeleteId(user.id)}
                   >
                     Delete
                   </button>
