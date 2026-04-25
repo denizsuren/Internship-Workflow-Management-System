@@ -77,12 +77,12 @@ export default function CompanyManagementPage() {
 
     try {
       const response = await apiClient.post(
-        `/company-registrations/${selectedRegistration.id}/${action}`,
-        { decisionNote },
+          `/company-registrations/${selectedRegistration.id}/${action}`,
+          { decisionNote },
       );
 
       setMessage(
-        `${response.data.companyName} was ${action === "approve" ? "approved" : "rejected"} successfully.`,
+          `${response.data.companyName} was ${action === "approve" ? "approved" : "rejected"} successfully.`,
       );
       await loadRegistrations();
     } catch (err) {
@@ -93,180 +93,223 @@ export default function CompanyManagementPage() {
   };
 
   return (
-    <RolePageShell>
-      <div className="admin-topbar">
-        <div>
-          <div className="student-breadcrumb">
-            IWMS &nbsp;&gt;&nbsp; <strong>Company Registrations</strong>
+      <RolePageShell>
+        <div className="admin-topbar">
+          <div>
+            <div className="student-breadcrumb">
+              IWMS &nbsp;&gt;&nbsp; <strong>Company Registrations</strong>
+            </div>
+            <h1 className="admin-page-title">Company Registration Review</h1>
+            <p className="coord-dashboard-subtitle">
+              Review pending company submissions and approve the domains that can be used in supervisor verification.
+            </p>
           </div>
-          <h1 className="admin-page-title">Company Registration Review</h1>
-          <p className="coord-dashboard-subtitle">
-            Review pending company submissions and approve the domains that can be used in supervisor verification.
-          </p>
+
+          <div className="student-topbar-actions">
+            <div className="company-admin-summary-chip">
+              Pending registrations: <strong>{pendingCount}</strong>
+            </div>
+            <button className="btn btn-secondary" onClick={handleSignOut}>
+              Sign Out
+            </button>
+          </div>
         </div>
 
-        <div className="student-topbar-actions">
-          <div className="company-admin-summary-chip">
-            Pending registrations: <strong>{pendingCount}</strong>
-          </div>
-          <button className="btn btn-secondary" onClick={handleSignOut}>
-            Sign Out
-          </button>
-        </div>
-      </div>
+        <div className="company-admin-grid">
+          <section className="company-admin-list-card">
+            <div style={{
+              display: "flex", gap: 4, flexWrap: "wrap",
+              borderBottom: "1px solid #e5e7eb", marginBottom: 16,
+            }}>
+              {[
+                { key: "PENDING",  label: "Pending",  color: "#ea580c", bg: "#fff7ed" },
+                { key: "APPROVED", label: "Approved", color: "#16a34a", bg: "#ecfdf5" },
+                { key: "REJECTED", label: "Rejected", color: "#dc2626", bg: "#fef2f2" },
+                { key: "ALL",      label: "All",      color: "#4f46e5", bg: "#eef2ff" },
+              ].map((tab) => (
+                  <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setActiveTab(tab.key)}
+                      style={{
+                        padding: "10px 16px",
+                        border: "none",
+                        background: "transparent",
+                        cursor: "pointer",
+                        fontWeight: 700,
+                        fontSize: 14,
+                        color: activeTab === tab.key ? tab.color : "#64748b",
+                        borderBottom: activeTab === tab.key ? `3px solid ${tab.color}` : "3px solid transparent",
+                        marginBottom: -1,
+                        transition: "all 0.15s",
+                        display: "flex", alignItems: "center", gap: 6,
+                      }}
+                  >
+                    {tab.label}
+                    <span style={{
+                      fontSize: 11, fontWeight: 700,
+                      padding: "2px 7px", borderRadius: 999,
+                      background: activeTab === tab.key ? tab.bg : "#f1f5f9",
+                      color: activeTab === tab.key ? tab.color : "#94a3b8",
+                    }}>
+        {filteredRegistrations.filter(r => tab.key === "ALL" ? true : r.status === tab.key).length}
+      </span>
+                  </button>
+              ))}
+            </div>
 
-      <div className="company-admin-grid">
-        <section className="company-admin-list-card">
-          <div className="company-admin-tabs">
-            {tabs.map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                className={`company-admin-tab ${activeTab === tab ? "active" : ""}`}
-                onClick={() => setActiveTab(tab)}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
+            <div className="company-admin-list">
+              {filteredRegistrations.length === 0 && (
+                  <div style={{
+                    display: "flex", flexDirection: "column",
+                    alignItems: "center", justifyContent: "center",
+                    padding: "48px 20px", textAlign: "center", gap: 10,
+                  }}>
+                    <div style={{ fontSize: 36, opacity: 0.4 }}>🏢</div>
+                    <div style={{ fontWeight: 600, color: "#374151", fontSize: 15 }}>
+                      No registrations found
+                    </div>
+                    <div style={{ fontSize: 13, color: "#94a3b8", maxWidth: 240, lineHeight: 1.6 }}>
+                      {activeTab === "PENDING" && "No pending company registrations."}
+                      {activeTab === "APPROVED" && "No approved companies yet."}
+                      {activeTab === "REJECTED" && "No rejected registrations."}
+                      {activeTab === "ALL" && "No company registrations in the system."}
+                    </div>
+                  </div>
+              )}
 
-          <div className="company-admin-list">
-            {filteredRegistrations.length === 0 && (
-              <div className="company-admin-empty">No company registrations in this view.</div>
-            )}
+              {filteredRegistrations.map((registration) => (
+                  <button
+                      key={registration.id}
+                      type="button"
+                      className={`company-admin-list-item ${
+                          registration.id === selectedId ? "selected" : ""
+                      }`}
+                      onClick={() => setSelectedId(registration.id)}
+                  >
+                    <div>
+                      <div className="company-admin-list-title">{registration.companyName}</div>
+                      <div className="company-admin-list-subtitle">{registration.companyDomain}</div>
+                    </div>
 
-            {filteredRegistrations.map((registration) => (
-              <button
-                key={registration.id}
-                type="button"
-                className={`company-admin-list-item ${
-                  registration.id === selectedId ? "selected" : ""
-                }`}
-                onClick={() => setSelectedId(registration.id)}
-              >
-                <div>
-                  <div className="company-admin-list-title">{registration.companyName}</div>
-                  <div className="company-admin-list-subtitle">{registration.companyDomain}</div>
-                </div>
-
-                <span className={`company-admin-status status-${registration.status.toLowerCase()}`}>
+                    <span className={`company-admin-status status-${registration.status.toLowerCase()}`}>
                   {registration.status}
                 </span>
-              </button>
-            ))}
-          </div>
-        </section>
+                  </button>
+              ))}
+            </div>
+          </section>
 
-        <section className="company-admin-detail-card">
-          {!selectedRegistration && (
-            <div className="company-admin-empty">Select a company registration to review its details.</div>
-          )}
+          <section className="company-admin-detail-card">
+            {!selectedRegistration && (
+                <div className="company-admin-empty">Select a company registration to review its details.</div>
+            )}
 
-          {selectedRegistration && (
-            <>
-              <div className="company-admin-detail-header">
-                <div>
-                  <h2 className="company-admin-detail-title">{selectedRegistration.companyName}</h2>
-                  <p className="company-admin-detail-domain">{selectedRegistration.companyDomain}</p>
-                </div>
+            {selectedRegistration && (
+                <>
+                  <div className="company-admin-detail-header">
+                    <div>
+                      <h2 className="company-admin-detail-title">{selectedRegistration.companyName}</h2>
+                      <p className="company-admin-detail-domain">{selectedRegistration.companyDomain}</p>
+                    </div>
 
-                <span
-                  className={`company-admin-status status-${selectedRegistration.status.toLowerCase()}`}
-                >
+                    <span
+                        className={`company-admin-status status-${selectedRegistration.status.toLowerCase()}`}
+                    >
                   {selectedRegistration.status}
                 </span>
-              </div>
+                  </div>
 
-              <div className="company-admin-detail-grid">
-                <div className="company-admin-field">
-                  <span>Supervisor</span>
-                  <strong>{selectedRegistration.supervisorName}</strong>
-                </div>
-                <div className="company-admin-field">
-                  <span>Supervisor Email</span>
-                  <strong>{selectedRegistration.supervisorEmail}</strong>
-                </div>
-                <div className="company-admin-field">
-                  <span>Address</span>
-                  <strong>{selectedRegistration.companyAddress}</strong>
-                </div>
-                <div className="company-admin-field">
-                  <span>City</span>
-                  <strong>{selectedRegistration.city}</strong>
-                </div>
-                <div className="company-admin-field">
-                  <span>Website</span>
-                  <strong>{selectedRegistration.website || "Not provided"}</strong>
-                </div>
-                <div className="company-admin-field">
-                  <span>Phone</span>
-                  <strong>{selectedRegistration.phoneNumber || "Not provided"}</strong>
-                </div>
-                <div className="company-admin-field">
-                  <span>Qualified Engineer Declared</span>
-                  <strong>{selectedRegistration.qualifiedEngineerDeclared ? "Yes" : "No"}</strong>
-                </div>
-                <div className="company-admin-field">
-                  <span>Submitted</span>
-                  <strong>
-                    {selectedRegistration.createdAt
-                      ? new Date(selectedRegistration.createdAt).toLocaleString()
-                      : "Recently"}
-                  </strong>
-                </div>
-                <div className="company-admin-field">
-                  <span>Reviewed By</span>
-                  <strong>{selectedRegistration.reviewedBy || "Not reviewed yet"}</strong>
-                </div>
-                <div className="company-admin-field">
-                  <span>Reviewed At</span>
-                  <strong>
-                    {selectedRegistration.reviewedAt
-                      ? new Date(selectedRegistration.reviewedAt).toLocaleString()
-                      : "Not reviewed yet"}
-                  </strong>
-                </div>
-              </div>
+                  <div className="company-admin-detail-grid">
+                    <div className="company-admin-field">
+                      <span>Supervisor</span>
+                      <strong>{selectedRegistration.supervisorName}</strong>
+                    </div>
+                    <div className="company-admin-field">
+                      <span>Supervisor Email</span>
+                      <strong>{selectedRegistration.supervisorEmail}</strong>
+                    </div>
+                    <div className="company-admin-field">
+                      <span>Address</span>
+                      <strong>{selectedRegistration.companyAddress}</strong>
+                    </div>
+                    <div className="company-admin-field">
+                      <span>City</span>
+                      <strong>{selectedRegistration.city}</strong>
+                    </div>
+                    <div className="company-admin-field">
+                      <span>Website</span>
+                      <strong>{selectedRegistration.website || "Not provided"}</strong>
+                    </div>
+                    <div className="company-admin-field">
+                      <span>Phone</span>
+                      <strong>{selectedRegistration.phoneNumber || "Not provided"}</strong>
+                    </div>
+                    <div className="company-admin-field">
+                      <span>Qualified Engineer Declared</span>
+                      <strong>{selectedRegistration.qualifiedEngineerDeclared ? "Yes" : "No"}</strong>
+                    </div>
+                    <div className="company-admin-field">
+                      <span>Submitted</span>
+                      <strong>
+                        {selectedRegistration.createdAt
+                            ? new Date(selectedRegistration.createdAt).toLocaleString()
+                            : "Recently"}
+                      </strong>
+                    </div>
+                    <div className="company-admin-field">
+                      <span>Reviewed By</span>
+                      <strong>{selectedRegistration.reviewedBy || "Not reviewed yet"}</strong>
+                    </div>
+                    <div className="company-admin-field">
+                      <span>Reviewed At</span>
+                      <strong>
+                        {selectedRegistration.reviewedAt
+                            ? new Date(selectedRegistration.reviewedAt).toLocaleString()
+                            : "Not reviewed yet"}
+                      </strong>
+                    </div>
+                  </div>
 
-              <div className="company-admin-note-block">
-                <label className="form-label">Decision Note</label>
-                <textarea
-                  className="report-textarea company-admin-textarea"
-                  value={decisionNote}
-                  onChange={(event) => setDecisionNote(event.target.value)}
-                  placeholder="Optional approval / rejection note"
-                  rows={5}
-                />
-              </div>
+                  <div className="company-admin-note-block">
+                    <label className="form-label">Decision Note</label>
+                    <textarea
+                        className="report-textarea company-admin-textarea"
+                        value={decisionNote}
+                        onChange={(event) => setDecisionNote(event.target.value)}
+                        placeholder="Optional approval / rejection note"
+                        rows={5}
+                    />
+                  </div>
 
-              {message && <div className="message message-success">{message}</div>}
-              {error && <div className="message message-error">{error}</div>}
+                  {message && <div className="message message-success">{message}</div>}
+                  {error && <div className="message message-error">{error}</div>}
 
-              {selectedRegistration.status === "PENDING" && (
-                <div className="company-admin-actions">
-                  <button
-                    type="button"
-                    className="btn btn-success"
-                    onClick={() => handleDecision("approve")}
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? "Saving..." : "Approve Company"}
-                  </button>
+                  {selectedRegistration.status === "PENDING" && (
+                      <div className="company-admin-actions">
+                        <button
+                            type="button"
+                            className="btn btn-success"
+                            onClick={() => handleDecision("approve")}
+                            disabled={isSubmitting}
+                        >
+                          {isSubmitting ? "Saving..." : "Approve Company"}
+                        </button>
 
-                  <button
-                    type="button"
-                    className="btn btn-danger"
-                    onClick={() => handleDecision("reject")}
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? "Saving..." : "Reject Company"}
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-        </section>
-      </div>
-    </RolePageShell>
+                        <button
+                            type="button"
+                            className="btn btn-danger"
+                            onClick={() => handleDecision("reject")}
+                            disabled={isSubmitting}
+                        >
+                          {isSubmitting ? "Saving..." : "Reject Company"}
+                        </button>
+                      </div>
+                  )}
+                </>
+            )}
+          </section>
+        </div>
+      </RolePageShell>
   );
 }
