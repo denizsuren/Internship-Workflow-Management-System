@@ -118,6 +118,8 @@ public class InternshipReportService {
             throw new BadRequestException("Report file must be a PDF");
         }
 
+        validateNoDuplicateOrganization(report, currentUser);
+
         report.setSubmitted(true);
         report.setStatus(ReportStatus.PENDING);
         report.setCertificationStatus(CertificationStatus.PENDING);
@@ -214,6 +216,28 @@ public class InternshipReportService {
         return report.getStatus() == ReportStatus.CERTIFIED
                 || (report.getStatus() == ReportStatus.PENDING
                 && report.getCertificationStatus() == CertificationStatus.CERTIFIED);
+    }
+
+    private void validateNoDuplicateOrganization(InternshipReport report, User currentUser) {
+        String normalizedCompanyName = normalizeCompanyName(report.getCompanyName());
+
+        boolean hasDuplicateCompany = reportRepository.findAllByStudentId(currentUser.getId())
+                .stream()
+                .filter(existing -> existing.getId() != null && !existing.getId().equals(report.getId()))
+                .filter(existing -> Boolean.TRUE.equals(existing.isSubmitted()))
+                .map(InternshipReport::getCompanyName)
+                .map(this::normalizeCompanyName)
+                .anyMatch(normalizedCompanyName::equals);
+
+        if (hasDuplicateCompany) {
+            throw new BadRequestException("You cannot submit two internships for the same organization");
+        }
+    }
+
+    private String normalizeCompanyName(String companyName) {
+        return companyName == null
+                ? ""
+                : companyName.trim().replaceAll("\\s+", " ").toLowerCase();
     }
 
     private String appendHistory(String existing, String entry) {
