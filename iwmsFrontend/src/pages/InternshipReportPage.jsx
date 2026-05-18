@@ -30,6 +30,7 @@ export default function InternshipReportPage() {
   const [message, setMessage] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [confirmSubmitId, setConfirmSubmitId] = useState(null);
+  const [temporarySubmitDraftId, setTemporarySubmitDraftId] = useState(null);
 
   const [extraFields, setExtraFields] = useState({
     department: "",
@@ -38,7 +39,7 @@ export default function InternshipReportPage() {
     tasks: "",
     skills: "",
     challenges: "",
-    totalWorkingDays: "40",
+    totalWorkingDays: "",
   });
 
   const loadReports = async () => {
@@ -105,6 +106,30 @@ export default function InternshipReportPage() {
     if (!originalDraftForm) return true;
 
     return JSON.stringify(getComparableForm(form)) !== JSON.stringify(originalDraftForm);
+  };
+
+  const resetExtraFields = () => {
+    setExtraFields({
+      department: "",
+      supervisorName: "",
+      supervisorEmail: "",
+      tasks: "",
+      skills: "",
+      challenges: "",
+      totalWorkingDays: "",
+    });
+  };
+
+  const resetDraftEditor = () => {
+    setEditingId(null);
+    setOriginalDraftForm(null);
+    setTemporarySubmitDraftId(null);
+    setForm({
+      ...emptyForm,
+      studentId,
+    });
+    resetExtraFields();
+    setActiveTab(1);
   };
 
   const validateReportForm = ({ requirePdf }) => {
@@ -178,10 +203,10 @@ export default function InternshipReportPage() {
     }
 
     const payload = buildReportPayload();
+    let reportId = editingId;
+    let createdDuringSubmit = false;
 
     try {
-      let reportId = editingId;
-
       if (reportId) {
         if (hasDraftChanges()) {
           const updateRes = await apiClient.put(`/reports/${reportId}`, payload);
@@ -192,12 +217,23 @@ export default function InternshipReportPage() {
         reportId = createRes.data.id;
         setEditingId(reportId);
         setOriginalDraftForm(getComparableForm(createRes.data));
+        createdDuringSubmit = true;
       }
 
       await apiClient.post(`/reports/${reportId}/submit`);
       setMessage("Report submitted successfully.");
-      loadReports();
+      resetDraftEditor();
+      await loadReports();
     } catch (err) {
+      if (createdDuringSubmit && reportId) {
+        try {
+          await apiClient.delete(`/reports/${reportId}`);
+          resetDraftEditor();
+          await loadReports();
+        } catch {
+          // If cleanup fails, leave the created draft available for manual recovery.
+        }
+      }
       setError(err.response?.data?.message || "Submit failed");
     }
   };
@@ -220,6 +256,7 @@ export default function InternshipReportPage() {
       }
     }
 
+    setTemporarySubmitDraftId(!editingId ? targetId : null);
     setConfirmSubmitId(targetId);
   };
 
@@ -273,8 +310,20 @@ export default function InternshipReportPage() {
     try {
       await apiClient.post(`/reports/${id}/submit`);
       setMessage("Report submitted successfully.");
-      loadReports();
+      if (editingId === id) {
+        resetDraftEditor();
+      }
+      await loadReports();
     } catch (err) {
+      if (temporarySubmitDraftId === id) {
+        try {
+          await apiClient.delete(`/reports/${id}`);
+          resetDraftEditor();
+          await loadReports();
+        } catch {
+          // If cleanup fails, keep the draft so the user can recover it manually.
+        }
+      }
       setError(err.response?.data?.message || "Submit failed");
     }
   };
@@ -506,7 +555,7 @@ export default function InternshipReportPage() {
                 name="totalWorkingDays"
                 value={extraFields.totalWorkingDays}
                 onChange={handleExtraChange}
-                placeholder="40"
+                placeholder="30"
               />
             </div>
 
