@@ -134,3 +134,37 @@ They are now included in:
 
 Status: Reviewed, implemented, and tested.
 
+
+## UC7 - Student ID Cross-check and Invalid-entry Review Flow
+
+### Scope
+
+This update closes the semester-management student ID review gap.
+
+Related test case:
+
+- TC-SEMESTER-03
+
+### Implemented Behavior
+
+The semester management flow now includes a student ID review feature.
+
+Coordinators/admins can paste student IDs separated by comma, whitespace, semicolon, or newline. The backend cross-checks the entries against system users and returns:
+
+- Valid student IDs
+- Invalid student IDs
+- Malformed entries
+- Total entry count
+
+An ID is considered valid only if it belongs to an active user with the STUDENT role.
+
+The review is intentionally implemented as a validation/review step rather than direct enrollment mutation. This avoids accidental semester data changes and supports the documented invalid-entry review behavior.
+
+### Final Demo Explanation
+
+> Semester management now supports student ID list review. The system checks pasted IDs against active STUDENT users and clearly lists invalid or malformed entries before any enrollment decision is made.
+
+### Verification Result
+
+Status: Implemented and tested.
+

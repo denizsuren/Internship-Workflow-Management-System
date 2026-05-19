@@ -27,6 +27,11 @@ export default function SemesterManagementPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [confirmDeactivateId, setConfirmDeactivateId] = useState(null);
+  const [studentReviewSemester, setStudentReviewSemester] = useState(null);
+  const [studentIdInput, setStudentIdInput] = useState("");
+  const [studentIdReview, setStudentIdReview] = useState(null);
+  const [studentIdReviewError, setStudentIdReviewError] = useState("");
+  const [isReviewingStudentIds, setIsReviewingStudentIds] = useState(false);
 
   const loadSemesters = async () => {
     const res = await apiClient.get("/semesters");
@@ -190,10 +195,42 @@ export default function SemesterManagementPage() {
     }
   };
 
-  const handleUploadStudentList = () => {
+  const openStudentIdReview = (semester) => {
+    setStudentReviewSemester(semester);
+    setStudentIdInput("");
+    setStudentIdReview(null);
+    setStudentIdReviewError("");
     setMessage("");
     setError("");
-    setMessage("Student list upload is a UI placeholder in the current prototype.");
+  };
+
+  const closeStudentIdReview = () => {
+    setStudentReviewSemester(null);
+    setStudentIdInput("");
+    setStudentIdReview(null);
+    setStudentIdReviewError("");
+    setIsReviewingStudentIds(false);
+  };
+
+  const handleReviewStudentIds = async (event) => {
+    event.preventDefault();
+    setStudentIdReview(null);
+    setStudentIdReviewError("");
+    setIsReviewingStudentIds(true);
+
+    try {
+      const response = await apiClient.post("/semesters/student-id-review", {
+        studentIds: studentIdInput,
+      });
+
+      setStudentIdReview(response.data);
+    } catch (err) {
+      setStudentIdReviewError(
+        err.response?.data?.message || "Student ID review failed.",
+      );
+    } finally {
+      setIsReviewingStudentIds(false);
+    }
   };
 
   const handleSignOut = () => {
@@ -381,14 +418,100 @@ export default function SemesterManagementPage() {
               </div>
 
               <div className="semester-record-footer">
-                <button className="semester-upload-btn" onClick={handleUploadStudentList}>
-                  Upload Student List (CSV)
+                <button className="semester-upload-btn" onClick={() => openStudentIdReview(semester)}>
+                  Review Student IDs
                 </button>
               </div>
             </div>
           );
         })}
       </div>
+
+
+      {studentReviewSemester && (
+        <div className="semester-modal-overlay" onClick={closeStudentIdReview}>
+          <div className="semester-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="semester-modal-header">
+              <div>
+                <h2 className="semester-modal-title">Review Student IDs</h2>
+                <p className="admin-page-subtitle" style={{ marginTop: 6 }}>
+                  {studentReviewSemester.academicYear} {studentReviewSemester.semesterName}
+                </p>
+              </div>
+
+              <button className="semester-modal-close" onClick={closeStudentIdReview}>
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleReviewStudentIds}>
+              <div className="full">
+                <label className="form-label">Student IDs</label>
+                <textarea
+                  className="report-textarea company-admin-textarea"
+                  value={studentIdInput}
+                  onChange={(event) => setStudentIdInput(event.target.value)}
+                  placeholder={"Paste student IDs separated by comma, space, or newline. Example: 2, 15, 42"}
+                  rows={6}
+                />
+              </div>
+
+              <div className="semester-warning-box">
+                The review checks whether each ID belongs to an active STUDENT user in the system.
+                Unknown, inactive, non-student, and malformed entries are listed for review.
+              </div>
+
+              {studentIdReviewError && (
+                <div className="semester-modal-error" role="alert">
+                  {studentIdReviewError}
+                </div>
+              )}
+
+              {studentIdReview && (
+                <div className="assessment-document-block" style={{ marginTop: 16 }}>
+                  <h3 className="assessment-document-title">Student ID Review Result</h3>
+                  <div className="assessment-document-body" style={{ display: "grid", gap: 10 }}>
+                    <div>
+                      <strong>Total entries:</strong> {studentIdReview.totalEntries}
+                    </div>
+
+                    <div>
+                      <strong>Valid student IDs:</strong>{" "}
+                      {studentIdReview.validStudentIds?.length
+                        ? studentIdReview.validStudentIds.join(", ")
+                        : "None"}
+                    </div>
+
+                    <div>
+                      <strong>Invalid student IDs:</strong>{" "}
+                      {studentIdReview.invalidStudentIds?.length
+                        ? studentIdReview.invalidStudentIds.join(", ")
+                        : "None"}
+                    </div>
+
+                    <div>
+                      <strong>Malformed entries:</strong>{" "}
+                      {studentIdReview.malformedEntries?.length
+                        ? studentIdReview.malformedEntries.join(", ")
+                        : "None"}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="semester-modal-actions">
+                <button type="button" className="btn btn-secondary" onClick={closeStudentIdReview}>
+                  Close
+                </button>
+
+                <button type="submit" className="btn btn-primary" disabled={isReviewingStudentIds}>
+                  {isReviewingStudentIds ? "Reviewing..." : "Review IDs"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {isModalOpen && (
         <div className="semester-modal-overlay" onClick={closeModal}>
