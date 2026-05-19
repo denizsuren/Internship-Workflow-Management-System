@@ -98,9 +98,30 @@ export default function StatusTrackingPage() {
     navigate("/login");
   };
 
+  const getTrackingStageStatus = (report) => {
+    if (!report) {
+      return "DRAFT";
+    }
+
+    if (report.status === "APPROVED" || report.status === "REJECTED") {
+      return report.status;
+    }
+
+    if (report.status === "CERTIFIED" || report.certificationStatus === "CERTIFIED") {
+      return "CERTIFIED";
+    }
+
+    if (report.submitted || report.status === "PENDING") {
+      return "SUBMITTED";
+    }
+
+    return "DRAFT";
+  };
+
   const getReportStatusBadgeClass = (status) => {
     switch (status) {
       case "PENDING":
+      case "SUBMITTED":
         return "badge badge-pending";
       case "CERTIFIED":
         return "badge badge-verified";
@@ -111,6 +132,22 @@ export default function StatusTrackingPage() {
       case "DRAFT":
       default:
         return "badge badge-draft";
+    }
+  };
+
+  const getTrackingStageLabel = (status) => {
+    switch (status) {
+      case "SUBMITTED":
+        return "SUBMITTED";
+      case "CERTIFIED":
+        return "CERTIFIED";
+      case "APPROVED":
+        return "APPROVED";
+      case "REJECTED":
+        return "REJECTED";
+      case "DRAFT":
+      default:
+        return "DRAFT";
     }
   };
 
@@ -141,6 +178,7 @@ export default function StatusTrackingPage() {
   const supervisorTimelineItems = relatedSupervisorRequest
     ? buildSupervisorRequestTimeline(relatedSupervisorRequest)
     : [];
+  const selectedTrackingStage = selectedReport ? getTrackingStageStatus(selectedReport) : "DRAFT";
 
   return (
     <RolePageShell>
@@ -182,6 +220,7 @@ export default function StatusTrackingPage() {
             <div className="report-draft-list">
               {reports.map((report) => {
                 const selected = selectedReport?.id === report.id;
+                const trackingStage = getTrackingStageStatus(report);
 
                 return (
                   <div
@@ -204,9 +243,9 @@ export default function StatusTrackingPage() {
                             : "-"}
                         </div>
                         <div>
-                          <strong>Status:</strong>{" "}
-                          <span className={getReportStatusBadgeClass(report.status)}>
-                            {report.status || "DRAFT"}
+                          <strong>Workflow Stage:</strong>{" "}
+                          <span className={getReportStatusBadgeClass(trackingStage)}>
+                            {getTrackingStageLabel(trackingStage)}
                           </span>
                         </div>
                       </div>
@@ -234,12 +273,12 @@ export default function StatusTrackingPage() {
                     {selectedReport.companyName || "Selected report"}
                   </div>
                   <div className="report-draft-meta">
-                    Current report and certification state for the selected internship.
+                    Current internship state aligned with the documented workflow.
                   </div>
                 </div>
 
-                <span className={getReportStatusBadgeClass(selectedReport.status)}>
-                  {selectedReport.status || "DRAFT"}
+                <span className={getReportStatusBadgeClass(selectedTrackingStage)}>
+                  {getTrackingStageLabel(selectedTrackingStage)}
                 </span>
               </div>
 
@@ -264,6 +303,15 @@ export default function StatusTrackingPage() {
                         ? `${selectedReport.attendanceRate}%`
                         : "-"
                     }
+                  />
+                </div>
+
+                <div>
+                  <label className="report-field-label">Workflow Stage</label>
+                  <input
+                    className="form-input"
+                    readOnly
+                    value={getTrackingStageLabel(selectedTrackingStage)}
                   />
                 </div>
 
@@ -301,7 +349,7 @@ export default function StatusTrackingPage() {
                     readOnly
                     value={
                       selectedReport.assessedAt
-                        ? `${selectedReport.status || "ASSESSED"} at ${formatDateTime(selectedReport.assessedAt)}`
+                        ? `${getTrackingStageLabel(selectedTrackingStage)} at ${formatDateTime(selectedReport.assessedAt)}`
                         : "Not assessed yet"
                     }
                   />

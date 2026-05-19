@@ -6,6 +6,8 @@ import RolePageShell from "../components/RolePageShell";
 
 const tabs = ["CERTIFIED", "APPROVED", "REJECTED", "ALL"];
 
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
 export default function InternshipAssessmentPage() {
   const navigate = useNavigate();
   const { logout } = useAuth();
@@ -144,6 +146,73 @@ export default function InternshipAssessmentPage() {
     return new Date(value).toLocaleString();
   };
 
+  const buildComplianceChecks = (report) => {
+    if (!report) {
+      return [];
+    }
+
+    const startDate = report.startDate ? new Date(report.startDate) : null;
+    const endDate = report.endDate ? new Date(report.endDate) : null;
+    const internshipDays = startDate && endDate
+      ? Math.floor((endDate.getTime() - startDate.getTime()) / MS_PER_DAY) + 1
+      : null;
+
+    return [
+      {
+        label: "Report submission completed",
+        passed: Boolean(report.submitted),
+        detail: report.submitted ? "Student submitted the internship report." : "Report has not been submitted.",
+      },
+      {
+        label: "Minimum internship duration met",
+        passed: internshipDays !== null && internshipDays >= 20,
+        detail: internshipDays !== null ? `${internshipDays} calendar days recorded.` : "Internship dates are missing.",
+      },
+      {
+        label: "Attendance threshold met",
+        passed: typeof report.attendanceRate === "number" && report.attendanceRate >= 80,
+        detail: typeof report.attendanceRate === "number"
+          ? `${report.attendanceRate}% attendance recorded.`
+          : "Attendance information is missing.",
+      },
+      {
+        label: "Supervisor certification completed",
+        passed: report.certificationStatus === "CERTIFIED" || report.status === "CERTIFIED"
+          || report.status === "APPROVED" || report.status === "REJECTED",
+        detail: report.certifiedByEmail
+          ? `Certified by ${report.certifiedByEmail}.`
+          : "Certification record is incomplete.",
+      },
+      {
+        label: "Supervisor summary provided",
+        passed: Boolean(report.internshipResultSummary || report.supervisorEvaluation),
+        detail: report.internshipResultSummary || report.supervisorEvaluation
+          ? "Summary information is available for review."
+          : "Supervisor summary is missing.",
+      },
+      {
+        label: "Signature evidence available",
+        passed: report.certificationMethod !== "SIGNED_UPLOAD" || Boolean(report.signedDocumentName),
+        detail: report.certificationMethod === "SIGNED_UPLOAD"
+          ? (report.signedDocumentName || "Signed upload method selected, but no document name was provided.")
+          : (report.certificationMethod || "No certification method recorded."),
+      },
+    ];
+  };
+
+  const getComplianceSummary = (report) => {
+    const checks = buildComplianceChecks(report);
+    const passedCount = checks.filter((check) => check.passed).length;
+    const totalCount = checks.length;
+
+    return {
+      checks,
+      passedCount,
+      totalCount,
+      ready: totalCount > 0 && passedCount === totalCount,
+    };
+  };
+
   const getStatusBadgeClass = (status) => {
     switch (status) {
       case "APPROVED":
@@ -157,6 +226,8 @@ export default function InternshipAssessmentPage() {
         return "badge badge-draft";
     }
   };
+
+  const selectedCompliance = useMemo(() => getComplianceSummary(selectedReport), [selectedReport]);
 
   return (
       <RolePageShell>
@@ -344,6 +415,52 @@ export default function InternshipAssessmentPage() {
                     <div className="company-admin-field">
                       <span>Signed Document</span>
                       <strong>{selectedReport.signedDocumentName || "Not provided"}</strong>
+                    </div>
+                  </div>
+
+                  <div className="assessment-document-block">
+                    <h3 className="assessment-document-title">Compliance Summary</h3>
+                    <div className="assessment-document-body" style={{ display: "grid", gap: 12 }}>
+                      <div style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: 12,
+                        flexWrap: "wrap",
+                      }}>
+                        <strong>
+                          {selectedCompliance.ready
+                            ? "All tracked compliance checks are satisfied."
+                            : "Some compliance checks still need attention."}
+                        </strong>
+                        <span className={selectedCompliance.ready ? "badge badge-approved" : "badge badge-pending"}>
+                          {selectedCompliance.passedCount}/{selectedCompliance.totalCount} checks passed
+                        </span>
+                      </div>
+
+                      <div style={{ display: "grid", gap: 10 }}>
+                        {selectedCompliance.checks.map((check) => (
+                          <div
+                            key={check.label}
+                            style={{
+                              border: `1px solid ${check.passed ? "#bbf7d0" : "#fde68a"}`,
+                              background: check.passed ? "#f0fdf4" : "#fffbeb",
+                              borderRadius: 12,
+                              padding: "12px 14px",
+                            }}
+                          >
+                            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
+                              <strong>{check.label}</strong>
+                              <span className={check.passed ? "badge badge-approved" : "badge badge-pending"}>
+                                {check.passed ? "PASS" : "CHECK"}
+                              </span>
+                            </div>
+                            <div style={{ marginTop: 6, fontSize: 14, color: "#475569" }}>
+                              {check.detail}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
