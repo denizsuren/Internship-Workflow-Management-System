@@ -14,6 +14,8 @@ public class CompanyRegistrationMapper {
                 registration.getCompanyAddress(),
                 registration.getCity(),
                 registration.getWebsite(),
+                registration.getCompanySector(),
+                registration.getInternshipAvailability(),
                 registration.getSupervisorName(),
                 registration.getSupervisorEmail(),
                 registration.getPhoneNumber(),

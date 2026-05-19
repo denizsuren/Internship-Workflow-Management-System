@@ -60,6 +60,8 @@ class CompanyRegistrationUseCaseTest {
         assertEquals("Ankara Technology Zone", response.getCompanyAddress());
         assertEquals("Ankara", response.getCity());
         assertEquals("https://www.aselsan.com.tr", response.getWebsite());
+        assertEquals("Defense Technology", response.getCompanySector());
+        assertEquals("Summer 2026 - 2 interns", response.getInternshipAvailability());
         assertEquals("Elif Kaya", response.getSupervisorName());
         assertEquals("elif.kaya@aselsan.com.tr", response.getSupervisorEmail());
         assertEquals("+90 312 000 00 00", response.getPhoneNumber());
@@ -98,6 +100,8 @@ class CompanyRegistrationUseCaseTest {
     void submitRegistrationNormalizesOptionalBlankValuesToNull() {
         CompanyRegistrationRequest request = validRequest();
         request.setWebsite("   ");
+        request.setCompanySector("   ");
+        request.setInternshipAvailability("   ");
         request.setPhoneNumber("   ");
 
         when(companyRegistrationRepository.findByNormalizedDomain("aselsan.com.tr")).thenReturn(Optional.empty());
@@ -106,6 +110,8 @@ class CompanyRegistrationUseCaseTest {
         CompanyRegistrationResponse response = companyRegistrationService.submitRegistration(request);
 
         assertNull(response.getWebsite());
+        assertNull(response.getCompanySector());
+        assertNull(response.getInternshipAvailability());
         assertNull(response.getPhoneNumber());
     }
 
@@ -255,6 +261,8 @@ class CompanyRegistrationUseCaseTest {
         request.setCompanyName("ASELSAN Updated");
         request.setCompanyAddress("Updated Address");
         request.setCity("Istanbul");
+        request.setCompanySector("Software");
+        request.setInternshipAvailability("Fall 2026 - 1 intern");
         request.setSupervisorName("Mehmet Yilmaz");
         request.setSupervisorEmail("mehmet.yilmaz@aselsan.com.tr");
 
@@ -272,6 +280,8 @@ class CompanyRegistrationUseCaseTest {
         assertEquals("ASELSAN Updated", response.getCompanyName());
         assertEquals("Updated Address", response.getCompanyAddress());
         assertEquals("Istanbul", response.getCity());
+        assertEquals("Software", response.getCompanySector());
+        assertEquals("Fall 2026 - 1 intern", response.getInternshipAvailability());
         assertEquals("Mehmet Yilmaz", response.getSupervisorName());
         assertEquals("mehmet.yilmaz@aselsan.com.tr", response.getSupervisorEmail());
         assertEquals(CompanyRegistrationStatus.PENDING, response.getStatus());
@@ -553,6 +563,8 @@ class CompanyRegistrationUseCaseTest {
         request.setCompanyAddress("  Ankara Technology Zone  ");
         request.setCity("  Ankara  ");
         request.setWebsite("  https://www.aselsan.com.tr  ");
+        request.setCompanySector("  Defense Technology  ");
+        request.setInternshipAvailability("  Summer 2026 - 2 interns  ");
         request.setSupervisorName("  Elif Kaya  ");
         request.setSupervisorEmail("  ELIF.KAYA@ASELSAN.COM.TR  ");
         request.setPhoneNumber("  +90 312 000 00 00  ");
@@ -568,6 +580,8 @@ class CompanyRegistrationUseCaseTest {
         registration.setCompanyAddress("Ankara Technology Zone");
         registration.setCity("Ankara");
         registration.setWebsite("https://www.aselsan.com.tr");
+        registration.setCompanySector("Defense Technology");
+        registration.setInternshipAvailability("Summer 2026 - 2 interns");
         registration.setSupervisorName("Elif Kaya");
         registration.setSupervisorEmail("elif.kaya@aselsan.com.tr");
         registration.setPhoneNumber("+90 312 000 00 00");

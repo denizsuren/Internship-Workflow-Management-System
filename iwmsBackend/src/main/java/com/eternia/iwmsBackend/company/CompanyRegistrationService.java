@@ -139,6 +139,8 @@ public class CompanyRegistrationService {
         registration.setCompanyAddress(request.getCompanyAddress().trim());
         registration.setCity(request.getCity().trim());
         registration.setWebsite(normalizeOptionalValue(request.getWebsite()));
+        registration.setCompanySector(normalizeOptionalValue(request.getCompanySector()));
+        registration.setInternshipAvailability(normalizeOptionalValue(request.getInternshipAvailability()));
         registration.setSupervisorName(request.getSupervisorName().trim());
         registration.setSupervisorEmail(request.getSupervisorEmail().trim().toLowerCase());
         registration.setPhoneNumber(normalizeOptionalValue(request.getPhoneNumber()));
