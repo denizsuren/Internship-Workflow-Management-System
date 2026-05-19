@@ -25,6 +25,14 @@ public class InternshipReport {
 
     private String reportFileName;
 
+    @Basic(fetch = FetchType.LAZY)
+    @Column(columnDefinition = "bytea")
+    private byte[] reportFileData;
+
+    private String reportFileContentType;
+
+    private Long reportFileSize;
+
     @Column(length = 4000)
     private String internshipResultSummary;
 
@@ -147,6 +155,18 @@ public class InternshipReport {
         return reportFileName;
     }
 
+    public byte[] getReportFileData() {
+        return reportFileData;
+    }
+
+    public String getReportFileContentType() {
+        return reportFileContentType;
+    }
+
+    public Long getReportFileSize() {
+        return reportFileSize;
+    }
+
     public String getInternshipResultSummary() {
         return internshipResultSummary;
     }
@@ -255,6 +275,18 @@ public class InternshipReport {
 
     public void setReportFileName(String reportFileName) {
         this.reportFileName = reportFileName;
+    }
+
+    public void setReportFileData(byte[] reportFileData) {
+        this.reportFileData = reportFileData;
+    }
+
+    public void setReportFileContentType(String reportFileContentType) {
+        this.reportFileContentType = reportFileContentType;
+    }
+
+    public void setReportFileSize(Long reportFileSize) {
+        this.reportFileSize = reportFileSize;
     }
 
     public void setInternshipResultSummary(String internshipResultSummary) {
