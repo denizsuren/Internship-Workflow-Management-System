@@ -6,6 +6,8 @@ import com.eternia.iwmsBackend.report.dto.ReportAssessmentRequest;
 import com.eternia.iwmsBackend.report.dto.ReportMapper;
 import com.eternia.iwmsBackend.report.dto.ReportRequest;
 import com.eternia.iwmsBackend.report.dto.ReportResponse;
+import com.eternia.iwmsBackend.semester.InternshipSemesterRepository;
+import com.eternia.iwmsBackend.semester.SemesterStatus;
 import com.eternia.iwmsBackend.user.Role;
 import com.eternia.iwmsBackend.user.User;
 import org.springframework.stereotype.Service;
@@ -18,9 +20,12 @@ import java.util.List;
 public class InternshipReportService {
 
     private final InternshipReportRepository reportRepository;
+    private final InternshipSemesterRepository semesterRepository;
 
-    public InternshipReportService(InternshipReportRepository reportRepository) {
+    public InternshipReportService(InternshipReportRepository reportRepository,
+                                   InternshipSemesterRepository semesterRepository) {
         this.reportRepository = reportRepository;
+        this.semesterRepository = semesterRepository;
     }
 
     public ReportResponse createDraft(ReportRequest request, User currentUser) {
@@ -80,6 +85,8 @@ public class InternshipReportService {
 
     public ReportResponse submitReport(Long id, User currentUser) {
         InternshipReport report = findReportEntity(id, currentUser);
+
+        validateActiveSemesterRestriction();
 
         if (report.getCompanyName() == null || report.getCompanyName().isBlank()) {
             throw new BadRequestException("Company name is required");
@@ -231,6 +238,22 @@ public class InternshipReportService {
 
         if (hasDuplicateCompany) {
             throw new BadRequestException("You cannot submit two internships for the same organization");
+        }
+    }
+
+    private void validateActiveSemesterRestriction() {
+        var semesters = semesterRepository.findAll();
+        if (semesters.isEmpty()) {
+            return;
+        }
+
+        boolean hasActiveSemester = semesters.stream()
+                .anyMatch(semester -> semester.getStatus() == SemesterStatus.ACTIVE);
+
+        if (!hasActiveSemester) {
+            throw new BadRequestException(
+                    "Internship report submission is currently closed because there is no active semester"
+            );
         }
     }
 

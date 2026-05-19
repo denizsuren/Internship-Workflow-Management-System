@@ -72,18 +72,33 @@ public class SupervisorCertificationService {
             throw new BadRequestException("Signed document file name is required for upload-based certification");
         }
 
+        LocalDateTime now = LocalDateTime.now();
+
         report.setInternshipResultSummary(request.getInternshipResultSummary().trim());
         report.setReportEvaluationSummary(request.getReportEvaluationSummary().trim());
         report.setSupervisorComments(normalizeOptionalValue(request.getSupervisorComments()));
         report.setCertificationMethod(certificationMethod);
         report.setSignedDocumentName(normalizeOptionalValue(request.getSignedDocumentName()));
         report.setCertifiedByEmail(supervisorRequest.getSupervisorEmail());
-        report.setCertifiedAt(LocalDateTime.now());
+        report.setCertifiedAt(now);
         report.setCertificationStatus(CertificationStatus.CERTIFIED);
+        report.setCertificationSubmittedAt(now);
         report.setStatus(ReportStatus.CERTIFIED);
+        report.setStatusHistory(
+                appendHistory(
+                        report.getStatusHistory(),
+                        now,
+                        "Supervisor certification submitted and report moved to assessment queue"
+                )
+        );
 
         InternshipReport saved = reportRepository.save(report);
+        supervisorRequest.setAccessUsed(true);
+        supervisorRequest.setAccessUsedAt(now);
         supervisorRequest.setStatus(SupervisorRequestStatus.COMPLETED);
+        supervisorRequest.setStatusHistory(
+                appendHistory(supervisorRequest.getStatusHistory(), now, "Supervisor certification submitted")
+        );
         supervisorRequestRepository.save(supervisorRequest);
         return toContextResponse(supervisorRequest, saved);
     }
@@ -152,5 +167,13 @@ public class SupervisorCertificationService {
 
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private String appendHistory(String existing, LocalDateTime timestamp, String entry) {
+        String timestampedEntry = timestamp + " - " + entry;
+        if (existing == null || existing.isBlank()) {
+            return timestampedEntry;
+        }
+        return existing + "\n" + timestampedEntry;
     }
 }
