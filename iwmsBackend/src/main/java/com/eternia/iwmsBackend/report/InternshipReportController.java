@@ -4,7 +4,9 @@ import com.eternia.iwmsBackend.auth.AuthenticatedUserService;
 import com.eternia.iwmsBackend.report.dto.ReportAssessmentRequest;
 import com.eternia.iwmsBackend.report.dto.ReportRequest;
 import com.eternia.iwmsBackend.report.dto.ReportResponse;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,10 +25,22 @@ public class InternshipReportController {
         this.reportService = reportService;
     }
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ReportResponse createDraft(@RequestBody ReportRequest request, Authentication authentication) {
         return reportService.createDraft(
                 request,
+                authenticatedUserService.getCurrentUser(authentication)
+        );
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ReportResponse createDraftWithUpload(@RequestPart("report") ReportRequest request,
+                                                @RequestPart(value = "reportFile", required = false)
+                                                MultipartFile reportFile,
+                                                Authentication authentication) {
+        return reportService.createDraft(
+                request,
+                reportFile,
                 authenticatedUserService.getCurrentUser(authentication)
         );
     }
@@ -53,13 +67,27 @@ public class InternshipReportController {
         );
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ReportResponse updateDraft(@PathVariable Long id,
                                       @RequestBody ReportRequest request,
                                       Authentication authentication) {
         return reportService.updateDraft(
                 id,
                 request,
+                authenticatedUserService.getCurrentUser(authentication)
+        );
+    }
+
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ReportResponse updateDraftWithUpload(@PathVariable Long id,
+                                                @RequestPart("report") ReportRequest request,
+                                                @RequestPart(value = "reportFile", required = false)
+                                                MultipartFile reportFile,
+                                                Authentication authentication) {
+        return reportService.updateDraft(
+                id,
+                request,
+                reportFile,
                 authenticatedUserService.getCurrentUser(authentication)
         );
     }

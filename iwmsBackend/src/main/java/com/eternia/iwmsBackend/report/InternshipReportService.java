@@ -11,13 +11,18 @@ import com.eternia.iwmsBackend.semester.SemesterStatus;
 import com.eternia.iwmsBackend.user.Role;
 import com.eternia.iwmsBackend.user.User;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
 public class InternshipReportService {
+
+    private static final long MAX_REPORT_FILE_SIZE_BYTES = 10L * 1024L * 1024L;
+    private static final byte[] PDF_SIGNATURE = new byte[] {'%', 'P', 'D', 'F', '-'};
 
     private final InternshipReportRepository reportRepository;
     private final InternshipSemesterRepository semesterRepository;
@@ -29,6 +34,10 @@ public class InternshipReportService {
     }
 
     public ReportResponse createDraft(ReportRequest request, User currentUser) {
+        return createDraft(request, null, currentUser);
+    }
+
+    public ReportResponse createDraft(ReportRequest request, MultipartFile reportFile, User currentUser) {
         InternshipReport report = ReportMapper.toEntity(request);
         report.setId(null);
         report.setStudentId(currentUser.getId());
@@ -36,6 +45,7 @@ public class InternshipReportService {
         report.setStatus(ReportStatus.DRAFT);
         report.setCertificationStatus(CertificationStatus.NOT_REQUESTED);
         report.setStatusHistory(appendHistory(null, "Report draft created"));
+        applyReportUpload(report, reportFile);
 
         InternshipReport saved = reportRepository.save(report);
         return ReportMapper.toResponse(saved);
@@ -57,6 +67,10 @@ public class InternshipReportService {
     }
 
     public ReportResponse updateDraft(Long id, ReportRequest request, User currentUser) {
+        return updateDraft(id, request, null, currentUser);
+    }
+
+    public ReportResponse updateDraft(Long id, ReportRequest request, MultipartFile reportFile, User currentUser) {
         InternshipReport existing = findReportEntity(id, currentUser);
 
         if (Boolean.TRUE.equals(existing.isSubmitted())) {
@@ -68,6 +82,7 @@ public class InternshipReportService {
         existing.setEndDate(request.getEndDate());
         existing.setAttendanceRate(request.getAttendanceRate());
         existing.setReportFileName(request.getReportFileName());
+        applyReportUpload(existing, reportFile);
 
         InternshipReport saved = reportRepository.save(existing);
         return ReportMapper.toResponse(saved);
@@ -117,13 +132,7 @@ public class InternshipReportService {
             throw new BadRequestException("Attendance rate must be at least 80%");
         }
 
-        if (report.getReportFileName() == null || report.getReportFileName().isBlank()) {
-            throw new BadRequestException("Signed PDF report is required");
-        }
-
-        if (!report.getReportFileName().trim().toLowerCase().endsWith(".pdf")) {
-            throw new BadRequestException("Report file must be a PDF");
-        }
+        validateStoredReportUpload(report);
 
         validateNoDuplicateOrganization(report, currentUser);
 
@@ -255,6 +264,85 @@ public class InternshipReportService {
                     "Internship report submission is currently closed because there is no active semester"
             );
         }
+    }
+
+    private void applyReportUpload(InternshipReport report, MultipartFile reportFile) {
+        if (reportFile == null) {
+            return;
+        }
+
+        byte[] fileData = validateReportUpload(reportFile);
+        String originalFilename = reportFile.getOriginalFilename();
+        String cleanFilename = originalFilename == null ? "" : originalFilename.trim();
+
+        report.setReportFileName(cleanFilename);
+        report.setReportFileData(fileData);
+        report.setReportFileContentType(reportFile.getContentType());
+        report.setReportFileSize(reportFile.getSize());
+    }
+
+    private byte[] validateReportUpload(MultipartFile reportFile) {
+        if (reportFile.isEmpty() || reportFile.getSize() <= 0) {
+            throw new BadRequestException("Signed PDF report upload cannot be empty");
+        }
+
+        if (reportFile.getSize() > MAX_REPORT_FILE_SIZE_BYTES) {
+            throw new BadRequestException("Report PDF must not exceed 10 MB");
+        }
+
+        String originalFilename = reportFile.getOriginalFilename();
+        if (originalFilename == null || originalFilename.isBlank()) {
+            throw new BadRequestException("Report file name is required");
+        }
+
+        if (!originalFilename.trim().toLowerCase().endsWith(".pdf")) {
+            throw new BadRequestException("Report file must have a .pdf extension");
+        }
+
+        byte[] fileData;
+        try {
+            fileData = reportFile.getBytes();
+        } catch (IOException ex) {
+            throw new BadRequestException("Could not read uploaded report file");
+        }
+
+        if (!hasPdfSignature(fileData)) {
+            throw new BadRequestException("Report file content is not a valid PDF");
+        }
+
+        return fileData;
+    }
+
+    private void validateStoredReportUpload(InternshipReport report) {
+        if (report.getReportFileData() == null || report.getReportFileData().length == 0) {
+            throw new BadRequestException("Signed PDF report upload is required");
+        }
+
+        if (report.getReportFileName() == null || report.getReportFileName().isBlank()) {
+            throw new BadRequestException("Report file name is required");
+        }
+
+        if (!report.getReportFileName().trim().toLowerCase().endsWith(".pdf")) {
+            throw new BadRequestException("Report file must have a .pdf extension");
+        }
+
+        if (!hasPdfSignature(report.getReportFileData())) {
+            throw new BadRequestException("Report file content is not a valid PDF");
+        }
+    }
+
+    private boolean hasPdfSignature(byte[] fileData) {
+        if (fileData == null || fileData.length < PDF_SIGNATURE.length) {
+            return false;
+        }
+
+        for (int index = 0; index < PDF_SIGNATURE.length; index++) {
+            if (fileData[index] != PDF_SIGNATURE[index]) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private String normalizeCompanyName(String companyName) {
