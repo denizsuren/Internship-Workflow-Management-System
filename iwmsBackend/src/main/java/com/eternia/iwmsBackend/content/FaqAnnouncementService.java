@@ -65,7 +65,6 @@ public class FaqAnnouncementService {
         existing.setTitle(request.getTitle().trim());
         existing.setBody(request.getBody().trim());
         existing.setPublished(Boolean.TRUE.equals(request.getPublished()));
-        existing.setCreatedByEmail(currentUser.getEmail());
 
         FaqAnnouncement saved = repository.save(existing);
         return toResponse(saved);

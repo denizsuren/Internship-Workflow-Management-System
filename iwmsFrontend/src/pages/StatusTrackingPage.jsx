@@ -69,17 +69,28 @@ export default function StatusTrackingPage() {
     }
 
     const normalize = (value) => (value || "").trim().toLowerCase();
-    const companyMatch = studentSupervisorRequests.find(
-      (request) => normalize(request.companyName) === normalize(selectedReport.companyName),
+    const directMatch = studentSupervisorRequests.find(
+      (request) => request.reportId === selectedReport.id,
     );
+
+    if (directMatch) {
+      return directMatch;
+    }
+
+    const companyMatch = [...studentSupervisorRequests]
+      .filter(
+        (request) => !request.reportId
+          && normalize(request.companyName) === normalize(selectedReport.companyName),
+      )
+      .sort((left, right) => {
+        return new Date(right.createdAt || 0).getTime() - new Date(left.createdAt || 0).getTime();
+      })[0];
 
     if (companyMatch) {
       return companyMatch;
     }
 
-    return [...studentSupervisorRequests].sort((left, right) => {
-      return new Date(right.createdAt || 0).getTime() - new Date(left.createdAt || 0).getTime();
-    })[0];
+    return null;
   }, [selectedReport, studentSupervisorRequests]);
 
   const handleSignOut = () => {
