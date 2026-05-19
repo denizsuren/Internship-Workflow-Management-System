@@ -31,6 +31,7 @@ export default function SemesterManagementPage() {
   const [studentIdInput, setStudentIdInput] = useState("");
   const [studentIdReview, setStudentIdReview] = useState(null);
   const [studentIdReviewError, setStudentIdReviewError] = useState("");
+  const [selectedCsvName, setSelectedCsvName] = useState("");
   const [isReviewingStudentIds, setIsReviewingStudentIds] = useState(false);
 
   const loadSemesters = async () => {
@@ -209,7 +210,75 @@ export default function SemesterManagementPage() {
     setStudentIdInput("");
     setStudentIdReview(null);
     setStudentIdReviewError("");
+    setSelectedCsvName("");
     setIsReviewingStudentIds(false);
+  };
+
+  const parseCsvStudentIds = (csvText) => {
+    const rows = csvText
+      .split(/\r?\n/)
+      .map((row) => row.split(",").map((cell) => cell.trim()))
+      .filter((cells) => cells.some(Boolean));
+
+    if (rows.length === 0) {
+      return "";
+    }
+
+    const header = rows[0].map((cell) => cell.toLowerCase());
+    const possibleHeaderNames = ["studentid", "student_id", "student id", "id", "student number", "student_number"];
+    const studentIdColumnIndex = header.findIndex((cell) =>
+      possibleHeaderNames.includes(cell.replace(/\s+/g, " ").trim())
+    );
+
+    const dataRows = studentIdColumnIndex >= 0 ? rows.slice(1) : rows;
+
+    if (studentIdColumnIndex >= 0) {
+      return dataRows
+        .map((cells) => cells[studentIdColumnIndex])
+        .filter(Boolean)
+        .join("\n");
+    }
+
+    return dataRows
+      .flat()
+      .filter(Boolean)
+      .join("\n");
+  };
+
+  const handleStudentCsvUpload = async (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    setStudentIdReview(null);
+    setStudentIdReviewError("");
+    setSelectedCsvName(file.name);
+
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+      setStudentIdReviewError("Please upload a CSV file.");
+      event.target.value = "";
+      return;
+    }
+
+    try {
+      const csvText = await file.text();
+      const parsedIds = parseCsvStudentIds(csvText);
+
+      if (!parsedIds.trim()) {
+        setStudentIdReviewError("CSV file does not contain any student ID entries.");
+        event.target.value = "";
+        return;
+      }
+
+      setStudentIdInput(parsedIds);
+      setMessage("CSV loaded. Review the parsed student IDs before validation.");
+    } catch {
+      setStudentIdReviewError("CSV file could not be read.");
+    } finally {
+      event.target.value = "";
+    }
   };
 
   const handleReviewStudentIds = async (event) => {
@@ -419,7 +488,7 @@ export default function SemesterManagementPage() {
 
               <div className="semester-record-footer">
                 <button className="semester-upload-btn" onClick={() => openStudentIdReview(semester)}>
-                  Review Student IDs
+                  Upload / Review Student CSV
                 </button>
               </div>
             </div>
@@ -446,19 +515,39 @@ export default function SemesterManagementPage() {
 
             <form onSubmit={handleReviewStudentIds}>
               <div className="full">
-                <label className="form-label">Student IDs</label>
+                <label className="form-label">CSV Student List</label>
+                <input
+                  className="form-input"
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={handleStudentCsvUpload}
+                />
+                <div className="supervisor-helper-text">
+                  Upload a CSV file with a <strong>studentId</strong>, <strong>student_id</strong>, or <strong>id</strong> column.
+                  Headerless CSV files are also accepted and all cells are treated as ID candidates.
+                  {selectedCsvName && (
+                    <>
+                      <br />
+                      <strong>Loaded file:</strong> {selectedCsvName}
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="full">
+                <label className="form-label">Student IDs Preview / Manual Input</label>
                 <textarea
                   className="report-textarea company-admin-textarea"
                   value={studentIdInput}
                   onChange={(event) => setStudentIdInput(event.target.value)}
-                  placeholder={"Paste student IDs separated by comma, space, or newline. Example: 2, 15, 42"}
+                  placeholder={"Paste student IDs separated by comma, space, semicolon, or newline. Example: 2, 15, 42"}
                   rows={6}
                 />
               </div>
 
               <div className="semester-warning-box">
-                The review checks whether each ID belongs to an active STUDENT user in the system.
-                Unknown, inactive, non-student, and malformed entries are listed for review.
+                The CSV upload is parsed locally, then validated by the backend. The review checks whether each ID belongs to an active STUDENT user in the system.
+                Unknown, inactive, non-student, and malformed entries are listed for review before any enrollment action.
               </div>
 
               {studentIdReviewError && (
