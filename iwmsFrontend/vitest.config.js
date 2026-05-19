@@ -7,5 +7,12 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.jsx"],
     globals: true,
+    exclude: [
+      "node_modules/**",
+      "dist/**",
+      "e2e/**",
+      "playwright-report/**",
+      "test-results/**",
+    ],
   },
 });
