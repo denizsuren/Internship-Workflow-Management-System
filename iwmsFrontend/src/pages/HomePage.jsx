@@ -125,13 +125,13 @@ export default function HomePage() {
   const publishedAnnouncements = useMemo(() => {
     return publishedContent
         .filter((item) => item.contentType === "ANNOUNCEMENT")
-        .slice(0, 3);
+        .slice(0, 2);
   }, [publishedContent]);
 
   const publishedFaqs = useMemo(() => {
     return publishedContent
         .filter((item) => item.contentType === "FAQ")
-        .slice(0, 3);
+        .slice(0, 2);
   }, [publishedContent]);
   const studentCards = [
     {
@@ -388,6 +388,12 @@ export default function HomePage() {
             <div className="coord-panel">
               <div className="coord-panel-header">
                 <h2 className="coord-panel-title">Latest Announcements</h2>
+                <button
+                  className="coord-panel-link"
+                  onClick={() => navigate("/help-content")}
+                >
+                  {"View all ->"}
+                </button>
               </div>
 
               <div className="coord-panel-body">
@@ -411,6 +417,12 @@ export default function HomePage() {
             <div className="coord-panel">
               <div className="coord-panel-header">
                 <h2 className="coord-panel-title">Frequently Asked Questions</h2>
+                <button
+                  className="coord-panel-link"
+                  onClick={() => navigate("/help-content")}
+                >
+                  {"View all ->"}
+                </button>
               </div>
 
               <div className="coord-panel-body">
