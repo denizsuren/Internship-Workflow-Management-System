@@ -12,6 +12,7 @@ import CompanyManagementPage from "./pages/CompanyManagementPage";
 import InternshipAssessmentPage from "./pages/InternshipAssessmentPage";
 import FaqAnnouncementManagementPage from "./pages/FaqAnnouncementManagementPage";
 import UserManagementPage from "./pages/UserManagementPage";
+import StudentContentPage from "./pages/StudentContentPage";
 
 function App() {
   return (
@@ -44,6 +45,15 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["STUDENT"]}>
               <StatusTrackingPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/help-content"
+          element={
+            <ProtectedRoute allowedRoles={["STUDENT"]}>
+              <StudentContentPage />
             </ProtectedRoute>
           }
         />
