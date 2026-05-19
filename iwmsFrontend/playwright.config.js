@@ -7,6 +7,7 @@ export default defineConfig({
     timeout: 5_000,
   },
   fullyParallel: false,
+  workers: 1,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: "http://localhost:5173",
