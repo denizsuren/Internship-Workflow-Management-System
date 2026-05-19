@@ -25,6 +25,7 @@ export default function InternshipReportPage() {
   const [reports, setReports] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [originalDraftForm, setOriginalDraftForm] = useState(null);
+  const [reportFile, setReportFile] = useState(null);
   const [activeTab, setActiveTab] = useState(1);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -83,6 +84,16 @@ export default function InternshipReportPage() {
     });
   };
 
+  const handleReportFileChange = (e) => {
+    const selectedFile = e.target.files?.[0] || null;
+
+    setReportFile(selectedFile);
+    setForm({
+      ...form,
+      reportFileName: selectedFile ? selectedFile.name : "",
+    });
+  };
+
   const buildReportPayload = () => ({
     studentId,
     companyName: form.companyName,
@@ -91,6 +102,20 @@ export default function InternshipReportPage() {
     attendanceRate: form.attendanceRate === "" ? null : Number(form.attendanceRate),
     reportFileName: form.reportFileName,
   });
+
+  const buildReportFormData = (payload) => {
+    const formData = new FormData();
+    formData.append(
+      "report",
+      new Blob([JSON.stringify(payload)], { type: "application/json" })
+    );
+
+    if (reportFile) {
+      formData.append("reportFile", reportFile);
+    }
+
+    return formData;
+  };
 
   const getComparableForm = (source) => ({
     companyName: source.companyName || "",
@@ -104,6 +129,7 @@ export default function InternshipReportPage() {
 
   const hasDraftChanges = () => {
     if (!originalDraftForm) return true;
+    if (reportFile) return true;
 
     return JSON.stringify(getComparableForm(form)) !== JSON.stringify(originalDraftForm);
   };
@@ -124,6 +150,7 @@ export default function InternshipReportPage() {
     setEditingId(null);
     setOriginalDraftForm(null);
     setTemporarySubmitDraftId(null);
+    setReportFile(null);
     setForm({
       ...emptyForm,
       studentId,
@@ -151,6 +178,10 @@ export default function InternshipReportPage() {
       return "Report file must be a PDF";
     }
 
+    if (reportFile && reportFile.size === 0) {
+      return "Signed PDF report upload cannot be empty";
+    }
+
     return "";
   };
 
@@ -170,18 +201,21 @@ export default function InternshipReportPage() {
     }
 
     const payload = buildReportPayload();
+    const requestBody = reportFile ? buildReportFormData(payload) : payload;
 
     try {
       if (editingId) {
-        await apiClient.put(`/reports/${editingId}`, payload);
+        await apiClient.put(`/reports/${editingId}`, requestBody);
         setOriginalDraftForm(getComparableForm(payload));
+        setReportFile(null);
         setMessage("Report draft updated successfully.");
         await loadReports();
         return editingId;
       } else {
-        const res = await apiClient.post("/reports", payload);
+        const res = await apiClient.post("/reports", requestBody);
         setEditingId(res.data.id);
         setOriginalDraftForm(getComparableForm(res.data));
+        setReportFile(null);
         setMessage("Report draft saved successfully.");
         await loadReports();
         return res.data.id;
@@ -209,14 +243,18 @@ export default function InternshipReportPage() {
     try {
       if (reportId) {
         if (hasDraftChanges()) {
-          const updateRes = await apiClient.put(`/reports/${reportId}`, payload);
+          const requestBody = reportFile ? buildReportFormData(payload) : payload;
+          const updateRes = await apiClient.put(`/reports/${reportId}`, requestBody);
           setOriginalDraftForm(getComparableForm(updateRes.data));
+          setReportFile(null);
         }
       } else {
-        const createRes = await apiClient.post("/reports", payload);
+        const requestBody = reportFile ? buildReportFormData(payload) : payload;
+        const createRes = await apiClient.post("/reports", requestBody);
         reportId = createRes.data.id;
         setEditingId(reportId);
         setOriginalDraftForm(getComparableForm(createRes.data));
+        setReportFile(null);
         createdDuringSubmit = true;
       }
 
@@ -274,6 +312,7 @@ export default function InternshipReportPage() {
 
     setForm(draftForm);
     setOriginalDraftForm(getComparableForm(draftForm));
+    setReportFile(null);
     setEditingId(report.id);
     setActiveTab(1);
     setError("");
@@ -579,21 +618,19 @@ export default function InternshipReportPage() {
               <label className="report-field-label">Signed PDF Report *</label>
               <input
                 className="form-input"
-                name="reportFileName"
-                placeholder="report.pdf"
-                value={form.reportFileName}
-                onChange={handleChange}
+                name="reportFile"
+                type="file"
+                accept="application/pdf,.pdf"
+                onChange={handleReportFileChange}
               />
             </div>
 
             <div className="report-form-grid-full">
               <div className="report-upload-box">
                 <div>
-                  <strong>Drag and drop PDF file or click to upload</strong>
+                  <strong>{form.reportFileName || "No PDF selected"}</strong>
                   <br />
                   Max 10 MB · PDF only
-                  <br />
-                  <small>(UI placeholder for the current prototype)</small>
                 </div>
               </div>
             </div>
