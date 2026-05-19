@@ -12,6 +12,8 @@ public class CompanyRegistrationResponse {
     private String companyAddress;
     private String city;
     private String website;
+    private String companySector;
+    private String internshipAvailability;
     private String supervisorName;
     private String supervisorEmail;
     private String phoneNumber;
@@ -31,6 +33,8 @@ public class CompanyRegistrationResponse {
                                        String companyAddress,
                                        String city,
                                        String website,
+                                       String companySector,
+                                       String internshipAvailability,
                                        String supervisorName,
                                        String supervisorEmail,
                                        String phoneNumber,
@@ -46,6 +50,8 @@ public class CompanyRegistrationResponse {
         this.companyAddress = companyAddress;
         this.city = city;
         this.website = website;
+        this.companySector = companySector;
+        this.internshipAvailability = internshipAvailability;
         this.supervisorName = supervisorName;
         this.supervisorEmail = supervisorEmail;
         this.phoneNumber = phoneNumber;
@@ -104,6 +110,30 @@ public class CompanyRegistrationResponse {
     public void setWebsite(String website) {
         this.website = website;
     }
+
+    public String getCompanySector() {
+        return companySector;
+    }
+
+    public void setCompanySector(String companySector) {
+        this.companySector = companySector;
+    }
+
+    public String getInternshipAvailability() {
+        return internshipAvailability;
+    }
+
+    public void setInternshipAvailability(String internshipAvailability) {
+        this.internshipAvailability = internshipAvailability;
+    }
+
+    
+
+    
+
+    
+
+    
 
     public String getSupervisorName() {
         return supervisorName;

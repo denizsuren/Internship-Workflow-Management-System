@@ -108,24 +108,29 @@ The current prototype validates:
 - Re-submission behavior for rejected registrations
 - Approval and rejection of pending registrations
 
-### Final Scope Decision
+### Field Gap Resolution
 
-The current implementation uses a focused company-registration field set for the final demo.
+The test case notes identified two fields that were not implemented in the earlier prototype:
 
-No additional company-registration fields will be added before the final demo.
+- Company sector
+- Internship availability
 
-Reason:
+These fields were added as optional company-registration metadata.
 
-- The implemented fields are enough to demonstrate the documented core UC9 flow.
-- The approval workflow is already covered by backend unit tests and Playwright E2E tests.
-- Adding new fields shortly before the final demo would require coordinated backend DTO, entity, mapper, frontend form, validation, and test updates.
-- This would introduce unnecessary regression risk for a medium-priority scope-alignment issue.
+They are now included in:
+
+- Public company registration form
+- Backend request/response DTOs
+- Company registration entity
+- Admin/coordinator company review detail view
+- Backend company registration unit tests
+- Playwright company registration E2E flows
 
 ### Final Demo Explanation
 
-> The prototype implements a simplified but complete company registration flow. It captures company identity, domain, supervisor contact, qualified engineer declaration, and approval decision data. Additional non-critical registration metadata is treated as outside the current prototype scope.
+> The company registration flow now captures company identity, official domain, address, city, website, company sector, internship availability, supervisor contact information, phone number, qualified engineer declaration, and approval decision data.
 
 ### Verification Result
 
-Status: Reviewed and documented.
+Status: Reviewed, implemented, and tested.
 

@@ -8,6 +8,8 @@ const emptyForm = {
   companyAddress: "",
   city: "",
   website: "",
+  companySector: "",
+  internshipAvailability: "",
   supervisorName: "",
   supervisorEmail: "",
   phoneNumber: "",
@@ -200,6 +202,28 @@ export default function CompanyRegistrationPage() {
                       value={form.website}
                       onChange={handleChange}
                       placeholder="https://example.com"
+                  />
+                </div>
+
+                <div className="login-form-row">
+                  <label className="login-form-label">Company Sector</label>
+                  <input
+                      className="form-input"
+                      name="companySector"
+                      value={form.companySector}
+                      onChange={handleChange}
+                      placeholder="Software / Defense / Manufacturing"
+                  />
+                </div>
+
+                <div className="login-form-row">
+                  <label className="login-form-label">Internship Availability</label>
+                  <input
+                      className="form-input"
+                      name="internshipAvailability"
+                      value={form.internshipAvailability}
+                      onChange={handleChange}
+                      placeholder="Summer 2026, 2 positions"
                   />
                 </div>
 

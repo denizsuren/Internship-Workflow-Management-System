@@ -58,6 +58,8 @@ test.describe("Company registration approval flow", () => {
     await page.locator('input[name="companyAddress"]').fill("E2E Test Address");
     await page.locator('input[name="city"]').fill("Ankara");
     await page.locator('input[name="website"]').fill(`https://${domain}`);
+    await page.locator('input[name="companySector"]').fill("Technology");
+    await page.locator('input[name="internshipAvailability"]').fill("Summer 2026 - 2 interns");
     await page.locator('input[name="supervisorName"]').fill("E2E Mentor");
     await page.locator('input[name="supervisorEmail"]').fill(supervisorEmail);
     await page.locator('input[name="phoneNumber"]').fill("+90 312 000 00 00");
@@ -84,6 +86,8 @@ test.describe("Company registration approval flow", () => {
 
     await expect(page.locator(".company-admin-detail-card")).toContainText(companyName);
     await expect(page.locator(".company-admin-detail-card")).toContainText(domain);
+    await expect(page.locator(".company-admin-detail-card")).toContainText("Technology");
+    await expect(page.locator(".company-admin-detail-card")).toContainText("Summer 2026 - 2 interns");
     await expect(page.locator(".company-admin-detail-card")).toContainText(supervisorEmail);
 
     await page.locator("textarea").fill("Approved by Playwright E2E test.");

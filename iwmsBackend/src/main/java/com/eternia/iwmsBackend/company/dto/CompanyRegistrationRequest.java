@@ -7,6 +7,8 @@ public class CompanyRegistrationRequest {
     private String companyAddress;
     private String city;
     private String website;
+    private String companySector;
+    private String internshipAvailability;
     private String supervisorName;
     private String supervisorEmail;
     private String phoneNumber;
@@ -54,6 +56,30 @@ public class CompanyRegistrationRequest {
     public void setWebsite(String website) {
         this.website = website;
     }
+
+    public String getCompanySector() {
+        return companySector;
+    }
+
+    public void setCompanySector(String companySector) {
+        this.companySector = companySector;
+    }
+
+    public String getInternshipAvailability() {
+        return internshipAvailability;
+    }
+
+    public void setInternshipAvailability(String internshipAvailability) {
+        this.internshipAvailability = internshipAvailability;
+    }
+
+    
+
+    
+
+    
+
+    
 
     public String getSupervisorName() {
         return supervisorName;
