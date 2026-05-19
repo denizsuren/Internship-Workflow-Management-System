@@ -240,3 +240,59 @@ Reason:
 
 Status: Reviewed and documented.
 
+
+## UC5 - Token and OTP Access Logging Review
+
+### Scope
+
+This review checks token and OTP access traceability for the supervisor access flow.
+
+Related test cases:
+
+- TC-TOKEN-01
+- TC-TOKEN-04
+
+### Implemented Behavior
+
+The supervisor request flow keeps request-level traceability through `statusHistory` and dedicated access fields.
+
+The current implementation tracks:
+
+- Supervisor request creation
+- Coordinator approval and token issuance
+- Access token value
+- OTP code value
+- Token expiration timestamp
+- Successful token + OTP verification
+- Verification timestamp
+- Access used flag
+- Access used timestamp
+- Certification completion
+- Token expiration before certification
+- Failed OTP verification attempts
+
+The failed OTP path now records a `Failed OTP verification attempt` entry in the supervisor request history while keeping the request in APPROVED state.
+
+### Prototype Scope Note
+
+The current prototype does not include a separate audit log table for token/OTP access events.
+
+Instead, token/OTP traceability is recorded directly on the supervisor request through:
+
+- `statusHistory`
+- `verified`
+- `verifiedAt`
+- `accessUsed`
+- `accessUsedAt`
+- `tokenExpiresAt`
+
+The coordinator UI still exposes demo/debug credentials after approval so the final demo can complete the supervisor portal flow without a real email delivery service.
+
+### Final Demo Explanation
+
+> Token and OTP lifecycle events are tracked at the supervisor-request level. The prototype records issuance, successful verification, failed OTP attempts, expiry, and completion through request history and access-state fields. A separate audit logging subsystem and real email delivery are outside the current prototype scope.
+
+### Verification Result
+
+Status: Reviewed, improved, and tested.
+

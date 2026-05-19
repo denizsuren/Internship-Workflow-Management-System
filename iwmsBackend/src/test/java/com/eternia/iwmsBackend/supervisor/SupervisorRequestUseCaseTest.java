@@ -399,10 +399,11 @@ class SupervisorRequestUseCaseTest {
     }
 
     @Test
-    void verifyAccessRejectsWrongOtp() {
+    void verifyAccessRejectsWrongOtpAndRecordsFailedAttempt() {
         SupervisorRequest request = approvedRequest(1L, student.getId(), 100L, "mentor@aselsan.com");
 
         when(requestRepository.findByAccessToken("token-123")).thenReturn(Optional.of(request));
+        when(requestRepository.save(any(SupervisorRequest.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         BadRequestException exception = assertThrows(
                 BadRequestException.class,
@@ -413,9 +414,10 @@ class SupervisorRequestUseCaseTest {
 
         assertEquals(SupervisorRequestStatus.APPROVED, request.getStatus());
         assertFalse(request.getVerified());
+        assertTrue(request.getStatusHistory().contains("Failed OTP verification attempt"));
 
         verify(requestRepository).findByAccessToken("token-123");
-        verify(requestRepository, never()).save(any(SupervisorRequest.class));
+        verify(requestRepository).save(request);
     }
 
     @Test

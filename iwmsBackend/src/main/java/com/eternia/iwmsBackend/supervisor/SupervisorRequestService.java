@@ -199,6 +199,10 @@ public class SupervisorRequestService {
         }
 
         if (!request.getOtpCode().equals(verifyRequest.getOtpCode())) {
+            request.setStatusHistory(
+                    appendHistory(request.getStatusHistory(), "Failed OTP verification attempt")
+            );
+            requestRepository.save(request);
             throw new BadRequestException("Invalid OTP code");
         }
 
