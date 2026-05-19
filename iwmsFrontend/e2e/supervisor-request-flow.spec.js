@@ -198,16 +198,19 @@ async function approveSupervisorRequestAsCoordinator(page, companyName, supervis
   );
 
   const hasSupervisorEmail = values.includes(supervisorEmail);
-  const hasToken = values.some((value) => value && value.length > 20);
-  const hasOtp = values.some((value) => /^\d{6}$/.test(value));
-  const hasSupervisorPortalLink = values.some((value) =>
+  const supervisorPortalLink = values.find((value) =>
     value.startsWith("http://localhost:5173/supervisor-access?token=")
   );
+  const accessTokenFromLink = supervisorPortalLink
+    ? new URL(supervisorPortalLink).searchParams.get("token")
+    : null;
+  const hasToken = Boolean(accessTokenFromLink && accessTokenFromLink.length > 20);
+  const hasOtp = values.some((value) => /^\d{6}$/.test(value));
 
   expect(hasSupervisorEmail).toBeTruthy();
   expect(hasToken).toBeTruthy();
   expect(hasOtp).toBeTruthy();
-  expect(hasSupervisorPortalLink).toBeTruthy();
+  expect(supervisorPortalLink).toBeTruthy();
 }
 
 test.describe("Supervisor request token approval flow", () => {
