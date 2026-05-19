@@ -345,3 +345,48 @@ OTP retry behavior is recorded through supervisor request fields and history:
 
 Status: Implemented and tested.
 
+
+## UC7 - CSV Student List Upload Validation Flow
+
+### Scope
+
+This update replaces the previous CSV upload placeholder with a functional validation flow.
+
+Related test cases:
+
+- TC-SEMESTER-01
+- TC-SEMESTER-03
+
+### Implemented Behavior
+
+The semester management page now supports CSV-based student list validation.
+
+Coordinators/admins can:
+
+- Open the student list review modal from a semester card
+- Upload a `.csv` file
+- Parse student IDs from common header names such as `studentId`, `student_id`, `student id`, `id`, `student number`, or `student_number`
+- Use headerless CSV files, where all non-empty cells are treated as ID candidates
+- Review the parsed IDs before validation
+- Manually edit or paste IDs before submitting validation
+- Send the parsed IDs to the backend validation endpoint
+- See valid student IDs, invalid student IDs, malformed entries, and total entry count
+
+### Validation Behavior
+
+The backend validation classifies each entry as:
+
+- Valid: active user with STUDENT role
+- Invalid: unknown ID, inactive user, or non-student user
+- Malformed: non-numeric or non-positive entry
+
+The flow is intentionally validation/review-only. It does not automatically mutate semester enrollment records.
+
+### Final Demo Explanation
+
+> Semester management now includes a functional CSV student list validation flow. The uploaded CSV is parsed, previewed, and validated against active STUDENT users. Invalid and malformed entries are clearly shown before any enrollment decision.
+
+### Verification Result
+
+Status: Implemented and tested through existing UC7 backend validation tests and frontend regression checks.
+
