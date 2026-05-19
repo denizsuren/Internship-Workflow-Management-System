@@ -241,6 +241,16 @@ export default function CompanyManagementPage() {
                       <span>Website</span>
                       <strong>{selectedRegistration.website || "Not provided"}</strong>
                     </div>
+
+                    <div className="company-admin-field">
+                      <span>Company Sector</span>
+                      <strong>{selectedRegistration.companySector || "Not provided"}</strong>
+                    </div>
+
+                    <div className="company-admin-field">
+                      <span>Internship Availability</span>
+                      <strong>{selectedRegistration.internshipAvailability || "Not provided"}</strong>
+                    </div>
                     <div className="company-admin-field">
                       <span>Phone</span>
                       <strong>{selectedRegistration.phoneNumber || "Not provided"}</strong>
