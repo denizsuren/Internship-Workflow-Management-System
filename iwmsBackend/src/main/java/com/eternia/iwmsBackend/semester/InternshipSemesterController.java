@@ -1,5 +1,7 @@
 package com.eternia.iwmsBackend.semester;
 
+import com.eternia.iwmsBackend.semester.dto.StudentIdReviewRequest;
+import com.eternia.iwmsBackend.semester.dto.StudentIdReviewResponse;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,6 +20,11 @@ public class InternshipSemesterController {
     @PostMapping
     public InternshipSemester createSemester(@RequestBody InternshipSemester semester) {
         return semesterService.createSemester(semester);
+    }
+
+    @PostMapping("/student-id-review")
+    public StudentIdReviewResponse reviewStudentIds(@RequestBody StudentIdReviewRequest request) {
+        return semesterService.reviewStudentIds(request.getStudentIds());
     }
 
     @GetMapping

@@ -2,6 +2,10 @@ package com.eternia.iwmsBackend.semester;
 
 import com.eternia.iwmsBackend.common.exception.BadRequestException;
 import com.eternia.iwmsBackend.common.exception.ResourceNotFoundException;
+import com.eternia.iwmsBackend.semester.dto.StudentIdReviewResponse;
+import com.eternia.iwmsBackend.user.Role;
+import com.eternia.iwmsBackend.user.User;
+import com.eternia.iwmsBackend.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -17,12 +21,14 @@ import static org.mockito.Mockito.*;
 class InternshipSemesterUseCaseTest {
 
     private InternshipSemesterRepository semesterRepository;
+    private UserRepository userRepository;
     private InternshipSemesterService semesterService;
 
     @BeforeEach
     void setUp() {
         semesterRepository = mock(InternshipSemesterRepository.class);
-        semesterService = new InternshipSemesterService(semesterRepository);
+        userRepository = mock(UserRepository.class);
+        semesterService = new InternshipSemesterService(semesterRepository, userRepository);
     }
 
     @Test
@@ -435,6 +441,37 @@ class InternshipSemesterUseCaseTest {
 
         verify(semesterRepository).findById(404L);
         verify(semesterRepository, never()).delete(any(InternshipSemester.class));
+    }
+
+
+    @Test
+    void reviewStudentIdsReturnsValidInvalidAndMalformedEntries() {
+        User activeStudent = new User(2L, "Student User", "student@iwms.local", "secret", Role.STUDENT, true);
+        User inactiveStudent = new User(5L, "Inactive Student", "inactive@iwms.local", "secret", Role.STUDENT, false);
+        User coordinator = new User(7L, "Coordinator User", "coordinator@iwms.local", "secret", Role.COORDINATOR, true);
+
+        when(userRepository.findAllById(any()))
+                .thenReturn(List.of(activeStudent, inactiveStudent, coordinator));
+
+        StudentIdReviewResponse response = semesterService.reviewStudentIds("2, 5, abc, 7, 999, -1");
+
+        assertEquals(6, response.getTotalEntries());
+        assertEquals(List.of(2L), response.getValidStudentIds());
+        assertEquals(List.of(5L, 7L, 999L), response.getInvalidStudentIds());
+        assertEquals(List.of("abc", "-1"), response.getMalformedEntries());
+
+        verify(userRepository).findAllById(any());
+    }
+
+    @Test
+    void reviewStudentIdsRejectsBlankInput() {
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
+                () -> semesterService.reviewStudentIds("   ")
+        );
+
+        assertEquals("Student ID list is required", exception.getMessage());
+        verify(userRepository, never()).findAllById(any());
     }
 
     private void assertBadCreate(InternshipSemester semester, String expectedMessage) {
