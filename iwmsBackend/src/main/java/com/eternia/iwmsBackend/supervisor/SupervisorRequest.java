@@ -44,6 +44,10 @@ public class SupervisorRequest {
 
     private LocalDateTime accessUsedAt;
 
+    private Integer failedOtpAttempts;
+
+    private LocalDateTime otpLockedUntil;
+
     @Column(length = 4000)
     private String statusHistory;
 
@@ -80,6 +84,10 @@ public class SupervisorRequest {
 
         if (this.accessUsed == null) {
             this.accessUsed = false;
+        }
+
+        if (this.failedOtpAttempts == null) {
+            this.failedOtpAttempts = 0;
         }
     }
 
@@ -137,6 +145,14 @@ public class SupervisorRequest {
 
     public LocalDateTime getAccessUsedAt() {
         return accessUsedAt;
+    }
+
+    public Integer getFailedOtpAttempts() {
+        return failedOtpAttempts;
+    }
+
+    public LocalDateTime getOtpLockedUntil() {
+        return otpLockedUntil;
     }
 
     public String getStatusHistory() {
@@ -197,6 +213,14 @@ public class SupervisorRequest {
 
     public void setAccessUsedAt(LocalDateTime accessUsedAt) {
         this.accessUsedAt = accessUsedAt;
+    }
+
+    public void setFailedOtpAttempts(Integer failedOtpAttempts) {
+        this.failedOtpAttempts = failedOtpAttempts;
+    }
+
+    public void setOtpLockedUntil(LocalDateTime otpLockedUntil) {
+        this.otpLockedUntil = otpLockedUntil;
     }
 
     public void setStatusHistory(String statusHistory) {

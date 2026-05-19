@@ -410,14 +410,96 @@ class SupervisorRequestUseCaseTest {
                 () -> supervisorRequestService.verifyAccess(new VerifyAccessRequest("token-123", "000000"))
         );
 
-        assertEquals("Invalid OTP code", exception.getMessage());
+        assertEquals("Invalid OTP code. Remaining attempts: 2", exception.getMessage());
 
         assertEquals(SupervisorRequestStatus.APPROVED, request.getStatus());
         assertFalse(request.getVerified());
-        assertTrue(request.getStatusHistory().contains("Failed OTP verification attempt"));
+        assertEquals(1, request.getFailedOtpAttempts());
+        assertNull(request.getOtpLockedUntil());
+        assertTrue(request.getStatusHistory().contains("Failed OTP verification attempt 1/3"));
 
         verify(requestRepository).findByAccessToken("token-123");
         verify(requestRepository).save(request);
+    }
+
+
+    @Test
+    void verifyAccessLocksOtpAfterThreeFailedAttempts() {
+        SupervisorRequest request = approvedRequest(1L, student.getId(), 100L, "mentor@aselsan.com");
+        request.setFailedOtpAttempts(2);
+
+        when(requestRepository.findByAccessToken("token-123")).thenReturn(Optional.of(request));
+        when(requestRepository.save(any(SupervisorRequest.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
+                () -> supervisorRequestService.verifyAccess(new VerifyAccessRequest("token-123", "000000"))
+        );
+
+        assertEquals(
+                "Invalid OTP code. OTP verification is temporarily locked after too many failed attempts.",
+                exception.getMessage()
+        );
+
+        assertEquals(SupervisorRequestStatus.APPROVED, request.getStatus());
+        assertFalse(request.getVerified());
+        assertEquals(3, request.getFailedOtpAttempts());
+        assertNotNull(request.getOtpLockedUntil());
+        assertTrue(request.getOtpLockedUntil().isAfter(LocalDateTime.now()));
+        assertTrue(request.getStatusHistory().contains("Failed OTP verification attempt 3/3"));
+        assertTrue(request.getStatusHistory().contains("OTP verification locked until"));
+
+        verify(requestRepository).findByAccessToken("token-123");
+        verify(requestRepository).save(request);
+    }
+
+    @Test
+    void verifyAccessRejectsTemporarilyLockedOtpWithoutIncrementingAttempts() {
+        SupervisorRequest request = approvedRequest(1L, student.getId(), 100L, "mentor@aselsan.com");
+        request.setFailedOtpAttempts(3);
+        request.setOtpLockedUntil(LocalDateTime.now().plusMinutes(10));
+
+        when(requestRepository.findByAccessToken("token-123")).thenReturn(Optional.of(request));
+
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
+                () -> supervisorRequestService.verifyAccess(new VerifyAccessRequest("token-123", "123456"))
+        );
+
+        assertEquals("OTP verification is temporarily locked. Try again later.", exception.getMessage());
+        assertEquals(3, request.getFailedOtpAttempts());
+        assertFalse(request.getVerified());
+
+        verify(requestRepository).findByAccessToken("token-123");
+        verify(requestRepository, never()).save(any(SupervisorRequest.class));
+    }
+
+    @Test
+    void verifyAccessResetsFailedOtpAttemptsAfterSuccessfulVerification() {
+        SupervisorRequest request = approvedRequest(1L, student.getId(), 100L, "mentor@aselsan.com");
+        request.setFailedOtpAttempts(2);
+        request.setOtpLockedUntil(LocalDateTime.now().minusMinutes(1));
+
+        InternshipReport report = pendingReport(100L, student.getId(), "ASELSAN");
+
+        when(requestRepository.findByAccessToken("token-123")).thenReturn(Optional.of(request));
+        when(requestRepository.save(any(SupervisorRequest.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(reportRepository.findById(100L)).thenReturn(Optional.of(report));
+        when(reportRepository.save(any(InternshipReport.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        SupervisorRequestResponse response = supervisorRequestService.verifyAccess(
+                new VerifyAccessRequest("token-123", "123456")
+        );
+
+        assertEquals(SupervisorRequestStatus.VERIFIED, response.getStatus());
+        assertTrue(response.getVerified());
+        assertEquals(0, request.getFailedOtpAttempts());
+        assertNull(request.getOtpLockedUntil());
+        assertTrue(request.getStatusHistory().contains("OTP verification lockout expired"));
+        assertTrue(request.getStatusHistory().contains("Supervisor verified token and OTP"));
+
+        verify(requestRepository, times(2)).save(request);
+        verify(reportRepository).save(report);
     }
 
     @Test
@@ -571,6 +653,8 @@ class SupervisorRequestUseCaseTest {
         request.setStatus(SupervisorRequestStatus.PENDING);
         request.setVerified(false);
         request.setAccessUsed(false);
+        request.setFailedOtpAttempts(0);
+        request.setOtpLockedUntil(null);
         request.setCreatedAt(LocalDateTime.of(2026, 5, 19, 10, 0));
         request.setStatusHistory("2026-05-19T10:00:00 - Supervisor request created");
         return request;

@@ -296,3 +296,52 @@ The coordinator UI still exposes demo/debug credentials after approval so the fi
 
 Status: Reviewed, improved, and tested.
 
+
+## UC5 - OTP Attempt Counter and Lockout Policy
+
+### Scope
+
+This update implements the missing OTP retry-limit behavior in the supervisor access flow.
+
+Related test case:
+
+- TC-TOKEN-04
+
+### Implemented Policy
+
+The supervisor OTP verification flow now enforces:
+
+- Maximum failed OTP attempts: 3
+- Lockout duration: 15 minutes
+- Failed attempts are tracked on the supervisor request
+- Lockout timestamp is stored on the supervisor request
+- The request remains in APPROVED state during OTP lockout
+- Successful verification resets failed OTP attempts and clears lockout
+- Expired lockout is cleared automatically before the next verification attempt
+
+### User Feedback
+
+The frontend already displays backend verification errors in the supervisor access portal.
+
+Examples:
+
+- `Invalid OTP code. Remaining attempts: 2`
+- `Invalid OTP code. OTP verification is temporarily locked after too many failed attempts.`
+- `OTP verification is temporarily locked. Try again later.`
+
+### Traceability
+
+OTP retry behavior is recorded through supervisor request fields and history:
+
+- `failedOtpAttempts`
+- `otpLockedUntil`
+- `statusHistory`
+
+### Final Demo Explanation
+
+> The supervisor access flow now enforces a retry limit for OTP verification. After three failed attempts, OTP verification is temporarily locked for 15 minutes. Failed attempts and lockout state are recorded on the supervisor request.
+
+### Verification Result
+
+Status: Implemented and tested.
+

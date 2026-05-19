@@ -36,6 +36,8 @@ public class SupervisorRequestService {
     );
 
     private static final int ACCESS_EXPIRATION_HOURS = 72;
+    private static final int MAX_FAILED_OTP_ATTEMPTS = 3;
+    private static final int OTP_LOCKOUT_MINUTES = 15;
 
     public SupervisorRequestService(SupervisorRequestRepository requestRepository,
                                     SupervisorRequestMapper requestMapper,
@@ -74,6 +76,8 @@ public class SupervisorRequestService {
         request.setVerifiedAt(null);
         request.setTokenExpiresAt(null);
         request.setAccessUsedAt(null);
+        request.setFailedOtpAttempts(0);
+        request.setOtpLockedUntil(null);
         request.setStatusHistory(appendHistory(request.getStatusHistory(), "Supervisor request created"));
 
         SupervisorRequest savedRequest = requestRepository.save(request);
@@ -117,6 +121,8 @@ public class SupervisorRequestService {
         request.setAccessUsed(false);
         request.setVerifiedAt(null);
         request.setAccessUsedAt(null);
+        request.setFailedOtpAttempts(0);
+        request.setOtpLockedUntil(null);
         request.setTokenExpiresAt(LocalDateTime.now().plusHours(ACCESS_EXPIRATION_HOURS));
         request.setStatusHistory(
                 appendHistory(request.getStatusHistory(), "Request approved and token issued")
@@ -167,6 +173,8 @@ public class SupervisorRequestService {
         request.setVerifiedAt(null);
         request.setTokenExpiresAt(null);
         request.setAccessUsedAt(null);
+        request.setFailedOtpAttempts(0);
+        request.setOtpLockedUntil(null);
         request.setStatusHistory(
                 appendHistory(request.getStatusHistory(), "Request canceled by student")
         );
@@ -198,14 +206,15 @@ public class SupervisorRequestService {
             throw new BadRequestException("This access token has already been used");
         }
 
+        validateOtpLockout(request);
+
         if (!request.getOtpCode().equals(verifyRequest.getOtpCode())) {
-            request.setStatusHistory(
-                    appendHistory(request.getStatusHistory(), "Failed OTP verification attempt")
-            );
-            requestRepository.save(request);
-            throw new BadRequestException("Invalid OTP code");
+            registerFailedOtpAttempt(request);
+            throw new BadRequestException(buildInvalidOtpMessage(request));
         }
 
+        request.setFailedOtpAttempts(0);
+        request.setOtpLockedUntil(null);
         request.setVerified(true);
         request.setStatus(SupervisorRequestStatus.VERIFIED);
 
@@ -380,6 +389,62 @@ public class SupervisorRequestService {
 
         return reportRepository.findById(request.getReportId())
                 .orElseThrow(() -> new BadRequestException("Linked internship report not found"));
+    }
+
+
+    private void validateOtpLockout(SupervisorRequest request) {
+        if (request.getOtpLockedUntil() != null && request.getOtpLockedUntil().isAfter(LocalDateTime.now())) {
+            throw new BadRequestException("OTP verification is temporarily locked. Try again later.");
+        }
+
+        if (request.getOtpLockedUntil() != null && !request.getOtpLockedUntil().isAfter(LocalDateTime.now())) {
+            request.setFailedOtpAttempts(0);
+            request.setOtpLockedUntil(null);
+            request.setStatusHistory(
+                    appendHistory(request.getStatusHistory(), "OTP verification lockout expired")
+            );
+            requestRepository.save(request);
+        }
+    }
+
+    private void registerFailedOtpAttempt(SupervisorRequest request) {
+        int nextAttempts = request.getFailedOtpAttempts() == null
+                ? 1
+                : request.getFailedOtpAttempts() + 1;
+
+        request.setFailedOtpAttempts(nextAttempts);
+
+        if (nextAttempts >= MAX_FAILED_OTP_ATTEMPTS) {
+            LocalDateTime lockedUntil = LocalDateTime.now().plusMinutes(OTP_LOCKOUT_MINUTES);
+            request.setOtpLockedUntil(lockedUntil);
+            request.setStatusHistory(
+                    appendHistory(
+                            request.getStatusHistory(),
+                            "Failed OTP verification attempt " + nextAttempts + "/" + MAX_FAILED_OTP_ATTEMPTS
+                                    + "; OTP verification locked until " + lockedUntil
+                    )
+            );
+        } else {
+            request.setStatusHistory(
+                    appendHistory(
+                            request.getStatusHistory(),
+                            "Failed OTP verification attempt " + nextAttempts + "/" + MAX_FAILED_OTP_ATTEMPTS
+                    )
+            );
+        }
+
+        requestRepository.save(request);
+    }
+
+    private String buildInvalidOtpMessage(SupervisorRequest request) {
+        if (request.getOtpLockedUntil() != null && request.getOtpLockedUntil().isAfter(LocalDateTime.now())) {
+            return "Invalid OTP code. OTP verification is temporarily locked after too many failed attempts.";
+        }
+
+        int failedAttempts = request.getFailedOtpAttempts() == null ? 0 : request.getFailedOtpAttempts();
+        int remainingAttempts = Math.max(0, MAX_FAILED_OTP_ATTEMPTS - failedAttempts);
+
+        return "Invalid OTP code. Remaining attempts: " + remainingAttempts;
     }
 
     private void expireRequestIfNeeded(SupervisorRequest request) {
