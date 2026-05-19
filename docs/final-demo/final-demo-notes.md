@@ -168,3 +168,75 @@ The review is intentionally implemented as a validation/review step rather than 
 
 Status: Implemented and tested.
 
+
+## UC1 / UC8 - Logging and Notification Gap Review
+
+### Scope
+
+This review checks the final demo status for:
+
+- UC1 login logging and failed-attempt logging
+- UC8 assessment notification behavior
+
+Related test cases:
+
+- TC-LOGIN-01
+- TC-LOGIN-02
+- TC-ASSESS-01
+
+### UC1 Login Logging Status
+
+The login flow supports:
+
+- Login with seeded demo accounts
+- JWT token generation after successful authentication
+- Inactive account rejection
+- Invalid credential rejection with a generic error message
+
+The current prototype does not include:
+
+- A separate login audit log table
+- Persistent failed-attempt logging
+- Failed-attempt counter or lockout behavior
+- A real password recovery flow
+
+Password recovery is visible in the UI as a prototype placeholder.
+
+### UC8 Assessment Notification Status
+
+The internship assessment flow supports:
+
+- Coordinator/admin assessment decision
+- Coordinator feedback
+- Assessed-by email tracking
+- Assessment timestamp tracking
+- Report status history update
+- Frontend success/error feedback after assessment submission
+
+The current prototype does not include:
+
+- Email notification delivery after assessment
+- In-app notification records for students or supervisors
+- Notification retry or delivery status tracking
+
+### Final Scope Decision
+
+No new login audit subsystem or assessment notification subsystem is added before the final demo.
+
+Reason:
+
+- Core UC1 and UC8 behavior is already implemented and tested.
+- Assessment traceability exists through assessedByEmail, assessedAt, coordinatorFeedback, and statusHistory.
+- Adding notification delivery or persistent login audit infrastructure shortly before final demo would introduce unnecessary regression risk.
+- The limitation is documented explicitly for final demo explanation.
+
+### Final Demo Explanation
+
+> Login supports seeded demo accounts, JWT authentication, inactive account rejection, and invalid credential handling. Persistent login audit logging, failed-attempt lockout, and password recovery are outside the current prototype scope.
+
+> Assessment decisions are saved with coordinator feedback, assessor email, timestamp, and status history. Real email or in-app notification delivery is outside the current prototype scope.
+
+### Verification Result
+
+Status: Reviewed and documented.
+
