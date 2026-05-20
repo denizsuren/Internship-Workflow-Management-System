@@ -194,15 +194,20 @@ export default function LoginPage() {
             <button className="btn btn-primary login-primary-btn" type="submit">
               Log In
             </button>
+
+            <div className="login-alert-slot" aria-live="polite">
+              {error && (
+                <div className="login-error-alert" role="alert">
+                  <span className="login-error-icon" aria-hidden="true">
+                    !
+                  </span>
+                  <span>{error}</span>
+                </div>
+              )}
+            </div>
           </form>
 
-          {error && <div className="message message-error">{error}</div>}
-
-          <div className="login-helper-box" style={{
-            background: "#fef2f2",
-            border: "1px solid #fecaca",
-            color: "#991b1b",
-          }}>
+          <div className="login-helper-box">
             <strong>Demo accounts:</strong> Use <code>student@iwms.local</code>,{" "}
             <code>coordinator@iwms.local</code>, or{" "}
             <code>admin@iwms.local</code> with password <code>1234</code>.
