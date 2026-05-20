@@ -101,6 +101,23 @@ describe("InternshipAssessmentPage", () => {
     expect(screen.getAllByText("CERTIFIED").length).toBeGreaterThan(0);
   });
 
+  it("shows internship duration as working days in compliance checks", async () => {
+    apiClient.get.mockResolvedValue({
+      data: [
+        {
+          ...certifiedReport,
+          startDate: "2026-07-01",
+          endDate: "2026-07-28",
+        },
+      ],
+    });
+
+    render(<InternshipAssessmentPage />);
+
+    expect(await screen.findByText("20 working days recorded.")).toBeInTheDocument();
+    expect(screen.queryByText(/calendar days recorded/i)).not.toBeInTheDocument();
+  });
+
   it("shows empty assessment guidance when there are no certified reports", async () => {
     apiClient.get.mockResolvedValue({ data: [] });
 

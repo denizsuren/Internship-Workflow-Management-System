@@ -224,9 +224,20 @@ export default function StatusTrackingPage() {
 
                 return (
                   <div
-                    className="report-draft-card"
+                    className={`report-draft-card report-draft-card-clickable ${
+                      selected ? "selected" : ""
+                    }`}
                     key={report.id}
-                    style={selected ? { borderColor: "#2563eb", background: "#eff6ff" } : {}}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Open history for ${report.companyName || "internship report"}`}
+                    onClick={() => setSelectedReportId(report.id)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelectedReportId(report.id);
+                      }
+                    }}
                   >
                     <div className="report-draft-main">
                       <div className="report-draft-company">
@@ -253,8 +264,12 @@ export default function StatusTrackingPage() {
 
                     <div className="report-draft-actions">
                       <button
+                        type="button"
                         className={selected ? "btn btn-primary" : "btn btn-secondary"}
-                        onClick={() => setSelectedReportId(report.id)}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setSelectedReportId(report.id);
+                        }}
                       >
                         View History
                       </button>

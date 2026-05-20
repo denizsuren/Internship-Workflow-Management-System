@@ -424,7 +424,26 @@ class InternshipReportServiceTest {
     }
 
     @Test
-    void submitReportRejectsDurationBelowTwentyDays() {
+    void submitReportAcceptsExactlyTwentyWorkingDays() {
+        InternshipReport report = validDraftReportWithPdf();
+        report.setStartDate(LocalDate.of(2026, 7, 1));
+        report.setEndDate(LocalDate.of(2026, 7, 28));
+
+        when(reportRepository.findByIdAndStudentId(1L, student.getId())).thenReturn(Optional.of(report));
+        when(semesterRepository.findAll()).thenReturn(List.of());
+        when(reportRepository.findAllByStudentId(student.getId())).thenReturn(List.of(report));
+        when(reportRepository.save(any(InternshipReport.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        ReportResponse response = reportService.submitReport(1L, student);
+
+        assertTrue(response.getSubmitted());
+        assertEquals("PENDING", response.getStatus());
+
+        verify(reportRepository).save(report);
+    }
+
+    @Test
+    void submitReportRejectsDurationBelowTwentyWorkingDays() {
         InternshipReport report = validDraftReportWithPdf();
         report.setStartDate(LocalDate.of(2025, 7, 1));
         report.setEndDate(LocalDate.of(2025, 7, 10));
@@ -437,7 +456,25 @@ class InternshipReportServiceTest {
                 () -> reportService.submitReport(1L, student)
         );
 
-        assertEquals("Internship duration must be at least 20 days", exception.getMessage());
+        assertEquals("Internship duration must be at least 20 working days", exception.getMessage());
+        verify(reportRepository, never()).save(any(InternshipReport.class));
+    }
+
+    @Test
+    void submitReportDoesNotCountWeekendDaysTowardMinimumDuration() {
+        InternshipReport report = validDraftReportWithPdf();
+        report.setStartDate(LocalDate.of(2026, 7, 1));
+        report.setEndDate(LocalDate.of(2026, 7, 20));
+
+        when(reportRepository.findByIdAndStudentId(1L, student.getId())).thenReturn(Optional.of(report));
+        when(semesterRepository.findAll()).thenReturn(List.of());
+
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
+                () -> reportService.submitReport(1L, student)
+        );
+
+        assertEquals("Internship duration must be at least 20 working days", exception.getMessage());
         verify(reportRepository, never()).save(any(InternshipReport.class));
     }
 

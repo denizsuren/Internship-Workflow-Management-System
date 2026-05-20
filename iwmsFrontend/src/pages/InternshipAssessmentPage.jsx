@@ -6,7 +6,47 @@ import RolePageShell from "../components/RolePageShell";
 
 const tabs = ["CERTIFIED", "APPROVED", "REJECTED", "ALL"];
 
-const MS_PER_DAY = 1000 * 60 * 60 * 24;
+const parseIsoDate = (value) => {
+  if (!value) {
+    return null;
+  }
+
+  const [year, month, day] = value.split("-").map(Number);
+
+  if (!year || !month || !day) {
+    return null;
+  }
+
+  return new Date(Date.UTC(year, month - 1, day));
+};
+
+const countWorkingDays = (startValue, endValue) => {
+  const startDate = parseIsoDate(startValue);
+  const endDate = parseIsoDate(endValue);
+
+  if (!startDate || !endDate) {
+    return null;
+  }
+
+  if (endDate < startDate) {
+    return 0;
+  }
+
+  let workingDays = 0;
+  const currentDate = new Date(startDate);
+
+  while (currentDate <= endDate) {
+    const day = currentDate.getUTCDay();
+
+    if (day !== 0 && day !== 6) {
+      workingDays += 1;
+    }
+
+    currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+  }
+
+  return workingDays;
+};
 
 export default function InternshipAssessmentPage() {
   const navigate = useNavigate();
@@ -151,11 +191,7 @@ export default function InternshipAssessmentPage() {
       return [];
     }
 
-    const startDate = report.startDate ? new Date(report.startDate) : null;
-    const endDate = report.endDate ? new Date(report.endDate) : null;
-    const internshipDays = startDate && endDate
-      ? Math.floor((endDate.getTime() - startDate.getTime()) / MS_PER_DAY) + 1
-      : null;
+    const internshipDays = countWorkingDays(report.startDate, report.endDate);
 
     return [
       {
@@ -166,7 +202,7 @@ export default function InternshipAssessmentPage() {
       {
         label: "Minimum internship duration met",
         passed: internshipDays !== null && internshipDays >= 20,
-        detail: internshipDays !== null ? `${internshipDays} calendar days recorded.` : "Internship dates are missing.",
+        detail: internshipDays !== null ? `${internshipDays} working days recorded.` : "Internship dates are missing.",
       },
       {
         label: "Attendance threshold met",

@@ -505,6 +505,43 @@ select {
   width: 100%;
 }
 
+.login-alert-slot {
+  min-height: 46px;
+  margin-top: 12px;
+  display: flex;
+  align-items: flex-start;
+}
+
+.login-error-alert {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 100%);
+  border: 1px solid #fecdd3;
+  color: #9f1239;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  box-shadow: 0 10px 24px rgba(159, 18, 57, 0.08);
+}
+
+.login-error-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  background: #e11d48;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+}
+
 .login-divider {
   display: flex;
   align-items: center;
@@ -920,6 +957,27 @@ select {
   justify-content: space-between;
   gap: 16px;
   align-items: flex-start;
+}
+
+.report-draft-card-clickable {
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.report-draft-card-clickable:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 14px 30px rgba(37, 99, 235, 0.1);
+  transform: translateY(-1px);
+}
+
+.report-draft-card-clickable:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.25);
+  outline-offset: 3px;
+}
+
+.report-draft-card-clickable.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
 }
 
 .report-draft-main {
@@ -3216,6 +3274,19 @@ select {
 [data-theme="dark"] .external-access-page {
   background: #0f0e13 !important;
 }
+
+[data-theme="dark"] .login-error-alert {
+  background: linear-gradient(135deg, #2b1720 0%, #2a1d17 100%) !important;
+  border-color: #7f1d1d !important;
+  color: #fecdd3 !important;
+}
+
+[data-theme="dark"] .login-helper-box {
+  background: #172033 !important;
+  border-color: #263d68 !important;
+  color: #bfdbfe !important;
+}
+
 [data-theme="dark"] .supervisor-request-card,
 [data-theme="dark"] .supervisor-guide-box,
 [data-theme="dark"] .supervisor-status-banner,
@@ -3492,6 +3563,16 @@ select {
 [data-theme="dark"] .report-draft-card {
   background: #17161e !important;
   border-color: #2a2736 !important;
+}
+
+[data-theme="dark"] .report-draft-card-clickable:hover {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 14px 30px rgba(59, 130, 246, 0.14);
+}
+
+[data-theme="dark"] .report-draft-card-clickable.selected {
+  background: #162033 !important;
+  border-color: #3b82f6 !important;
 }
 
 [data-theme="dark"] .report-card {

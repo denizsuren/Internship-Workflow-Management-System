@@ -14,8 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -115,9 +116,9 @@ public class InternshipReportService {
             throw new BadRequestException("End date cannot be before start date");
         }
 
-        long totalDays = ChronoUnit.DAYS.between(report.getStartDate(), report.getEndDate()) + 1;
-        if (totalDays < 20) {
-            throw new BadRequestException("Internship duration must be at least 20 days");
+        long workingDays = countWorkingDays(report.getStartDate(), report.getEndDate());
+        if (workingDays < 20) {
+            throw new BadRequestException("Internship duration must be at least 20 working days");
         }
 
         if (report.getAttendanceRate() == null) {
@@ -232,6 +233,23 @@ public class InternshipReportService {
         return report.getStatus() == ReportStatus.CERTIFIED
                 || (report.getStatus() == ReportStatus.PENDING
                 && report.getCertificationStatus() == CertificationStatus.CERTIFIED);
+    }
+
+    private long countWorkingDays(LocalDate startDate, LocalDate endDate) {
+        long workingDays = 0;
+        LocalDate currentDate = startDate;
+
+        while (!currentDate.isAfter(endDate)) {
+            DayOfWeek dayOfWeek = currentDate.getDayOfWeek();
+
+            if (dayOfWeek != DayOfWeek.SATURDAY && dayOfWeek != DayOfWeek.SUNDAY) {
+                workingDays++;
+            }
+
+            currentDate = currentDate.plusDays(1);
+        }
+
+        return workingDays;
     }
 
     private void validateNoDuplicateOrganization(InternshipReport report, User currentUser) {

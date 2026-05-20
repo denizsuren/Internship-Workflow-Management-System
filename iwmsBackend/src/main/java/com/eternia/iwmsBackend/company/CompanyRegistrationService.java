@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 @Service
@@ -142,7 +143,7 @@ public class CompanyRegistrationService {
         registration.setCompanySector(normalizeOptionalValue(request.getCompanySector()));
         registration.setInternshipAvailability(normalizeOptionalValue(request.getInternshipAvailability()));
         registration.setSupervisorName(request.getSupervisorName().trim());
-        registration.setSupervisorEmail(request.getSupervisorEmail().trim().toLowerCase());
+        registration.setSupervisorEmail(request.getSupervisorEmail().trim().toLowerCase(Locale.ROOT));
         registration.setPhoneNumber(normalizeOptionalValue(request.getPhoneNumber()));
         registration.setQualifiedEngineerDeclared(Boolean.TRUE.equals(request.getQualifiedEngineerDeclared()));
     }
@@ -212,7 +213,7 @@ public class CompanyRegistrationService {
             throw new BadRequestException("Supervisor email is invalid");
         }
 
-        return email.substring(email.indexOf("@") + 1).trim().toLowerCase();
+        return email.substring(email.indexOf("@") + 1).trim().toLowerCase(Locale.ROOT);
     }
 
     private String normalizeDomain(String rawDomain) {
@@ -220,7 +221,7 @@ public class CompanyRegistrationService {
             throw new BadRequestException("Company domain is invalid");
         }
 
-        String normalized = rawDomain.trim().toLowerCase();
+        String normalized = rawDomain.trim().toLowerCase(Locale.ROOT);
 
         if (normalized.startsWith("http://")) {
             normalized = normalized.substring(7);
