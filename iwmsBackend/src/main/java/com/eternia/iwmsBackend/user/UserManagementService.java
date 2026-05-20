@@ -6,6 +6,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class UserManagementService {
@@ -29,13 +30,13 @@ public class UserManagementService {
     public UserManagementResponse createUser(UserManagementRequest request) {
         validateCreateRequest(request);
 
-        if (userRepository.existsByEmail(request.getEmail().trim().toLowerCase())) {
+        if (userRepository.existsByEmail(request.getEmail().trim().toLowerCase(Locale.ROOT))) {
             throw new BadRequestException("A user with this email already exists");
         }
 
         User user = new User();
         user.setFullName(request.getFullName().trim());
-        user.setEmail(request.getEmail().trim().toLowerCase());
+        user.setEmail(request.getEmail().trim().toLowerCase(Locale.ROOT));
         user.setPassword(passwordEncoder.encode(request.getPassword().trim()));
         user.setRole(parseRole(request.getRole()));
         user.setActive(Boolean.TRUE.equals(request.getActive()));
@@ -50,7 +51,7 @@ public class UserManagementService {
         User existing = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
 
         userRepository.findByEmail(normalizedEmail)
                 .filter(other -> !other.getId().equals(id))
@@ -133,7 +134,7 @@ public class UserManagementService {
 
     private Role parseRole(String rawRole) {
         try {
-            return Role.valueOf(rawRole.trim().toUpperCase());
+            return Role.valueOf(rawRole.trim().toUpperCase(Locale.ROOT));
         } catch (Exception ex) {
             throw new BadRequestException("Role must be ADMIN, STUDENT, COORDINATOR, ADVISOR, or SUPERVISOR");
         }

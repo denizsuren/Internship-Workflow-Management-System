@@ -27,6 +27,7 @@ export default function InternshipReportPage() {
   const [originalDraftForm, setOriginalDraftForm] = useState(null);
   const [reportFile, setReportFile] = useState(null);
   const [activeTab, setActiveTab] = useState(1);
+  const [selectedReportId, setSelectedReportId] = useState(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
@@ -64,6 +65,12 @@ export default function InternshipReportPage() {
       cancelled = true;
     };
   }, [user]);
+
+  useEffect(() => {
+    if (selectedReportId && !reports.some((report) => report.id === selectedReportId)) {
+      setSelectedReportId(null);
+    }
+  }, [reports, selectedReportId]);
 
   const handleChange = (e) => {
     setForm({
@@ -336,6 +343,10 @@ export default function InternshipReportPage() {
         });
       }
 
+      if (selectedReportId === id) {
+        setSelectedReportId(null);
+      }
+
       loadReports();
     } catch (err) {
       setError(err.response?.data?.message || "Delete failed");
@@ -370,6 +381,14 @@ export default function InternshipReportPage() {
   const handleSignOut = () => {
     logout();
     navigate("/login");
+  };
+
+  const handleSelectReport = (reportId) => {
+    setSelectedReportId(reportId);
+  };
+
+  const isInteractiveTarget = (target) => {
+    return Boolean(target?.closest?.("button, input, textarea, select, a"));
   };
 
   const getStatusBadgeClass = (status) => {
@@ -697,9 +716,29 @@ export default function InternshipReportPage() {
 
           {reports.map((report) => {
             const locked = report.submitted || report.status === "PENDING";
+            const selected = selectedReportId === report.id;
 
             return (
-              <div className="report-draft-card" key={report.id}>
+              <div
+                className={`report-draft-card report-draft-card-clickable ${
+                  selected ? "selected" : ""
+                }`}
+                key={report.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`View history for ${report.companyName || "internship report"}`}
+                onClick={(event) => {
+                  if (isInteractiveTarget(event.target)) return;
+                  handleSelectReport(report.id);
+                }}
+                onKeyDown={(event) => {
+                  if (isInteractiveTarget(event.target)) return;
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    handleSelectReport(report.id);
+                  }
+                }}
+              >
                 <div className="report-draft-main">
                   <div className="report-draft-company">
                     {report.companyName}
@@ -754,15 +793,30 @@ export default function InternshipReportPage() {
                     )}
                   </div>
 
-                  <StatusTimeline
-                    title="Lifecycle Timeline"
-                    items={buildReportTimeline(report)}
-                    emptyMessage="No status history has been recorded for this report yet."
-                  />
+                  {selected && (
+                    <StatusTimeline
+                      title="Lifecycle Timeline"
+                      items={buildReportTimeline(report)}
+                      emptyMessage="No status history has been recorded for this report yet."
+                    />
+                  )}
                 </div>
 
-                <div className="report-draft-actions">
+                <div
+                  className="report-draft-actions"
+                  onClick={(event) => event.stopPropagation()}
+                  onKeyDown={(event) => event.stopPropagation()}
+                >
                   <button
+                    type="button"
+                    className={selected ? "btn btn-primary" : "btn btn-secondary"}
+                    onClick={() => handleSelectReport(report.id)}
+                  >
+                    View History
+                  </button>
+
+                  <button
+                    type="button"
                     className="btn btn-secondary"
                     disabled={locked}
                     onClick={() => handleEdit(report)}
@@ -771,6 +825,7 @@ export default function InternshipReportPage() {
                   </button>
 
                   <button
+                    type="button"
                     className="btn btn-danger"
                     disabled={locked}
                     onClick={() => setConfirmDeleteId(report.id)}
@@ -779,6 +834,7 @@ export default function InternshipReportPage() {
                   </button>
 
                   <button
+                    type="button"
                     className="btn btn-success"
                     disabled={locked}
                     onClick={() => setConfirmSubmitId(report.id)}

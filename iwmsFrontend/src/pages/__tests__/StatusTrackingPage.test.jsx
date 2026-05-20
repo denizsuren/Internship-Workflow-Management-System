@@ -135,6 +135,57 @@ describe("StatusTrackingPage", () => {
     expect(await screen.findByText("HAVELSAN history")).toBeInTheDocument();
   });
 
+  it("opens report history when the report card is clicked", async () => {
+    const user = userEvent.setup();
+
+    apiClient.get.mockImplementation((path) => {
+      if (path === "/reports") {
+        return Promise.resolve({
+          data: [
+            {
+              id: 1,
+              studentId: 10,
+              companyName: "ASELSAN",
+              startDate: "2025-07-01",
+              endDate: "2025-07-30",
+              attendanceRate: 100,
+              status: "PENDING",
+              certificationStatus: "PENDING",
+              submitted: true,
+              statusHistory: "2026-05-19T10:00:00 - ASELSAN history",
+            },
+            {
+              id: 2,
+              studentId: 10,
+              companyName: "HAVELSAN",
+              startDate: "2025-08-01",
+              endDate: "2025-08-30",
+              attendanceRate: 95,
+              status: "CERTIFIED",
+              certificationStatus: "CERTIFIED",
+              submitted: true,
+              statusHistory: "2026-05-19T11:00:00 - HAVELSAN history",
+            },
+          ],
+        });
+      }
+
+      if (path === "/supervisor-requests") {
+        return Promise.resolve({ data: [] });
+      }
+
+      return Promise.reject(new Error(`Unexpected path ${path}`));
+    });
+
+    render(<StatusTrackingPage />);
+
+    expect(await screen.findByText("ASELSAN history")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Open history for HAVELSAN/i }));
+
+    expect(await screen.findByText("HAVELSAN history")).toBeInTheDocument();
+  });
+
   it("shows error message when report data cannot be loaded", async () => {
     apiClient.get.mockImplementation((path) => {
       if (path === "/reports") {

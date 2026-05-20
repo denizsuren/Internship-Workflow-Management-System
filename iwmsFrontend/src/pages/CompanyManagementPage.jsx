@@ -14,8 +14,7 @@ export default function CompanyManagementPage() {
   const [activeTab, setActiveTab] = useState("PENDING");
   const [selectedId, setSelectedId] = useState(null);
   const [decisionNote, setDecisionNote] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [notice, setNotice] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const loadRegistrations = async () => {
@@ -23,7 +22,11 @@ export default function CompanyManagementPage() {
       const response = await apiClient.get("/company-registrations");
       setRegistrations(response.data || []);
     } catch (err) {
-      setError(err.response?.data?.message || "Company registrations could not be loaded.");
+      setNotice({
+        type: "error",
+        registrationId: null,
+        text: err.response?.data?.message || "Company registrations could not be loaded.",
+      });
     }
   };
 
@@ -39,6 +42,17 @@ export default function CompanyManagementPage() {
     return registrations.filter((registration) => registration.status === activeTab);
   }, [registrations, activeTab]);
 
+  const counts = useMemo(() => {
+    return Object.fromEntries(
+        tabs.map((tab) => [
+          tab,
+          tab === "ALL"
+              ? registrations.length
+              : registrations.filter((registration) => registration.status === tab).length,
+        ]),
+    );
+  }, [registrations]);
+
   useEffect(() => {
     if (filteredRegistrations.length === 0) {
       setSelectedId(null);
@@ -47,21 +61,47 @@ export default function CompanyManagementPage() {
 
     const selectedExists = filteredRegistrations.some((registration) => registration.id === selectedId);
     if (!selectedExists) {
+      if (notice?.registrationId === selectedId) {
+        return;
+      }
+
       setSelectedId(filteredRegistrations[0].id);
     }
-  }, [filteredRegistrations, selectedId]);
+  }, [filteredRegistrations, notice, selectedId]);
 
   const selectedRegistration = useMemo(() => {
     return registrations.find((registration) => registration.id === selectedId) || null;
   }, [registrations, selectedId]);
 
+  const visibleNotice = useMemo(() => {
+    if (!notice) {
+      return null;
+    }
+
+    if (!notice.registrationId || notice.registrationId === selectedRegistration?.id) {
+      return notice;
+    }
+
+    return null;
+  }, [notice, selectedRegistration]);
+
   useEffect(() => {
     setDecisionNote(selectedRegistration?.decisionNote || "");
   }, [selectedRegistration]);
 
-  const pendingCount = useMemo(() => {
-    return registrations.filter((registration) => registration.status === "PENDING").length;
-  }, [registrations]);
+  const clearNotice = () => {
+    setNotice(null);
+  };
+
+  const handleTabChange = (nextTab) => {
+    clearNotice();
+    setActiveTab(nextTab);
+  };
+
+  const handleSelectRegistration = (registrationId) => {
+    clearNotice();
+    setSelectedId(registrationId);
+  };
 
   const handleSignOut = () => {
     logout();
@@ -71,8 +111,7 @@ export default function CompanyManagementPage() {
   const handleDecision = async (action) => {
     if (!selectedRegistration) return;
 
-    setMessage("");
-    setError("");
+    setNotice(null);
     setIsSubmitting(true);
 
     try {
@@ -81,12 +120,22 @@ export default function CompanyManagementPage() {
           { decisionNote },
       );
 
-      setMessage(
-          `${response.data.companyName} was ${action === "approve" ? "approved" : "rejected"} successfully.`,
+      setNotice({
+        type: "success",
+        registrationId: response.data.id,
+        text: `${response.data.companyName} was ${action === "approve" ? "approved" : "rejected"} successfully.`,
+      });
+      setRegistrations((currentRegistrations) =>
+          currentRegistrations.map((registration) =>
+              registration.id === response.data.id ? response.data : registration,
+          ),
       );
-      await loadRegistrations();
     } catch (err) {
-      setError(err.response?.data?.message || "Decision could not be saved.");
+      setNotice({
+        type: "error",
+        registrationId: selectedRegistration.id,
+        text: err.response?.data?.message || "Decision could not be saved.",
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -107,7 +156,7 @@ export default function CompanyManagementPage() {
 
           <div className="student-topbar-actions">
             <div className="company-admin-summary-chip">
-              Pending registrations: <strong>{pendingCount}</strong>
+              Pending registrations: <strong>{counts.PENDING}</strong>
             </div>
             <button className="btn btn-secondary" onClick={handleSignOut}>
               Sign Out
@@ -130,7 +179,7 @@ export default function CompanyManagementPage() {
                   <button
                       key={tab.key}
                       type="button"
-                      onClick={() => setActiveTab(tab.key)}
+                      onClick={() => handleTabChange(tab.key)}
                       style={{
                         padding: "10px 16px",
                         border: "none",
@@ -152,7 +201,7 @@ export default function CompanyManagementPage() {
                       background: activeTab === tab.key ? tab.bg : "#f1f5f9",
                       color: activeTab === tab.key ? tab.color : "#94a3b8",
                     }}>
-        {filteredRegistrations.filter(r => tab.key === "ALL" ? true : r.status === tab.key).length}
+        {counts[tab.key]}
       </span>
                   </button>
               ))}
@@ -185,7 +234,7 @@ export default function CompanyManagementPage() {
                       className={`company-admin-list-item ${
                           registration.id === selectedId ? "selected" : ""
                       }`}
-                      onClick={() => setSelectedId(registration.id)}
+                      onClick={() => handleSelectRegistration(registration.id)}
                   >
                     <div>
                       <div className="company-admin-list-title">{registration.companyName}</div>
@@ -292,8 +341,11 @@ export default function CompanyManagementPage() {
                     />
                   </div>
 
-                  {message && <div className="message message-success">{message}</div>}
-                  {error && <div className="message message-error">{error}</div>}
+                  {visibleNotice && (
+                      <div className={`message message-${visibleNotice.type}`}>
+                        {visibleNotice.text}
+                      </div>
+                  )}
 
                   {selectedRegistration.status === "PENDING" && (
                       <div className="company-admin-actions">
